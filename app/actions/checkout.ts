@@ -68,7 +68,7 @@ export async function createCheckoutSession() {
     client_reference_id: checkoutSession.id, // Enlazamos Stripe con nuestra tabla CheckoutSessions
     success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${baseUrl}/cart`,
-    customer_email: user.email, 1
+    customer_email: user.email,
   });
 
   if (!session.url) {
