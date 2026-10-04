@@ -43,7 +43,7 @@ export async function createCheckoutSession() {
   });
 
   // Envío fijo mock (ejemplo) - Cambiado a $0 por Click & Collect
-  const shippingCents = 0; 
+  const shippingCents = 0;
   const totalCents = subtotalCents + shippingCents;
 
   // 3. Crear Checkout Session en nuestra base de datos (para tracking de estado y idempotencia)
@@ -59,14 +59,16 @@ export async function createCheckoutSession() {
     requestHash: `cart-${cart.id}-${Date.now()}`
   });
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
   // 4. Crear Stripe Checkout Session
   const session = await stripe.checkout.sessions.create({
     line_items: lineItems,
     mode: 'payment',
     client_reference_id: checkoutSession.id, // Enlazamos Stripe con nuestra tabla CheckoutSessions
-    success_url: `http://localhost:3000/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `http://localhost:3000/cart`,
-    customer_email: user.email,
+    success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${baseUrl}/cart`,
+    customer_email: user.email, 1
   });
 
   if (!session.url) {
