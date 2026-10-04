@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { LayoutDashboard, Package, ShoppingCart, Tag, Settings, LogOut, Store } from "lucide-react";
+import { createClient } from "@/utils/supabase/server";
+import { db } from "@/src/prisma/db";
+import { redirect } from "next/navigation";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect('/login');
+  }
+
+  // Verificar si el usuario es administrador
+  const profile = await db.orm.public.Profiles.where({ id: user.id }).first();
+  if (profile?.role !== 'admin') {
+    redirect('/catalog');
+  }
+
+  return (
+    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row pb-16 md:pb-0">
+      {/* Sidebar (Desktop) */}
+      <aside className="hidden md:flex w-64 bg-[#0a0a0a] border-r border-[#1a1a1a] flex-col sticky top-0 h-screen">
+        <div className="p-6 border-b border-[#1a1a1a]">
+          <h1 className="text-2xl font-bold font-heading tracking-wider">
+            URBIKO <span className="text-[#44c2cf]">ADMIN</span>
+          </h1>
+        </div>
+        
+        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+          <Link href="/admin" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors">
+            <LayoutDashboard className="w-5 h-5 mr-3" />
+            Dashboard
+          </Link>
+          <Link href="/admin/orders" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors">
+            <ShoppingCart className="w-5 h-5 mr-3" />
+            Pedidos
+          </Link>
+          <Link href="/admin/inventory" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors">
+            <Package className="w-5 h-5 mr-3" />
+            Inventario
+          </Link>
+          <Link href="/admin/rfid" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors">
+            <Tag className="w-5 h-5 mr-3" />
+            Control RFID
+          </Link>
+          <Link href="/admin/catalog" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors">
+            <Store className="w-5 h-5 mr-3" />
+            Catálogo
+          </Link>
+        </nav>
+
+        <div className="p-4 border-t border-[#1a1a1a]">
+          <Link href="/admin/settings" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors mb-2">
+            <Settings className="w-5 h-5 mr-3" />
+            Ajustes
+          </Link>
+          <Link href="/" className="flex items-center px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded-lg transition-colors">
+            <LogOut className="w-5 h-5 mr-3" />
+            Salir
+          </Link>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 overflow-y-auto w-full">
+        {children}
+      </main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0a0a0a] border-t border-[#222] flex justify-around items-center h-16 px-2 z-50">
+        <Link href="/admin" className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#44c2cf]">
+          <LayoutDashboard className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">Inicio</span>
+        </Link>
+        <Link href="/admin/orders" className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#44c2cf]">
+          <ShoppingCart className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">Pedidos</span>
+        </Link>
+        <Link href="/admin/inventory" className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#44c2cf]">
+          <Package className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">Stock</span>
+        </Link>
+        <Link href="/admin/rfid" className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#44c2cf]">
+          <Tag className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">RFID</span>
+        </Link>
+        <Link href="/admin/catalog" className="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-[#44c2cf]">
+          <Store className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">Catálogo</span>
+        </Link>
+        <Link href="/" className="flex flex-col items-center justify-center w-full h-full text-red-400 hover:text-red-300">
+          <LogOut className="w-6 h-6 mb-1" />
+          <span className="text-[10px]">Salir</span>
+        </Link>
+      </nav>
+    </div>
+  );
+}

@@ -1,0 +1,1293 @@
+// use prisma-next
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+namespace public {
+  // WARNING: Foreign key "id" -> "auth.users" exists in the database, but its target schema is outside the introspected scope, so no relation field was generated. If the target schema is described by an extension pack, add it to extensions and re-run infer.
+  model Profiles {
+    id                   Uuid                  @id(map: "profiles_pkey")
+    email                String
+    firstName            String?               @map("first_name")
+    lastName             String?               @map("last_name")
+    phone                String?
+    avatarPath           String?               @map("avatar_path")
+    role                 String                @default("customer")
+    birthDate            Date?                 @map("birth_date")
+    preferredSizeUs      Numeric(4, 1)?        @map("preferred_size_us")
+    marketingOptIn       Boolean               @default(false) @map("marketing_opt_in")
+    isActive             Boolean               @default(true) @map("is_active")
+    createdAt            Timestamptz           @default(now()) @map("created_at")
+    updatedAt            Timestamptz           @default(now()) @map("updated_at")
+    addresses            Addresses[]
+    auditLogs            AuditLogs[]
+    carts                Carts[]
+    checkoutSessions     CheckoutSessions[]
+    couponRedemptions    CouponRedemptions[]
+    idempotencyKeys      IdempotencyKeys[]
+    inventoryMovements   InventoryMovements[]
+    orderStatusHistories OrderStatusHistory[]
+    orders               Orders[]
+    purchaseOrders       PurchaseOrders[]
+    refunds              Refunds[]
+    returns              Returns[]
+    reviews              Reviews[]
+    rfidInventoryCounts  RfidInventoryCounts[]
+    savedPaymentMethods  SavedPaymentMethods[]
+    wishlistItems        WishlistItems[]
+
+    @@index(expression: "lower(email)", map: "profiles_email_lower_key", unique: true)
+    @@check(expression: "((preferred_size_us >= (1)::numeric) AND (preferred_size_us <= (20)::numeric))", map: "profiles_preferred_size_us_check")
+    @@check(expression: "(role = ANY (ARRAY['customer'::text, 'staff'::text, 'admin'::text]))", map: "profiles_role_check")
+    @@rls
+    @@map("profiles")
+  }
+
+  model Addresses {
+    id                Uuid        @id(map: "addresses_pkey") @default(dbgenerated("gen_random_uuid()"))
+    userId            Uuid        @map("user_id")
+    label             String?
+    recipientName     String      @map("recipient_name")
+    phone             String
+    street            String
+    exteriorNumber    String      @map("exterior_number")
+    interiorNumber    String?     @map("interior_number")
+    neighborhood      String
+    city              String
+    state             String
+    postalCode        String      @map("postal_code")
+    countryCode       Char(2)     @default("MX") @map("country_code")
+    deliveryNotes     String?     @map("delivery_notes")
+    isDefaultShipping Boolean     @default(false) @map("is_default_shipping")
+    isDefaultBilling  Boolean     @default(false) @map("is_default_billing")
+    createdAt         Timestamptz @default(now()) @map("created_at")
+    updatedAt         Timestamptz @default(now()) @map("updated_at")
+    user              Profiles    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "addresses_user_id_fkey")
+
+    @@index([userId], map: "addresses_one_default_billing", where: "is_default_billing", unique: true)
+    @@index([userId], map: "addresses_one_default_shipping", where: "is_default_shipping", unique: true)
+    @@index([userId], map: "addresses_user_id_idx")
+    @@check(expression: "(postal_code ~ '^[0-9]{5}$'::text)", map: "addresses_postal_code_check")
+    @@rls
+    @@map("addresses")
+  }
+
+  model AuditLogs {
+    id         BigInt      @id(map: "audit_logs_pkey") @default(autoincrement())
+    actorId    Uuid?       @map("actor_id")
+    action     String
+    entityType String      @map("entity_type")
+    entityId   String?     @map("entity_id")
+    oldData    Jsonb?      @map("old_data")
+    newData    Jsonb?      @map("new_data")
+    ipAddress  String?     @map("ip_address")
+    userAgent  String?     @map("user_agent")
+    createdAt  Timestamptz @default(now()) @map("created_at")
+    actor      Profiles?   @relation(fields: [actorId], references: [id], onDelete: SetNull, map: "audit_logs_actor_id_fkey", index: false)
+
+    @@index([actorId, createdAt], map: "audit_logs_actor_idx")
+    @@index([entityType, entityId], map: "audit_logs_entity_idx")
+    @@rls
+    @@map("audit_logs")
+  }
+
+  model Brands {
+    id          Uuid        @id(map: "brands_pkey") @default(dbgenerated("gen_random_uuid()"))
+    name        String      @unique(map: "brands_name_key")
+    slug        String      @unique(map: "brands_slug_key")
+    description String?
+    logoPath    String?     @map("logo_path")
+    isActive    Boolean     @default(true) @map("is_active")
+    createdAt   Timestamptz @default(now()) @map("created_at")
+    updatedAt   Timestamptz @default(now()) @map("updated_at")
+    products    Products[]
+
+    @@check(expression: "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)", map: "brands_slug_check")
+    @@rls
+    @@map("brands")
+  }
+
+  model Coupons {
+    id                Uuid                @id(map: "coupons_pkey") @default(dbgenerated("gen_random_uuid()"))
+    code              String              @unique(map: "coupons_code_key")
+    description       String?
+    discountType      String              @map("discount_type")
+    discountValue     Int                 @default(0) @map("discount_value")
+    minSubtotalCents  Int                 @default(0) @map("min_subtotal_cents")
+    maxDiscountCents  Int?                @map("max_discount_cents")
+    usageLimit        Int?                @map("usage_limit")
+    usageLimitPerUser Int?                @map("usage_limit_per_user")
+    timesUsed         Int                 @default(0) @map("times_used")
+    startsAt          Timestamptz?        @map("starts_at")
+    endsAt            Timestamptz?        @map("ends_at")
+    isActive          Boolean             @default(true) @map("is_active")
+    createdAt         Timestamptz         @default(now()) @map("created_at")
+    updatedAt         Timestamptz         @default(now()) @map("updated_at")
+    carts             Carts[]
+    couponRedemptions CouponRedemptions[]
+    orders            Orders[]
+
+    @@check(expression: "((discount_type <> 'percentage'::text) OR ((discount_value >= 1) AND (discount_value <= 100)))", map: "coupons_check")
+    @@check(expression: "(code = upper(code))", map: "coupons_code_check")
+    @@check(expression: "(discount_type = ANY (ARRAY['percentage'::text, 'fixed_amount'::text, 'free_shipping'::text]))", map: "coupons_discount_type_check")
+    @@check(expression: "(discount_value >= 0)", map: "coupons_discount_value_check")
+    @@check(expression: "(max_discount_cents >= 0)", map: "coupons_max_discount_cents_check")
+    @@check(expression: "(min_subtotal_cents >= 0)", map: "coupons_min_subtotal_cents_check")
+    @@check(expression: "(times_used >= 0)", map: "coupons_times_used_check")
+    @@check(expression: "(usage_limit > 0)", map: "coupons_usage_limit_check")
+    @@check(expression: "(usage_limit_per_user > 0)", map: "coupons_usage_limit_per_user_check")
+    @@rls
+    @@map("coupons")
+  }
+
+  model Carts {
+    id               Uuid               @id(map: "carts_pkey") @default(dbgenerated("gen_random_uuid()"))
+    userId           Uuid?              @map("user_id")
+    sessionToken     String?            @unique(map: "carts_session_token_key") @map("session_token")
+    status           String             @default("active")
+    currency         Char(3)            @default("MXN")
+    couponId         Uuid?              @map("coupon_id")
+    expiresAt        Timestamptz?       @map("expires_at")
+    createdAt        Timestamptz        @default(now()) @map("created_at")
+    updatedAt        Timestamptz        @default(now()) @map("updated_at")
+    cartItems        CartItems[]
+    checkoutSessions CheckoutSessions[]
+    coupon           Coupons?           @relation(fields: [couponId], references: [id], onDelete: SetNull, map: "carts_coupon_id_fkey")
+    user             Profiles?          @relation(fields: [userId], references: [id], onDelete: Cascade, map: "carts_user_id_fkey", index: false)
+
+    @@index([couponId], map: "carts_coupon_id_idx")
+    @@index([userId], map: "carts_one_active_per_user", where: "((status = 'active'::text) AND (user_id IS NOT NULL))", unique: true)
+    @@check(expression: "((user_id IS NOT NULL) OR (session_token IS NOT NULL))", map: "carts_check")
+    @@check(expression: "(status = ANY (ARRAY['active'::text, 'converted'::text, 'abandoned'::text, 'merged'::text]))", map: "carts_status_check")
+    @@rls
+    @@map("carts")
+  }
+
+  model Categories {
+    id          Uuid         @id(map: "categories_pkey") @default(dbgenerated("gen_random_uuid()"))
+    parentId    Uuid?        @map("parent_id")
+    name        String
+    slug        String       @unique(map: "categories_slug_key")
+    description String?
+    imagePath   String?      @map("image_path")
+    sortOrder   Int          @default(0) @map("sort_order")
+    isActive    Boolean      @default(true) @map("is_active")
+    createdAt   Timestamptz  @default(now()) @map("created_at")
+    updatedAt   Timestamptz  @default(now()) @map("updated_at")
+    products    Products[]
+    parent      Categories?  @relation(name: "categories_parent_id_fkey", fields: [parentId], references: [id], onDelete: SetNull, map: "categories_parent_id_fkey")
+    categories  Categories[] @relation(name: "categories_parent_id_fkey")
+
+    @@index([parentId], map: "categories_parent_id_idx")
+    @@check(expression: "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)", map: "categories_slug_check")
+    @@rls
+    @@map("categories")
+  }
+
+  model Products {
+    id                  Uuid                 @id(map: "products_pkey") @default(dbgenerated("gen_random_uuid()"))
+    brandId             Uuid                 @map("brand_id")
+    categoryId          Uuid                 @map("category_id")
+    name                String
+    slug                String               @unique(map: "products_slug_key")
+    styleCode           String?              @map("style_code")
+    shortDescription    String?              @map("short_description")
+    description         String?
+    gender              String               @default("unisex")
+    material            String?
+    basePriceCents      Int                  @map("base_price_cents")
+    compareAtPriceCents Int?                 @map("compare_at_price_cents")
+    currency            Char(3)              @default("MXN")
+    releaseDate         Date?                @map("release_date")
+    status              String               @default("draft")
+    isFeatured          Boolean              @default(false) @map("is_featured")
+    metaTitle           String?              @map("meta_title")
+    metaDescription     String?              @map("meta_description")
+    createdAt           Timestamptz          @default(now()) @map("created_at")
+    updatedAt           Timestamptz          @default(now()) @map("updated_at")
+    collectionProducts  CollectionProducts[]
+    productImages       ProductImages[]
+    productVariants     ProductVariants[]
+    reviews             Reviews[]
+    wishlistItems       WishlistItems[]
+    brand               Brands               @relation(fields: [brandId], references: [id], onDelete: Restrict, map: "products_brand_id_fkey")
+    category            Categories           @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "products_category_id_fkey")
+
+    @@index([brandId], map: "products_brand_id_idx")
+    @@index([categoryId], map: "products_category_id_idx")
+    @@index(expression: "lower(name)", map: "products_name_lower_idx")
+    @@index([status, isFeatured], map: "products_status_idx")
+    @@check(expression: "(base_price_cents >= 0)", map: "products_base_price_cents_check")
+    @@check(expression: "(compare_at_price_cents >= 0)", map: "products_compare_at_price_cents_check")
+    @@check(expression: "(gender = ANY (ARRAY['men'::text, 'women'::text, 'unisex'::text, 'kids'::text]))", map: "products_gender_check")
+    @@check(expression: "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)", map: "products_slug_check")
+    @@check(expression: "(status = ANY (ARRAY['draft'::text, 'active'::text, 'archived'::text]))", map: "products_status_check")
+    @@rls
+    @@map("products")
+  }
+
+  model ProductVariants {
+    id                    Uuid                    @id(map: "product_variants_pkey") @default(dbgenerated("gen_random_uuid()"))
+    productId             Uuid                    @map("product_id")
+    sku                   String                  @unique(map: "product_variants_sku_key")
+    gtin                  String?                 @unique(map: "product_variants_gtin_key")
+    colorName             String                  @map("color_name")
+    colorHex              Char(7)?                @map("color_hex")
+    sizeUs                Numeric(4, 1)           @map("size_us")
+    sizeMx                Numeric(4, 1)?          @map("size_mx")
+    sizeEu                Numeric(4, 1)?          @map("size_eu")
+    priceCents            Int?                    @map("price_cents")
+    weightGrams           Int?                    @map("weight_grams")
+    isActive              Boolean                 @default(true) @map("is_active")
+    createdAt             Timestamptz             @default(now()) @map("created_at")
+    updatedAt             Timestamptz             @default(now()) @map("updated_at")
+    cartItems             CartItems[]
+    inventoryLevels       InventoryLevels[]
+    inventoryMovements    InventoryMovements[]
+    inventoryReservations InventoryReservations[]
+    inventoryUnits        InventoryUnits[]
+    orderItems            OrderItems[]
+    purchaseOrderItems    PurchaseOrderItems[]
+    product               Products                @relation(fields: [productId], references: [id], onDelete: Cascade, map: "product_variants_product_id_fkey")
+
+    @@unique([productId, colorName, sizeUs], map: "product_variants_product_id_color_name_size_us_key")
+    @@index([productId], map: "product_variants_product_id_idx")
+    @@check(expression: "(color_hex ~ '^#[0-9A-Fa-f]{6}$'::text)", map: "product_variants_color_hex_check")
+    @@check(expression: "(price_cents >= 0)", map: "product_variants_price_cents_check")
+    @@check(expression: "(size_us > (0)::numeric)", map: "product_variants_size_us_check")
+    @@check(expression: "(weight_grams > 0)", map: "product_variants_weight_grams_check")
+    @@rls
+    @@map("product_variants")
+  }
+
+  model CartItems {
+    id             Uuid            @id(map: "cart_items_pkey") @default(dbgenerated("gen_random_uuid()"))
+    cartId         Uuid            @map("cart_id")
+    variantId      Uuid            @map("variant_id")
+    quantity       Int
+    unitPriceCents Int             @map("unit_price_cents")
+    createdAt      Timestamptz     @default(now()) @map("created_at")
+    updatedAt      Timestamptz     @default(now()) @map("updated_at")
+    cart           Carts           @relation(fields: [cartId], references: [id], onDelete: Cascade, map: "cart_items_cart_id_fkey", index: false)
+    variant        ProductVariants @relation(fields: [variantId], references: [id], onDelete: Cascade, map: "cart_items_variant_id_fkey")
+
+    @@unique([cartId, variantId], map: "cart_items_cart_id_variant_id_key")
+    @@index([variantId], map: "cart_items_variant_id_idx")
+    @@check(expression: "((quantity >= 1) AND (quantity <= 10))", map: "cart_items_quantity_check")
+    @@check(expression: "(unit_price_cents >= 0)", map: "cart_items_unit_price_cents_check")
+    @@rls
+    @@map("cart_items")
+  }
+
+  model CheckoutSessions {
+    id                    Uuid                    @id(map: "checkout_sessions_pkey") @default(dbgenerated("gen_random_uuid()"))
+    idempotencyKey        String                  @unique(map: "checkout_sessions_idempotency_key_key") @map("idempotency_key")
+    requestHash           String                  @map("request_hash")
+    cartId                Uuid?                   @map("cart_id")
+    userId                Uuid?                   @map("user_id")
+    status                String                  @default("open")
+    currency              Char(3)                 @default("MXN")
+    subtotalCents         Int                     @map("subtotal_cents")
+    discountCents         Int                     @default(0) @map("discount_cents")
+    shippingCents         Int                     @default(0) @map("shipping_cents")
+    totalCents            Int                     @map("total_cents")
+    expiresAt             Timestamptz             @default(dbgenerated("(now() + '00:15:00'::interval)")) @map("expires_at")
+    completedAt           Timestamptz?            @map("completed_at")
+    createdAt             Timestamptz             @default(now()) @map("created_at")
+    updatedAt             Timestamptz             @default(now()) @map("updated_at")
+    inventoryReservations InventoryReservations[]
+    orders                Orders?
+    cart                  Carts?                  @relation(fields: [cartId], references: [id], onDelete: SetNull, map: "checkout_sessions_cart_id_fkey")
+    user                  Profiles?               @relation(fields: [userId], references: [id], onDelete: SetNull, map: "checkout_sessions_user_id_fkey")
+
+    @@index([cartId], map: "checkout_sessions_cart_id_idx")
+    @@index([expiresAt], map: "checkout_sessions_open_expiry_idx", where: "(status = ANY (ARRAY['open'::text, 'processing'::text]))")
+    @@index([userId], map: "checkout_sessions_user_id_idx")
+    @@check(expression: "(discount_cents >= 0)", map: "checkout_sessions_discount_cents_check")
+    @@check(expression: "(shipping_cents >= 0)", map: "checkout_sessions_shipping_cents_check")
+    @@check(expression: "(status = ANY (ARRAY['open'::text, 'processing'::text, 'completed'::text, 'expired'::text, 'cancelled'::text, 'failed'::text]))", map: "checkout_sessions_status_check")
+    @@check(expression: "(subtotal_cents >= 0)", map: "checkout_sessions_subtotal_cents_check")
+    @@check(expression: "(total_cents >= 0)", map: "checkout_sessions_total_cents_check")
+    @@rls
+    @@map("checkout_sessions")
+  }
+
+  model Collections {
+    id                 Uuid                 @id(map: "collections_pkey") @default(dbgenerated("gen_random_uuid()"))
+    name               String
+    slug               String               @unique(map: "collections_slug_key")
+    description        String?
+    bannerPath         String?              @map("banner_path")
+    startsAt           Timestamptz?         @map("starts_at")
+    endsAt             Timestamptz?         @map("ends_at")
+    isActive           Boolean              @default(true) @map("is_active")
+    createdAt          Timestamptz          @default(now()) @map("created_at")
+    updatedAt          Timestamptz          @default(now()) @map("updated_at")
+    collectionProducts CollectionProducts[]
+
+    @@check(expression: "((ends_at IS NULL) OR (starts_at IS NULL) OR (ends_at > starts_at))", map: "collections_check")
+    @@check(expression: "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)", map: "collections_slug_check")
+    @@rls
+    @@map("collections")
+  }
+
+  model CollectionProducts {
+    collectionId Uuid        @map("collection_id")
+    productId    Uuid        @map("product_id")
+    sortOrder    Int         @default(0) @map("sort_order")
+    collection   Collections @relation(fields: [collectionId], references: [id], onDelete: Cascade, map: "collection_products_collection_id_fkey", index: false)
+    product      Products    @relation(fields: [productId], references: [id], onDelete: Cascade, map: "collection_products_product_id_fkey")
+
+    @@id([collectionId, productId], map: "collection_products_pkey")
+    @@index([productId], map: "collection_products_product_id_idx")
+    @@rls
+    @@map("collection_products")
+  }
+
+  model ShippingMethods {
+    id               Uuid        @id(map: "shipping_methods_pkey") @default(dbgenerated("gen_random_uuid()"))
+    code             String      @unique(map: "shipping_methods_code_key")
+    name             String
+    carrier          String?
+    priceCents       Int         @map("price_cents")
+    freeOverCents    Int?        @map("free_over_cents")
+    estimatedDaysMin SmallInt?   @map("estimated_days_min")
+    estimatedDaysMax SmallInt?   @map("estimated_days_max")
+    isPickup         Boolean     @default(false) @map("is_pickup")
+    isActive         Boolean     @default(true) @map("is_active")
+    createdAt        Timestamptz @default(now()) @map("created_at")
+    updatedAt        Timestamptz @default(now()) @map("updated_at")
+    orders           Orders[]
+    shipments        Shipments[]
+
+    @@check(expression: "(free_over_cents >= 0)", map: "shipping_methods_free_over_cents_check")
+    @@check(expression: "(price_cents >= 0)", map: "shipping_methods_price_cents_check")
+    @@rls
+    @@map("shipping_methods")
+  }
+
+  model Orders {
+    id                   Uuid                 @id(map: "orders_pkey") @default(dbgenerated("gen_random_uuid()"))
+    orderNumber          BigInt               @default(autoincrement()) @unique(map: "orders_order_number_key") @map("order_number")
+    userId               Uuid?                @map("user_id")
+    checkoutSessionId    Uuid?                @unique(map: "orders_checkout_session_id_key") @map("checkout_session_id")
+    customerEmail        String               @map("customer_email")
+    customerPhone        String?              @map("customer_phone")
+    status               String               @default("pending_payment")
+    paymentStatus        String               @default("unpaid") @map("payment_status")
+    fulfillmentStatus    String               @default("unfulfilled") @map("fulfillment_status")
+    currency             Char(3)              @default("MXN")
+    subtotalCents        Int                  @map("subtotal_cents")
+    discountCents        Int                  @default(0) @map("discount_cents")
+    shippingCents        Int                  @default(0) @map("shipping_cents")
+    taxCents             Int                  @default(0) @map("tax_cents")
+    totalCents           Int                  @map("total_cents")
+    couponId             Uuid?                @map("coupon_id")
+    shippingMethodId     Uuid?                @map("shipping_method_id")
+    shippingAddress      Jsonb?               @map("shipping_address")
+    billingAddress       Jsonb?               @map("billing_address")
+    customerNotes        String?              @map("customer_notes")
+    placedAt             Timestamptz          @default(now()) @map("placed_at")
+    paidAt               Timestamptz?         @map("paid_at")
+    cancelledAt          Timestamptz?         @map("cancelled_at")
+    cancelReason         String?              @map("cancel_reason")
+    createdAt            Timestamptz          @default(now()) @map("created_at")
+    updatedAt            Timestamptz          @default(now()) @map("updated_at")
+    couponRedemptions    CouponRedemptions?
+    inventoryMovements   InventoryMovements[]
+    orderItems           OrderItems[]
+    orderStatusHistories OrderStatusHistory[]
+    payments             Payments[]
+    refunds              Refunds[]
+    returns              Returns[]
+    shipments            Shipments[]
+    checkoutSession      CheckoutSessions?    @relation(fields: [checkoutSessionId], references: [id], onDelete: SetNull, map: "orders_checkout_session_id_fkey")
+    coupon               Coupons?             @relation(fields: [couponId], references: [id], onDelete: SetNull, map: "orders_coupon_id_fkey")
+    shippingMethod       ShippingMethods?     @relation(fields: [shippingMethodId], references: [id], onDelete: SetNull, map: "orders_shipping_method_id_fkey")
+    user                 Profiles?            @relation(fields: [userId], references: [id], onDelete: SetNull, map: "orders_user_id_fkey", index: false)
+
+    @@index([couponId], map: "orders_coupon_id_idx")
+    @@index([shippingMethodId], map: "orders_shipping_method_id_idx")
+    @@index([status, placedAt], map: "orders_status_idx")
+    @@index([userId, placedAt], map: "orders_user_id_idx")
+    @@check(expression: "(total_cents = ((subtotal_cents - discount_cents) + shipping_cents))", map: "orders_check")
+    @@check(expression: "(discount_cents >= 0)", map: "orders_discount_cents_check")
+    @@check(expression: "(fulfillment_status = ANY (ARRAY['unfulfilled'::text, 'partially_fulfilled'::text, 'fulfilled'::text, 'returned'::text]))", map: "orders_fulfillment_status_check")
+    @@check(expression: "(payment_status = ANY (ARRAY['unpaid'::text, 'pending'::text, 'authorized'::text, 'paid'::text, 'failed'::text, 'partially_refunded'::text, 'refunded'::text]))", map: "orders_payment_status_check")
+    @@check(expression: "(shipping_cents >= 0)", map: "orders_shipping_cents_check")
+    @@check(expression: "(status = ANY (ARRAY['pending_payment'::text, 'paid'::text, 'processing'::text, 'ready_for_pickup'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text, 'expired'::text, 'refunded'::text, 'partially_refunded'::text]))", map: "orders_status_check")
+    @@check(expression: "(subtotal_cents >= 0)", map: "orders_subtotal_cents_check")
+    @@check(expression: "(tax_cents >= 0)", map: "orders_tax_cents_check")
+    @@check(expression: "(total_cents >= 0)", map: "orders_total_cents_check")
+    @@rls
+    @@map("orders")
+  }
+
+  model CouponRedemptions {
+    id            Uuid        @id(map: "coupon_redemptions_pkey") @default(dbgenerated("gen_random_uuid()"))
+    couponId      Uuid        @map("coupon_id")
+    userId        Uuid?       @map("user_id")
+    orderId       Uuid        @unique(map: "coupon_redemptions_order_id_key") @map("order_id")
+    discountCents Int         @map("discount_cents")
+    redeemedAt    Timestamptz @default(now()) @map("redeemed_at")
+    coupon        Coupons     @relation(fields: [couponId], references: [id], onDelete: Restrict, map: "coupon_redemptions_coupon_id_fkey", index: false)
+    order         Orders      @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "coupon_redemptions_order_id_fkey")
+    user          Profiles?   @relation(fields: [userId], references: [id], onDelete: SetNull, map: "coupon_redemptions_user_id_fkey", index: false)
+
+    @@index([couponId, userId], map: "coupon_redemptions_coupon_user_idx")
+    @@check(expression: "(discount_cents >= 0)", map: "coupon_redemptions_discount_cents_check")
+    @@rls
+    @@map("coupon_redemptions")
+  }
+
+  model IdempotencyKeys {
+    id           Uuid         @id(map: "idempotency_keys_pkey") @default(dbgenerated("gen_random_uuid()"))
+    scope        String
+    key          String
+    userId       Uuid?        @map("user_id")
+    requestHash  String       @map("request_hash")
+    status       String       @default("in_progress")
+    responseCode Int?         @map("response_code")
+    responseBody Jsonb?       @map("response_body")
+    lockedUntil  Timestamptz? @map("locked_until")
+    expiresAt    Timestamptz  @default(dbgenerated("(now() + '24:00:00'::interval)")) @map("expires_at")
+    createdAt    Timestamptz  @default(now()) @map("created_at")
+    updatedAt    Timestamptz  @default(now()) @map("updated_at")
+    user         Profiles?    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "idempotency_keys_user_id_fkey")
+
+    @@unique([scope, key], map: "idempotency_keys_scope_key_key")
+    @@index([expiresAt], map: "idempotency_keys_expires_idx")
+    @@index([userId], map: "idempotency_keys_user_idx")
+    @@check(expression: "(status = ANY (ARRAY['in_progress'::text, 'completed'::text, 'failed'::text]))", map: "idempotency_keys_status_check")
+    @@rls
+    @@map("idempotency_keys")
+  }
+
+  model Locations {
+    id                    Uuid                    @id(map: "locations_pkey") @default(dbgenerated("gen_random_uuid()"))
+    code                  String                  @unique(map: "locations_code_key")
+    name                  String
+    _type                 String                  @map("type")
+    street                String?
+    city                  String?
+    state                 String?
+    postalCode            String?                 @map("postal_code")
+    countryCode           Char(2)                 @default("MX") @map("country_code")
+    isActive              Boolean                 @default(true) @map("is_active")
+    createdAt             Timestamptz             @default(now()) @map("created_at")
+    updatedAt             Timestamptz             @default(now()) @map("updated_at")
+    inventoryLevels       InventoryLevels[]
+    inventoryMovements    InventoryMovements[]
+    inventoryReservations InventoryReservations[]
+    inventoryUnits        InventoryUnits[]
+    purchaseOrders        PurchaseOrders[]
+    rfidInventoryCounts   RfidInventoryCounts[]
+    rfidReaders           RfidReaders[]
+    shipments             Shipments[]
+
+    @@check(expression: "(type = ANY (ARRAY['warehouse'::text, 'store'::text]))", map: "locations_type_check")
+    @@rls
+    @@map("locations")
+  }
+
+  model InventoryLevels {
+    variantId    Uuid            @map("variant_id")
+    locationId   Uuid            @map("location_id")
+    onHand       Int             @default(0) @map("on_hand")
+    reserved     Int             @default(0)
+    reorderPoint Int             @default(0) @map("reorder_point")
+    updatedAt    Timestamptz     @default(now()) @map("updated_at")
+    location     Locations       @relation(fields: [locationId], references: [id], onDelete: Cascade, map: "inventory_levels_location_id_fkey")
+    variant      ProductVariants @relation(fields: [variantId], references: [id], onDelete: Cascade, map: "inventory_levels_variant_id_fkey", index: false)
+
+    @@id([variantId, locationId], map: "inventory_levels_pkey")
+    @@index([locationId], map: "inventory_levels_location_id_idx")
+    @@check(expression: "(reserved <= on_hand)", map: "inventory_levels_check")
+    @@check(expression: "(on_hand >= 0)", map: "inventory_levels_on_hand_check")
+    @@check(expression: "(reorder_point >= 0)", map: "inventory_levels_reorder_point_check")
+    @@check(expression: "(reserved >= 0)", map: "inventory_levels_reserved_check")
+    @@rls
+    @@map("inventory_levels")
+  }
+
+  model Suppliers {
+    id             Uuid             @id(map: "suppliers_pkey") @default(dbgenerated("gen_random_uuid()"))
+    name           String
+    contactName    String?          @map("contact_name")
+    email          String?
+    phone          String?
+    taxId          String?          @map("tax_id")
+    address        String?
+    isActive       Boolean          @default(true) @map("is_active")
+    createdAt      Timestamptz      @default(now()) @map("created_at")
+    updatedAt      Timestamptz      @default(now()) @map("updated_at")
+    purchaseOrders PurchaseOrders[]
+
+    @@rls
+    @@map("suppliers")
+  }
+
+  model PurchaseOrders {
+    id                 Uuid                 @id(map: "purchase_orders_pkey") @default(dbgenerated("gen_random_uuid()"))
+    poNumber           BigInt               @default(autoincrement()) @unique(map: "purchase_orders_po_number_key") @map("po_number")
+    supplierId         Uuid                 @map("supplier_id")
+    locationId         Uuid                 @map("location_id")
+    status             String               @default("draft")
+    currency           Char(3)              @default("MXN")
+    subtotalCents      Int                  @default(0) @map("subtotal_cents")
+    taxCents           Int                  @default(0) @map("tax_cents")
+    totalCents         Int                  @default(0) @map("total_cents")
+    orderedAt          Timestamptz?         @map("ordered_at")
+    expectedAt         Date?                @map("expected_at")
+    receivedAt         Timestamptz?         @map("received_at")
+    notes              String?
+    createdBy          Uuid?                @map("created_by")
+    createdAt          Timestamptz          @default(now()) @map("created_at")
+    updatedAt          Timestamptz          @default(now()) @map("updated_at")
+    inventoryMovements InventoryMovements[]
+    purchaseOrderItems PurchaseOrderItems[]
+    profiles           Profiles?            @relation(fields: [createdBy], references: [id], onDelete: SetNull, map: "purchase_orders_created_by_fkey", index: false)
+    location           Locations            @relation(fields: [locationId], references: [id], onDelete: Restrict, map: "purchase_orders_location_id_fkey")
+    supplier           Suppliers            @relation(fields: [supplierId], references: [id], onDelete: Restrict, map: "purchase_orders_supplier_id_fkey")
+
+    @@index([locationId], map: "purchase_orders_location_id_idx")
+    @@index([supplierId], map: "purchase_orders_supplier_id_idx")
+    @@check(expression: "(status = ANY (ARRAY['draft'::text, 'ordered'::text, 'partially_received'::text, 'received'::text, 'cancelled'::text]))", map: "purchase_orders_status_check")
+    @@check(expression: "(subtotal_cents >= 0)", map: "purchase_orders_subtotal_cents_check")
+    @@check(expression: "(tax_cents >= 0)", map: "purchase_orders_tax_cents_check")
+    @@check(expression: "(total_cents >= 0)", map: "purchase_orders_total_cents_check")
+    @@rls
+    @@map("purchase_orders")
+  }
+
+  model PurchaseOrderItems {
+    id               Uuid             @id(map: "purchase_order_items_pkey") @default(dbgenerated("gen_random_uuid()"))
+    purchaseOrderId  Uuid             @map("purchase_order_id")
+    variantId        Uuid             @map("variant_id")
+    quantityOrdered  Int              @map("quantity_ordered")
+    quantityReceived Int              @default(0) @map("quantity_received")
+    unitCostCents    Int              @map("unit_cost_cents")
+    createdAt        Timestamptz      @default(now()) @map("created_at")
+    inventoryUnits   InventoryUnits[]
+    purchaseOrder    PurchaseOrders   @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade, map: "purchase_order_items_purchase_order_id_fkey", index: false)
+    variant          ProductVariants  @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "purchase_order_items_variant_id_fkey")
+
+    @@unique([purchaseOrderId, variantId], map: "purchase_order_items_purchase_order_id_variant_id_key")
+    @@index([variantId], map: "purchase_order_items_variant_id_idx")
+    @@check(expression: "(quantity_received <= quantity_ordered)", map: "purchase_order_items_check")
+    @@check(expression: "(quantity_ordered > 0)", map: "purchase_order_items_quantity_ordered_check")
+    @@check(expression: "(quantity_received >= 0)", map: "purchase_order_items_quantity_received_check")
+    @@check(expression: "(unit_cost_cents >= 0)", map: "purchase_order_items_unit_cost_cents_check")
+    @@rls
+    @@map("purchase_order_items")
+  }
+
+  model RfidReaders {
+    id             Uuid             @id(map: "rfid_readers_pkey") @default(dbgenerated("gen_random_uuid()"))
+    locationId     Uuid             @map("location_id")
+    name           String
+    serialNumber   String           @unique(map: "rfid_readers_serial_number_key") @map("serial_number")
+    readerType     String           @map("reader_type")
+    zone           String?
+    ipAddress      String?          @map("ip_address")
+    apiKeyHash     String?          @map("api_key_hash")
+    isActive       Boolean          @default(true) @map("is_active")
+    lastSeenAt     Timestamptz?     @map("last_seen_at")
+    createdAt      Timestamptz      @default(now()) @map("created_at")
+    updatedAt      Timestamptz      @default(now()) @map("updated_at")
+    inventoryUnits InventoryUnits[]
+    rfidReadEvents RfidReadEvents[]
+    location       Locations        @relation(fields: [locationId], references: [id], onDelete: Restrict, map: "rfid_readers_location_id_fkey")
+
+    @@index([locationId], map: "rfid_readers_location_id_idx")
+    @@check(expression: "(reader_type = ANY (ARRAY['fixed'::text, 'handheld'::text, 'gate'::text, 'pos'::text]))", map: "rfid_readers_reader_type_check")
+    @@rls
+    @@map("rfid_readers")
+  }
+
+  model InventoryUnits {
+    id                      Uuid                      @id(map: "inventory_units_pkey") @default(dbgenerated("gen_random_uuid()"))
+    variantId               Uuid                      @map("variant_id")
+    locationId              Uuid?                     @map("location_id")
+    serialNumber            String                    @unique(map: "inventory_units_serial_number_key") @map("serial_number")
+    status                  String                    @default("in_stock")
+    purchaseOrderItemId     Uuid?                     @map("purchase_order_item_id")
+    receivedAt              Timestamptz?              @map("received_at")
+    soldAt                  Timestamptz?              @map("sold_at")
+    lastSeenAt              Timestamptz?              @map("last_seen_at")
+    lastSeenReaderId        Uuid?                     @map("last_seen_reader_id")
+    createdAt               Timestamptz               @default(now()) @map("created_at")
+    updatedAt               Timestamptz               @default(now()) @map("updated_at")
+    inventoryMovements      InventoryMovements[]
+    orderItemUnits          OrderItemUnits[]
+    returnItems             ReturnItems[]
+    rfidInventoryCountItems RfidInventoryCountItems[]
+    rfidTags                RfidTags[]
+    lastSeenReader          RfidReaders?              @relation(fields: [lastSeenReaderId], references: [id], onDelete: SetNull, map: "inventory_units_last_seen_reader_fkey", index: false)
+    location                Locations?                @relation(fields: [locationId], references: [id], onDelete: SetNull, map: "inventory_units_location_id_fkey", index: false)
+    purchaseOrderItem       PurchaseOrderItems?       @relation(fields: [purchaseOrderItemId], references: [id], onDelete: SetNull, map: "inventory_units_purchase_order_item_id_fkey")
+    variant                 ProductVariants           @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "inventory_units_variant_id_fkey", index: false)
+
+    @@index([locationId, status], map: "inventory_units_location_status_idx")
+    @@index([purchaseOrderItemId], map: "inventory_units_po_item_idx")
+    @@index([variantId, status], map: "inventory_units_variant_status_idx")
+    @@check(expression: "(status = ANY (ARRAY['in_transit'::text, 'in_stock'::text, 'reserved'::text, 'sold'::text, 'shipped'::text, 'delivered'::text, 'returned'::text, 'damaged'::text, 'lost'::text]))", map: "inventory_units_status_check")
+    @@rls
+    @@map("inventory_units")
+  }
+
+  model Payments {
+    id                   Uuid                   @id(map: "payments_pkey") @default(dbgenerated("gen_random_uuid()"))
+    orderId              Uuid                   @map("order_id")
+    provider             String
+    idempotencyKey       String                 @unique(map: "payments_idempotency_key_key") @map("idempotency_key")
+    providerPaymentId    String?                @map("provider_payment_id")
+    providerCustomerId   String?                @map("provider_customer_id")
+    methodType           String?                @map("method_type")
+    cardBrand            String?                @map("card_brand")
+    cardLast4            Char(4)?               @map("card_last4")
+    installments         SmallInt               @default(1)
+    amountCents          Int                    @map("amount_cents")
+    amountRefundedCents  Int                    @default(0) @map("amount_refunded_cents")
+    currency             Char(3)                @default("MXN")
+    status               String                 @default("created")
+    failureCode          String?                @map("failure_code")
+    failureMessage       String?                @map("failure_message")
+    metadata             Jsonb                  @default(dbgenerated("'{}'::jsonb"))
+    authorizedAt         Timestamptz?           @map("authorized_at")
+    succeededAt          Timestamptz?           @map("succeeded_at")
+    failedAt             Timestamptz?           @map("failed_at")
+    createdAt            Timestamptz            @default(now()) @map("created_at")
+    updatedAt            Timestamptz            @default(now()) @map("updated_at")
+    paymentTransactions  PaymentTransactions[]
+    paymentWebhookEvents PaymentWebhookEvents[]
+    refunds              Refunds[]
+    order                Orders                 @relation(fields: [orderId], references: [id], onDelete: Restrict, map: "payments_order_id_fkey")
+
+    @@unique([provider, providerPaymentId], map: "payments_provider_provider_payment_id_key")
+    @@index([orderId], map: "payments_one_successful_per_order", where: "(status = ANY (ARRAY['authorized'::text, 'succeeded'::text, 'partially_refunded'::text, 'refunded'::text]))", unique: true)
+    @@index([orderId], map: "payments_order_id_idx")
+    @@check(expression: "(amount_cents > 0)", map: "payments_amount_cents_check")
+    @@check(expression: "(amount_refunded_cents >= 0)", map: "payments_amount_refunded_cents_check")
+    @@check(expression: "(amount_refunded_cents <= amount_cents)", map: "payments_check")
+    @@check(expression: "(installments >= 1)", map: "payments_installments_check")
+    @@check(expression: "(method_type = ANY (ARRAY['card'::text, 'oxxo'::text, 'spei'::text, 'paypal'::text, 'wallet'::text, 'cash'::text, 'other'::text]))", map: "payments_method_type_check")
+    @@check(expression: "(provider = ANY (ARRAY['stripe'::text, 'mercadopago'::text, 'paypal'::text, 'openpay'::text, 'conekta'::text, 'clip'::text, 'manual'::text]))", map: "payments_provider_check")
+    @@check(expression: "(status = ANY (ARRAY['created'::text, 'pending'::text, 'requires_action'::text, 'authorized'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text, 'expired'::text, 'refunded'::text, 'partially_refunded'::text]))", map: "payments_status_check")
+    @@rls
+    @@map("payments")
+  }
+
+  model Refunds {
+    id               Uuid         @id(map: "refunds_pkey") @default(dbgenerated("gen_random_uuid()"))
+    paymentId        Uuid         @map("payment_id")
+    orderId          Uuid         @map("order_id")
+    idempotencyKey   String       @unique(map: "refunds_idempotency_key_key") @map("idempotency_key")
+    providerRefundId String?      @map("provider_refund_id")
+    amountCents      Int          @map("amount_cents")
+    reason           String?
+    status           String       @default("pending")
+    notes            String?
+    requestedBy      Uuid?        @map("requested_by")
+    processedAt      Timestamptz? @map("processed_at")
+    createdAt        Timestamptz  @default(now()) @map("created_at")
+    updatedAt        Timestamptz  @default(now()) @map("updated_at")
+    returns          Returns[]
+    order            Orders       @relation(fields: [orderId], references: [id], onDelete: Restrict, map: "refunds_order_id_fkey")
+    payment          Payments     @relation(fields: [paymentId], references: [id], onDelete: Restrict, map: "refunds_payment_id_fkey")
+    profiles         Profiles?    @relation(fields: [requestedBy], references: [id], onDelete: SetNull, map: "refunds_requested_by_fkey", index: false)
+
+    @@index([orderId], map: "refunds_order_id_idx")
+    @@index([paymentId], map: "refunds_payment_id_idx")
+    @@index([providerRefundId], map: "refunds_provider_refund_key", where: "(provider_refund_id IS NOT NULL)", unique: true)
+    @@check(expression: "(amount_cents > 0)", map: "refunds_amount_cents_check")
+    @@check(expression: "(reason = ANY (ARRAY['requested_by_customer'::text, 'duplicate'::text, 'fraudulent'::text, 'return'::text, 'out_of_stock'::text, 'other'::text]))", map: "refunds_reason_check")
+    @@check(expression: "(status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text]))", map: "refunds_status_check")
+    @@rls
+    @@map("refunds")
+  }
+
+  model Returns {
+    id                 Uuid                 @id(map: "returns_pkey") @default(dbgenerated("gen_random_uuid()"))
+    rmaNumber          BigInt               @default(autoincrement()) @unique(map: "returns_rma_number_key") @map("rma_number")
+    orderId            Uuid                 @map("order_id")
+    userId             Uuid?                @map("user_id")
+    status             String               @default("requested")
+    reason             String
+    notes              String?
+    refundId           Uuid?                @map("refund_id")
+    createdAt          Timestamptz          @default(now()) @map("created_at")
+    updatedAt          Timestamptz          @default(now()) @map("updated_at")
+    inventoryMovements InventoryMovements[]
+    returnItems        ReturnItems[]
+    order              Orders               @relation(fields: [orderId], references: [id], onDelete: Restrict, map: "returns_order_id_fkey")
+    refund             Refunds?             @relation(fields: [refundId], references: [id], onDelete: SetNull, map: "returns_refund_id_fkey")
+    user               Profiles?            @relation(fields: [userId], references: [id], onDelete: SetNull, map: "returns_user_id_fkey")
+
+    @@index([orderId], map: "returns_order_id_idx")
+    @@index([refundId], map: "returns_refund_id_idx")
+    @@index([userId], map: "returns_user_id_idx")
+    @@check(expression: "(status = ANY (ARRAY['requested'::text, 'approved'::text, 'rejected'::text, 'received'::text, 'refunded'::text, 'closed'::text]))", map: "returns_status_check")
+    @@rls
+    @@map("returns")
+  }
+
+  model InventoryMovements {
+    id              BigInt          @id(map: "inventory_movements_pkey") @default(autoincrement())
+    variantId       Uuid            @map("variant_id")
+    locationId      Uuid            @map("location_id")
+    unitId          Uuid?           @map("unit_id")
+    quantityDelta   Int             @map("quantity_delta")
+    reason          String
+    orderId         Uuid?           @map("order_id")
+    purchaseOrderId Uuid?           @map("purchase_order_id")
+    returnId        Uuid?           @map("return_id")
+    note            String?
+    createdBy       Uuid?           @map("created_by")
+    createdAt       Timestamptz     @default(now()) @map("created_at")
+    profiles        Profiles?       @relation(fields: [createdBy], references: [id], onDelete: SetNull, map: "inventory_movements_created_by_fkey", index: false)
+    location        Locations       @relation(fields: [locationId], references: [id], onDelete: Restrict, map: "inventory_movements_location_id_fkey", index: false)
+    order           Orders?         @relation(fields: [orderId], references: [id], onDelete: SetNull, map: "inventory_movements_order_id_fkey")
+    purchaseOrder   PurchaseOrders? @relation(fields: [purchaseOrderId], references: [id], onDelete: SetNull, map: "inventory_movements_purchase_order_id_fkey")
+    return          Returns?        @relation(fields: [returnId], references: [id], onDelete: SetNull, map: "inventory_movements_return_id_fkey")
+    unit            InventoryUnits? @relation(fields: [unitId], references: [id], onDelete: SetNull, map: "inventory_movements_unit_id_fkey")
+    variant         ProductVariants @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "inventory_movements_variant_id_fkey", index: false)
+
+    @@index([orderId], map: "inventory_movements_order_idx")
+    @@index([purchaseOrderId], map: "inventory_movements_po_idx")
+    @@index([returnId], map: "inventory_movements_return_idx")
+    @@index([unitId], map: "inventory_movements_unit_idx")
+    @@index([variantId, locationId, createdAt], map: "inventory_movements_variant_loc_idx")
+    @@check(expression: "(quantity_delta <> 0)", map: "inventory_movements_quantity_delta_check")
+    @@check(expression: "(reason = ANY (ARRAY['purchase_receipt'::text, 'sale'::text, 'return'::text, 'adjustment'::text, 'transfer_in'::text, 'transfer_out'::text, 'damage'::text, 'rfid_count_correction'::text]))", map: "inventory_movements_reason_check")
+    @@rls
+    @@map("inventory_movements")
+  }
+
+  model InventoryReservations {
+    id                Uuid             @id(map: "inventory_reservations_pkey") @default(dbgenerated("gen_random_uuid()"))
+    checkoutSessionId Uuid             @map("checkout_session_id")
+    variantId         Uuid             @map("variant_id")
+    locationId        Uuid             @map("location_id")
+    quantity          Int
+    status            String           @default("active")
+    expiresAt         Timestamptz      @map("expires_at")
+    releasedAt        Timestamptz?     @map("released_at")
+    createdAt         Timestamptz      @default(now()) @map("created_at")
+    checkoutSession   CheckoutSessions @relation(fields: [checkoutSessionId], references: [id], onDelete: Cascade, map: "inventory_reservations_checkout_session_id_fkey", index: false)
+    location          Locations        @relation(fields: [locationId], references: [id], onDelete: Restrict, map: "inventory_reservations_location_id_fkey", index: false)
+    variant           ProductVariants  @relation(fields: [variantId], references: [id], onDelete: Restrict, map: "inventory_reservations_variant_id_fkey", index: false)
+
+    @@unique([checkoutSessionId, variantId, locationId], map: "inventory_reservations_checkout_session_id_variant_id_locat_key")
+    @@index([variantId, locationId], map: "inventory_reservations_variant_idx", where: "(status = 'active'::text)")
+    @@check(expression: "(quantity > 0)", map: "inventory_reservations_quantity_check")
+    @@check(expression: "(status = ANY (ARRAY['active'::text, 'committed'::text, 'released'::text, 'expired'::text]))", map: "inventory_reservations_status_check")
+    @@rls
+    @@map("inventory_reservations")
+  }
+
+  model OrderItems {
+    id             Uuid             @id(map: "order_items_pkey") @default(dbgenerated("gen_random_uuid()"))
+    orderId        Uuid             @map("order_id")
+    variantId      Uuid?            @map("variant_id")
+    productName    String           @map("product_name")
+    sku            String
+    colorName      String?          @map("color_name")
+    sizeUs         Numeric(4, 1)?   @map("size_us")
+    imagePath      String?          @map("image_path")
+    unitPriceCents Int              @map("unit_price_cents")
+    quantity       Int
+    discountCents  Int              @default(0) @map("discount_cents")
+    totalCents     Int              @map("total_cents")
+    createdAt      Timestamptz      @default(now()) @map("created_at")
+    orderItemUnits OrderItemUnits[]
+    returnItems    ReturnItems[]
+    reviews        Reviews[]
+    shipmentItems  ShipmentItems[]
+    order          Orders           @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "order_items_order_id_fkey")
+    variant        ProductVariants? @relation(fields: [variantId], references: [id], onDelete: SetNull, map: "order_items_variant_id_fkey")
+
+    @@index([orderId], map: "order_items_order_id_idx")
+    @@index([variantId], map: "order_items_variant_id_idx")
+    @@check(expression: "(total_cents = ((unit_price_cents * quantity) - discount_cents))", map: "order_items_check")
+    @@check(expression: "(discount_cents >= 0)", map: "order_items_discount_cents_check")
+    @@check(expression: "(quantity > 0)", map: "order_items_quantity_check")
+    @@check(expression: "(total_cents >= 0)", map: "order_items_total_cents_check")
+    @@check(expression: "(unit_price_cents >= 0)", map: "order_items_unit_price_cents_check")
+    @@rls
+    @@map("order_items")
+  }
+
+  model OrderItemUnits {
+    orderItemId Uuid           @map("order_item_id")
+    unitId      Uuid           @map("unit_id")
+    assignedAt  Timestamptz    @default(now()) @map("assigned_at")
+    orderItem   OrderItems     @relation(fields: [orderItemId], references: [id], onDelete: Cascade, map: "order_item_units_order_item_id_fkey", index: false)
+    unit        InventoryUnits @relation(fields: [unitId], references: [id], onDelete: Restrict, map: "order_item_units_unit_id_fkey")
+
+    @@id([orderItemId, unitId], map: "order_item_units_pkey")
+    @@index([unitId], map: "order_item_units_unit_id_idx")
+    @@rls
+    @@map("order_item_units")
+  }
+
+  model OrderStatusHistory {
+    id         BigInt      @id(map: "order_status_history_pkey") @default(autoincrement())
+    orderId    Uuid        @map("order_id")
+    fromStatus String?     @map("from_status")
+    toStatus   String      @map("to_status")
+    note       String?
+    changedBy  Uuid?       @map("changed_by")
+    createdAt  Timestamptz @default(now()) @map("created_at")
+    profiles   Profiles?   @relation(fields: [changedBy], references: [id], onDelete: SetNull, map: "order_status_history_changed_by_fkey", index: false)
+    order      Orders      @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "order_status_history_order_id_fkey", index: false)
+
+    @@index([orderId, createdAt], map: "order_status_history_order_idx")
+    @@rls
+    @@map("order_status_history")
+  }
+
+  model PaymentTransactions {
+    id                    Uuid        @id(map: "payment_transactions_pkey") @default(dbgenerated("gen_random_uuid()"))
+    paymentId             Uuid        @map("payment_id")
+    _type                 String      @map("type")
+    status                String
+    amountCents           Int         @map("amount_cents")
+    providerTransactionId String?     @map("provider_transaction_id")
+    errorCode             String?     @map("error_code")
+    errorMessage          String?     @map("error_message")
+    rawResponse           Jsonb?      @map("raw_response")
+    createdAt             Timestamptz @default(now()) @map("created_at")
+    payment               Payments    @relation(fields: [paymentId], references: [id], onDelete: Cascade, map: "payment_transactions_payment_id_fkey", index: false)
+
+    @@unique([paymentId, providerTransactionId], map: "payment_transactions_payment_id_provider_transaction_id_key")
+    @@index([paymentId, createdAt], map: "payment_transactions_payment_idx")
+    @@check(expression: "(amount_cents >= 0)", map: "payment_transactions_amount_cents_check")
+    @@check(expression: "(status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text]))", map: "payment_transactions_status_check")
+    @@check(expression: "(type = ANY (ARRAY['authorization'::text, 'capture'::text, 'sale'::text, 'void'::text, 'refund'::text, 'chargeback'::text]))", map: "payment_transactions_type_check")
+    @@rls
+    @@map("payment_transactions")
+  }
+
+  model PaymentWebhookEvents {
+    id             Uuid         @id(map: "payment_webhook_events_pkey") @default(dbgenerated("gen_random_uuid()"))
+    provider       String
+    eventId        String       @map("event_id")
+    eventType      String       @map("event_type")
+    paymentId      Uuid?        @map("payment_id")
+    signatureValid Boolean      @map("signature_valid")
+    payload        Jsonb
+    status         String       @default("received")
+    attempts       Int          @default(0)
+    lastError      String?      @map("last_error")
+    receivedAt     Timestamptz  @default(now()) @map("received_at")
+    processedAt    Timestamptz? @map("processed_at")
+    payment        Payments?    @relation(fields: [paymentId], references: [id], onDelete: SetNull, map: "payment_webhook_events_payment_id_fkey")
+
+    @@unique([provider, eventId], map: "payment_webhook_events_provider_event_id_key")
+    @@index([paymentId], map: "payment_webhook_events_payment_idx")
+    @@index([status, receivedAt], map: "payment_webhook_events_status_idx", where: "(status = ANY (ARRAY['received'::text, 'failed'::text]))")
+    @@check(expression: "(status = ANY (ARRAY['received'::text, 'processing'::text, 'processed'::text, 'failed'::text, 'ignored'::text]))", map: "payment_webhook_events_status_check")
+    @@rls
+    @@map("payment_webhook_events")
+  }
+
+  model ProductImages {
+    id          Uuid        @id(map: "product_images_pkey") @default(dbgenerated("gen_random_uuid()"))
+    productId   Uuid        @map("product_id")
+    colorName   String?     @map("color_name")
+    storagePath String      @map("storage_path")
+    altText     String?     @map("alt_text")
+    sortOrder   Int         @default(0) @map("sort_order")
+    isPrimary   Boolean     @default(false) @map("is_primary")
+    createdAt   Timestamptz @default(now()) @map("created_at")
+    product     Products    @relation(fields: [productId], references: [id], onDelete: Cascade, map: "product_images_product_id_fkey", index: false)
+
+    @@index([productId], map: "product_images_one_primary", where: "is_primary", unique: true)
+    @@index([productId, sortOrder], map: "product_images_product_id_idx")
+    @@rls
+    @@map("product_images")
+  }
+
+  model ReturnItems {
+    id          Uuid            @id(map: "return_items_pkey") @default(dbgenerated("gen_random_uuid()"))
+    returnId    Uuid            @map("return_id")
+    orderItemId Uuid            @map("order_item_id")
+    unitId      Uuid?           @map("unit_id")
+    quantity    Int
+    condition   String?
+    restock     Boolean         @default(false)
+    createdAt   Timestamptz     @default(now()) @map("created_at")
+    orderItem   OrderItems      @relation(fields: [orderItemId], references: [id], onDelete: Restrict, map: "return_items_order_item_id_fkey")
+    return      Returns         @relation(fields: [returnId], references: [id], onDelete: Cascade, map: "return_items_return_id_fkey")
+    unit        InventoryUnits? @relation(fields: [unitId], references: [id], onDelete: SetNull, map: "return_items_unit_id_fkey")
+
+    @@index([orderItemId], map: "return_items_order_item_idx")
+    @@index([returnId], map: "return_items_return_id_idx")
+    @@index([unitId], map: "return_items_unit_idx")
+    @@check(expression: "(condition = ANY (ARRAY['new'::text, 'like_new'::text, 'used'::text, 'damaged'::text]))", map: "return_items_condition_check")
+    @@check(expression: "(quantity > 0)", map: "return_items_quantity_check")
+    @@rls
+    @@map("return_items")
+  }
+
+  model Reviews {
+    id          Uuid        @id(map: "reviews_pkey") @default(dbgenerated("gen_random_uuid()"))
+    productId   Uuid        @map("product_id")
+    userId      Uuid        @map("user_id")
+    orderItemId Uuid?       @map("order_item_id")
+    rating      SmallInt
+    title       String?
+    body        String?
+    status      String      @default("pending")
+    createdAt   Timestamptz @default(now()) @map("created_at")
+    updatedAt   Timestamptz @default(now()) @map("updated_at")
+    orderItem   OrderItems? @relation(fields: [orderItemId], references: [id], onDelete: SetNull, map: "reviews_order_item_id_fkey")
+    product     Products    @relation(fields: [productId], references: [id], onDelete: Cascade, map: "reviews_product_id_fkey", index: false)
+    user        Profiles    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "reviews_user_id_fkey")
+
+    @@unique([productId, userId], map: "reviews_product_id_user_id_key")
+    @@index([orderItemId], map: "reviews_order_item_id_idx")
+    @@index([productId, status], map: "reviews_product_status_idx")
+    @@index([userId], map: "reviews_user_id_idx")
+    @@check(expression: "((rating >= 1) AND (rating <= 5))", map: "reviews_rating_check")
+    @@check(expression: "(status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))", map: "reviews_status_check")
+    @@rls
+    @@map("reviews")
+  }
+
+  model RfidInventoryCounts {
+    id                      Uuid                      @id(map: "rfid_inventory_counts_pkey") @default(dbgenerated("gen_random_uuid()"))
+    locationId              Uuid                      @map("location_id")
+    status                  String                    @default("in_progress")
+    expectedUnits           Int                       @default(0) @map("expected_units")
+    scannedUnits            Int                       @default(0) @map("scanned_units")
+    notes                   String?
+    startedBy               Uuid?                     @map("started_by")
+    startedAt               Timestamptz               @default(now()) @map("started_at")
+    completedAt             Timestamptz?              @map("completed_at")
+    rfidInventoryCountItems RfidInventoryCountItems[]
+    location                Locations                 @relation(fields: [locationId], references: [id], onDelete: Restrict, map: "rfid_inventory_counts_location_id_fkey")
+    profiles                Profiles?                 @relation(fields: [startedBy], references: [id], onDelete: SetNull, map: "rfid_inventory_counts_started_by_fkey", index: false)
+
+    @@index([locationId], map: "rfid_inventory_counts_location_idx")
+    @@check(expression: "(status = ANY (ARRAY['in_progress'::text, 'completed'::text, 'cancelled'::text]))", map: "rfid_inventory_counts_status_check")
+    @@rls
+    @@map("rfid_inventory_counts")
+  }
+
+  model RfidInventoryCountItems {
+    countId   Uuid                @map("count_id")
+    unitId    Uuid                @map("unit_id")
+    result    String
+    scannedAt Timestamptz?        @map("scanned_at")
+    count     RfidInventoryCounts @relation(fields: [countId], references: [id], onDelete: Cascade, map: "rfid_inventory_count_items_count_id_fkey", index: false)
+    unit      InventoryUnits      @relation(fields: [unitId], references: [id], onDelete: Cascade, map: "rfid_inventory_count_items_unit_id_fkey")
+
+    @@id([countId, unitId], map: "rfid_inventory_count_items_pkey")
+    @@index([unitId], map: "rfid_inventory_count_items_unit_idx")
+    @@check(expression: "(result = ANY (ARRAY['found'::text, 'missing'::text, 'unexpected'::text]))", map: "rfid_inventory_count_items_result_check")
+    @@rls
+    @@map("rfid_inventory_count_items")
+  }
+
+  model RfidTags {
+    id             Uuid             @id(map: "rfid_tags_pkey") @default(dbgenerated("gen_random_uuid()"))
+    epc            String           @unique(map: "rfid_tags_epc_key")
+    tid            String?          @unique(map: "rfid_tags_tid_key")
+    protocol       String           @default("EPC_GEN2_UHF")
+    unitId         Uuid?            @map("unit_id")
+    status         String           @default("unassigned")
+    encodedAt      Timestamptz?     @map("encoded_at")
+    assignedAt     Timestamptz?     @map("assigned_at")
+    deactivatedAt  Timestamptz?     @map("deactivated_at")
+    createdAt      Timestamptz      @default(now()) @map("created_at")
+    updatedAt      Timestamptz      @default(now()) @map("updated_at")
+    rfidReadEvents RfidReadEvents[]
+    unit           InventoryUnits?  @relation(fields: [unitId], references: [id], onDelete: SetNull, map: "rfid_tags_unit_id_fkey", index: false)
+
+    @@index([unitId], map: "rfid_tags_one_active_per_unit", where: "(status = 'active'::text)", unique: true)
+    @@check(expression: "((status <> 'active'::text) OR (unit_id IS NOT NULL))", map: "rfid_tags_check")
+    @@check(expression: "(epc ~ '^[0-9A-F]{24,64}$'::text)", map: "rfid_tags_epc_check")
+    @@check(expression: "(protocol = ANY (ARRAY['EPC_GEN2_UHF'::text, 'NFC_HF'::text, 'LF'::text]))", map: "rfid_tags_protocol_check")
+    @@check(expression: "(status = ANY (ARRAY['unassigned'::text, 'active'::text, 'deactivated'::text, 'damaged'::text, 'lost'::text]))", map: "rfid_tags_status_check")
+    @@rls
+    @@map("rfid_tags")
+  }
+
+  model RfidReadEvents {
+    id        BigInt         @id(map: "rfid_read_events_pkey") @default(autoincrement())
+    readerId  Uuid           @map("reader_id")
+    tagId     Uuid?          @map("tag_id")
+    epc       String
+    antenna   SmallInt?
+    rssi      Numeric(6, 2)?
+    eventType String         @default("read") @map("event_type")
+    readAt    Timestamptz    @map("read_at")
+    processed Boolean        @default(false)
+    createdAt Timestamptz    @default(now()) @map("created_at")
+    reader    RfidReaders    @relation(fields: [readerId], references: [id], onDelete: Cascade, map: "rfid_read_events_reader_id_fkey", index: false)
+    tag       RfidTags?      @relation(fields: [tagId], references: [id], onDelete: SetNull, map: "rfid_read_events_tag_id_fkey")
+
+    @@index([epc, readAt], map: "rfid_read_events_epc_idx")
+    @@index([readerId, readAt], map: "rfid_read_events_reader_idx")
+    @@index([tagId], map: "rfid_read_events_tag_idx")
+    @@index([readAt], map: "rfid_read_events_unprocessed_idx", where: "(NOT processed)")
+    @@check(expression: "(event_type = ANY (ARRAY['read'::text, 'enter'::text, 'exit'::text, 'inventory_count'::text, 'checkout'::text, 'alarm'::text]))", map: "rfid_read_events_event_type_check")
+    @@rls
+    @@map("rfid_read_events")
+  }
+
+  model SavedPaymentMethods {
+    id                      Uuid        @id(map: "saved_payment_methods_pkey") @default(dbgenerated("gen_random_uuid()"))
+    userId                  Uuid        @map("user_id")
+    provider                String
+    providerCustomerId      String      @map("provider_customer_id")
+    providerPaymentMethodId String      @map("provider_payment_method_id")
+    _type                   String      @map("type")
+    cardBrand               String?     @map("card_brand")
+    cardLast4               Char(4)?    @map("card_last4")
+    expMonth                SmallInt?   @map("exp_month")
+    expYear                 SmallInt?   @map("exp_year")
+    isDefault               Boolean     @default(false) @map("is_default")
+    createdAt               Timestamptz @default(now()) @map("created_at")
+    user                    Profiles    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "saved_payment_methods_user_id_fkey")
+
+    @@unique([provider, providerPaymentMethodId], map: "saved_payment_methods_provider_provider_payment_method_id_key")
+    @@index([userId], map: "saved_payment_methods_one_default", where: "is_default", unique: true)
+    @@index([userId], map: "saved_payment_methods_user_idx")
+    @@check(expression: "((exp_month >= 1) AND (exp_month <= 12))", map: "saved_payment_methods_exp_month_check")
+    @@check(expression: "(type = ANY (ARRAY['card'::text, 'wallet'::text, 'bank_account'::text]))", map: "saved_payment_methods_type_check")
+    @@rls
+    @@map("saved_payment_methods")
+  }
+
+  model Shipments {
+    id               Uuid             @id(map: "shipments_pkey") @default(dbgenerated("gen_random_uuid()"))
+    orderId          Uuid             @map("order_id")
+    originLocationId Uuid?            @map("origin_location_id")
+    shippingMethodId Uuid?            @map("shipping_method_id")
+    carrier          String?
+    trackingNumber   String?          @map("tracking_number")
+    trackingUrl      String?          @map("tracking_url")
+    status           String           @default("pending")
+    shippedAt        Timestamptz?     @map("shipped_at")
+    deliveredAt      Timestamptz?     @map("delivered_at")
+    createdAt        Timestamptz      @default(now()) @map("created_at")
+    updatedAt        Timestamptz      @default(now()) @map("updated_at")
+    shipmentItems    ShipmentItems[]
+    order            Orders           @relation(fields: [orderId], references: [id], onDelete: Cascade, map: "shipments_order_id_fkey")
+    originLocation   Locations?       @relation(fields: [originLocationId], references: [id], onDelete: SetNull, map: "shipments_origin_location_id_fkey")
+    shippingMethod   ShippingMethods? @relation(fields: [shippingMethodId], references: [id], onDelete: SetNull, map: "shipments_shipping_method_id_fkey")
+
+    @@index([orderId], map: "shipments_order_id_idx")
+    @@index([originLocationId], map: "shipments_origin_location_idx")
+    @@index([shippingMethodId], map: "shipments_shipping_method_idx")
+    @@index([trackingNumber], map: "shipments_tracking_idx")
+    @@check(expression: "(status = ANY (ARRAY['pending'::text, 'label_created'::text, 'in_transit'::text, 'out_for_delivery'::text, 'delivered'::text, 'failed'::text, 'returned'::text]))", map: "shipments_status_check")
+    @@rls
+    @@map("shipments")
+  }
+
+  model ShipmentItems {
+    shipmentId  Uuid       @map("shipment_id")
+    orderItemId Uuid       @map("order_item_id")
+    quantity    Int
+    orderItem   OrderItems @relation(fields: [orderItemId], references: [id], onDelete: Cascade, map: "shipment_items_order_item_id_fkey")
+    shipment    Shipments  @relation(fields: [shipmentId], references: [id], onDelete: Cascade, map: "shipment_items_shipment_id_fkey", index: false)
+
+    @@id([shipmentId, orderItemId], map: "shipment_items_pkey")
+    @@index([orderItemId], map: "shipment_items_order_item_idx")
+    @@check(expression: "(quantity > 0)", map: "shipment_items_quantity_check")
+    @@rls
+    @@map("shipment_items")
+  }
+
+  model WishlistItems {
+    userId    Uuid        @map("user_id")
+    productId Uuid        @map("product_id")
+    createdAt Timestamptz @default(now()) @map("created_at")
+    product   Products    @relation(fields: [productId], references: [id], onDelete: Cascade, map: "wishlist_items_product_id_fkey")
+    user      Profiles    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "wishlist_items_user_id_fkey", index: false)
+
+    @@id([userId, productId], map: "wishlist_items_pkey")
+    @@index([productId], map: "wishlist_items_product_id_idx")
+    @@rls
+    @@map("wishlist_items")
+  }
+
+  policy_all addresses_all_own {
+    target = Addresses
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    withCheck = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("addresses_all_own")
+  }
+
+  policy_select cart_items_select_own {
+    target = CartItems
+    roles = [authenticated]
+    using = "(EXISTS ( SELECT 1\n   FROM carts c\n  WHERE ((c.id = cart_items.cart_id) AND (c.user_id = ( SELECT auth.uid() AS uid)))))"
+    @@map("cart_items_select_own")
+  }
+
+  policy_select carts_select_own {
+    target = Carts
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("carts_select_own")
+  }
+
+  policy_select catalog_read_approved_reviews {
+    target = Reviews
+    roles = [anon, authenticated]
+    using = "(status = 'approved'::text)"
+    @@map("catalog_read_approved_reviews")
+  }
+
+  policy_select catalog_read_brands {
+    target = Brands
+    roles = [anon, authenticated]
+    using = "is_active"
+    @@map("catalog_read_brands")
+  }
+
+  policy_select catalog_read_categories {
+    target = Categories
+    roles = [anon, authenticated]
+    using = "is_active"
+    @@map("catalog_read_categories")
+  }
+
+  policy_select catalog_read_collection_products {
+    target = CollectionProducts
+    roles = [anon, authenticated]
+    using = "true"
+    @@map("catalog_read_collection_products")
+  }
+
+  policy_select catalog_read_collections {
+    target = Collections
+    roles = [anon, authenticated]
+    using = "is_active"
+    @@map("catalog_read_collections")
+  }
+
+  policy_select catalog_read_images {
+    target = ProductImages
+    roles = [anon, authenticated]
+    using = "(EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = product_images.product_id) AND (p.status = 'active'::text))))"
+    @@map("catalog_read_images")
+  }
+
+  policy_select catalog_read_products {
+    target = Products
+    roles = [anon, authenticated]
+    using = "(status = 'active'::text)"
+    @@map("catalog_read_products")
+  }
+
+  policy_select catalog_read_shipping_methods {
+    target = ShippingMethods
+    roles = [anon, authenticated]
+    using = "is_active"
+    @@map("catalog_read_shipping_methods")
+  }
+
+  policy_select catalog_read_variants {
+    target = ProductVariants
+    roles = [anon, authenticated]
+    using = "(is_active AND (EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = product_variants.product_id) AND (p.status = 'active'::text)))))"
+    @@map("catalog_read_variants")
+  }
+
+  policy_select order_items_select_own {
+    target = OrderItems
+    roles = [authenticated]
+    using = "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_items.order_id) AND (o.user_id = ( SELECT auth.uid() AS uid)))))"
+    @@map("order_items_select_own")
+  }
+
+  policy_select order_status_history_select_own {
+    target = OrderStatusHistory
+    roles = [authenticated]
+    using = "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = order_status_history.order_id) AND (o.user_id = ( SELECT auth.uid() AS uid)))))"
+    @@map("order_status_history_select_own")
+  }
+
+  policy_select orders_select_own {
+    target = Orders
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("orders_select_own")
+  }
+
+  policy_select profiles_select_own {
+    target = Profiles
+    roles = [authenticated]
+    using = "(id = ( SELECT auth.uid() AS uid))"
+    @@map("profiles_select_own")
+  }
+
+  policy_update profiles_update_own {
+    target = Profiles
+    roles = [authenticated]
+    using = "(id = ( SELECT auth.uid() AS uid))"
+    withCheck = "(id = ( SELECT auth.uid() AS uid))"
+    @@map("profiles_update_own")
+  }
+
+  policy_select returns_select_own {
+    target = Returns
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("returns_select_own")
+  }
+
+  policy_insert reviews_insert_own {
+    target = Reviews
+    roles = [authenticated]
+    withCheck = "((user_id = ( SELECT auth.uid() AS uid)) AND (status = 'pending'::text))"
+    @@map("reviews_insert_own")
+  }
+
+  policy_select reviews_select_own {
+    target = Reviews
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("reviews_select_own")
+  }
+
+  policy_select saved_payment_methods_select_own {
+    target = SavedPaymentMethods
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("saved_payment_methods_select_own")
+  }
+
+  policy_select shipments_select_own {
+    target = Shipments
+    roles = [authenticated]
+    using = "(EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = shipments.order_id) AND (o.user_id = ( SELECT auth.uid() AS uid)))))"
+    @@map("shipments_select_own")
+  }
+
+  policy_delete wishlist_delete_own {
+    target = WishlistItems
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("wishlist_delete_own")
+  }
+
+  policy_insert wishlist_insert_own {
+    target = WishlistItems
+    roles = [authenticated]
+    withCheck = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("wishlist_insert_own")
+  }
+
+  policy_select wishlist_select_own {
+    target = WishlistItems
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("wishlist_select_own")
+  }
+}

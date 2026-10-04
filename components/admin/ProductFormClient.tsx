@@ -1,0 +1,245 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { ArrowLeft, Save, Loader2, ImagePlus, X, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { saveProduct } from "@/app/actions/catalog-products";
+
+export default function ProductFormClient({ product, images: initialImages, categories, brands }: { product: any, images: any[], categories: any[], brands: any[] }) {
+  const router = useRouter();
+  const isNew = !product;
+  const [isPending, startTransition] = useTransition();
+
+  const [form, setForm] = useState({
+    id: product?.id || "",
+    name: product?.name || "",
+    slug: product?.slug || "",
+    styleCode: product?.styleCode || "",
+    description: product?.description || "",
+    basePrice: product ? (product.basePriceCents / 100).toString() : "",
+    categoryId: product?.categoryId || "",
+    brandId: product?.brandId || "",
+    status: product?.status || "active",
+    isFeatured: product?.isFeatured || false,
+  });
+
+  // Images state (up to 5 images)
+  const [images, setImages] = useState<{url: string, isPrimary: boolean}[]>(
+    initialImages.map(img => ({ url: img.storagePath, isPrimary: img.isPrimary }))
+  );
+  const [newImageUrl, setNewImageUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (images.length >= 5) {
+      alert("Solo puedes agregar hasta 5 imágenes por producto.");
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const data = await res.json();
+      
+      if (data.success) {
+        const isFirst = images.length === 0;
+        setImages([...images, { url: data.url, isPrimary: isFirst }]);
+      } else {
+        alert("Error al subir imagen: " + data.error);
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Error al subir imagen.");
+    } finally {
+      setIsUploading(false);
+      if (e.target) e.target.value = '';
+    }
+  };
+
+  const handleAddImage = () => {
+    if (!newImageUrl) return;
+    if (images.length >= 5) {
+      alert("Solo puedes agregar hasta 5 imágenes por producto.");
+      return;
+    }
+    const isFirst = images.length === 0;
+    setImages([...images, { url: newImageUrl, isPrimary: isFirst }]);
+    setNewImageUrl("");
+  };
+
+  const handleRemoveImage = (index: number) => {
+    const newImages = [...images];
+    const removed = newImages.splice(index, 1)[0];
+    // Si eliminamos la principal y quedan más, la primera se vuelve principal
+    if (removed.isPrimary && newImages.length > 0) {
+      newImages[0].isPrimary = true;
+    }
+    setImages(newImages);
+  };
+
+  const handleSetPrimary = (index: number) => {
+    const newImages = images.map((img, i) => ({
+      ...img,
+      isPrimary: i === index
+    }));
+    setImages(newImages);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.categoryId || !form.brandId) {
+      alert("Debes seleccionar una categoría y una marca.");
+      return;
+    }
+    if (images.length === 0) {
+      alert("Debes agregar al menos 1 imagen.");
+      return;
+    }
+
+    startTransition(async () => {
+      const res = await saveProduct({ ...form, images });
+      if (res.error) alert(res.error);
+      else router.push("/admin/catalog");
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-8">
+      <Link href="/admin/catalog" className="inline-flex items-center text-gray-400 hover:text-[#44c2cf] mb-4 transition-colors">
+        <ArrowLeft className="w-4 h-4 mr-2" /> Volver al catálogo
+      </Link>
+
+      <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl p-6 shadow-xl space-y-6">
+        <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4">Información General</h2>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Nombre del Producto</label>
+            <input required type="text" value={form.name} onChange={e => setForm({...form, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Slug (URL)</label>
+            <input required type="text" value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">SKU / Style Code</label>
+            <input required type="text" value={form.styleCode} onChange={e => setForm({...form, styleCode: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Precio Base ($)</label>
+            <input required type="number" min="0" step="0.01" value={form.basePrice} onChange={e => setForm({...form, basePrice: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Categoría</label>
+            <select required value={form.categoryId} onChange={e => setForm({...form, categoryId: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
+              <option value="">Selecciona una categoría</option>
+              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Marca</label>
+            <select required value={form.brandId} onChange={e => setForm({...form, brandId: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
+              <option value="">Selecciona una marca</option>
+              {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm text-gray-400 mb-1">Descripción</label>
+            <textarea required rows={4} value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"></textarea>
+          </div>
+          <div>
+            <label className="block text-sm text-gray-400 mb-1">Estado</label>
+            <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white mb-4">
+              <option value="active">Activo (Visible)</option>
+              <option value="draft">Borrador (Oculto)</option>
+              <option value="archived">Archivado</option>
+            </select>
+            
+            <label className="flex items-center gap-2 mt-2 cursor-pointer">
+              <input type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form, isFeatured: e.target.checked})} className="w-5 h-5 bg-[#111] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
+              <span className="text-sm text-white font-medium">Producto Destacado</span>
+            </label>
+            <p className="text-xs text-gray-500 mt-1">Aparecerá en el carrusel de la página de inicio.</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl p-6 shadow-xl space-y-6">
+        <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4 flex justify-between items-center">
+          Galería de Imágenes <span className="text-sm font-normal text-gray-500">{images.length} / 5</span>
+        </h2>
+        
+        <div className="flex gap-2">
+          <label className="bg-[#222] hover:bg-[#333] border border-[#444] rounded px-4 py-2 flex items-center justify-center cursor-pointer transition-colors text-sm text-gray-300">
+            {isUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Subir desde PC'}
+            <input 
+              type="file" 
+              accept="image/*" 
+              className="hidden" 
+              disabled={images.length >= 5 || isUploading}
+              onChange={handleFileUpload} 
+            />
+          </label>
+          <input 
+            type="text" 
+            value={newImageUrl} 
+            onChange={e => setNewImageUrl(e.target.value)} 
+            placeholder="O pega una URL..." 
+            className="flex-1 bg-[#111] border border-[#333] rounded p-2 text-white text-sm" 
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddImage(); } }}
+          />
+          <button type="button" onClick={handleAddImage} disabled={images.length >= 5} className="bg-[#222] hover:bg-[#333] border border-[#444] rounded px-4 py-2 flex items-center transition-colors disabled:opacity-50">
+            <ImagePlus className="w-5 h-5" />
+          </button>
+        </div>
+
+        {images.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+            {images.map((img, i) => (
+              <div key={i} className={`relative group aspect-square rounded-lg border-2 overflow-hidden ${img.isPrimary ? 'border-[#44c2cf]' : 'border-[#222]'}`}>
+                <img src={img.url.startsWith('/') ? img.url : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.url}`} alt="Preview" className="w-full h-full object-cover" />
+                
+                {/* Overlay actions */}
+                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center items-center gap-2">
+                  {!img.isPrimary && (
+                    <button type="button" onClick={() => handleSetPrimary(i)} className="bg-[#44c2cf] text-black text-xs font-bold py-1 px-3 rounded flex items-center gap-1">
+                      <Star className="w-3 h-3 fill-current" /> Principal
+                    </button>
+                  )}
+                  <button type="button" onClick={() => handleRemoveImage(i)} className="bg-red-500 text-white text-xs font-bold py-1 px-3 rounded flex items-center gap-1">
+                    <X className="w-3 h-3" /> Quitar
+                  </button>
+                </div>
+
+                {img.isPrimary && (
+                  <div className="absolute top-2 left-2 bg-[#44c2cf] text-black text-[10px] font-bold px-2 py-1 rounded-sm uppercase flex items-center gap-1">
+                    <Star className="w-3 h-3 fill-current" /> Principal
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {images.length === 0 && (
+          <div className="border-2 border-dashed border-[#222] rounded-xl p-12 text-center text-gray-500">
+            Aún no has agregado imágenes a este producto.
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end">
+        <button type="submit" disabled={isPending} className="btn-primary py-3 px-8 flex items-center justify-center gap-2 text-lg">
+          {isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />} 
+          Guardar Producto
+        </button>
+      </div>
+    </form>
+  );
+}
