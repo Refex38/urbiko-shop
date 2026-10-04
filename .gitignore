@@ -44,7 +44,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
+1
 # agents and prisma
 .agents/
 /src/prisma/dev.db

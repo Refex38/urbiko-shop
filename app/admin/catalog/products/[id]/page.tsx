@@ -9,7 +9,7 @@ export default async function AdminProductPage({ params }: { params: { id: strin
   const isNew = id === 'new';
 
   let product = null;
-  let productImages = [];
+  let productImages: any[] = [];
   
   if (!isNew) {
     product = await db.orm.public.Products.where({ id }).first();

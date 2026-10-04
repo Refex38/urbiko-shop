@@ -23,7 +23,7 @@ export default async function Home() {
 
   for (const item of allOrderItems) {
     if (item.variant?.productId) {
-      const pid = item.variant.productId;
+      const pid = String(item.variant.productId);
       salesByProduct.set(pid, (salesByProduct.get(pid) || 0) + item.quantity);
     }
   }
@@ -43,7 +43,7 @@ export default async function Home() {
       .all();
 
     bestSellersRaw = sortedProductIds
-      .map(id => allProducts.find((p: any) => p.id === id))
+      .map(id => allProducts.find((p: any) => String(p.id) === id))
       .filter(Boolean);
   } else {
     // Fallback if no orders exist yet
