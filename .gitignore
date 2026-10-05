@@ -23,6 +23,7 @@
 *.pem
 .vscode/
 .idea/
+/Documento_Proyecto
 
 # debug
 npm-debug.log*
