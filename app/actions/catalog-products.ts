@@ -37,7 +37,10 @@ export async function saveProduct(data: any) {
     }
 
     // 2. Manage Images
-    await db.orm.public.ProductImages.where({ productId }).delete();
+    const oldImages = await db.orm.public.ProductImages.where({ productId }).all();
+    for (const img of oldImages) {
+      await db.orm.public.ProductImages.where({ id: img.id }).delete();
+    }
     for (let i = 0; i < data.images.length; i++) {
       const img = data.images[i];
       await db.orm.public.ProductImages.create({
