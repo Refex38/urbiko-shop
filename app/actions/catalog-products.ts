@@ -41,8 +41,11 @@ export async function saveProduct(data: any) {
     for (const img of oldImages) {
       await db.orm.public.ProductImages.where({ id: img.id }).delete();
     }
-    for (let i = 0; i < data.images.length; i++) {
-      const img = data.images[i];
+    
+    // Ensure max 5 images
+    const imagesToSave = (data.images || []).slice(0, 5);
+    for (let i = 0; i < imagesToSave.length; i++) {
+      const img = imagesToSave[i];
       await db.orm.public.ProductImages.create({
         productId,
         storagePath: img.url,
