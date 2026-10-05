@@ -16,7 +16,7 @@ export default async function WishlistPage() {
   // Get wishlist items with their products
   const wishlistItems = await db.orm.public.WishlistItems
     .where({ userId: user.id })
-    .include('product', q => q.include('category'))
+    .include('product', q => q.include('category').include('productImages'))
     .all();
 
   return (
@@ -43,13 +43,17 @@ export default async function WishlistPage() {
           {wishlistItems.map((item, index) => {
             const product = item.product as any;
             if (!product) return null;
+
+            const img = product.productImages?.find((i: any) => i.isPrimary) || product.productImages?.[0];
+            const imageUrl = img ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` : '/images/sneaker-1.webp';
+
             return (
               <ProductCard
                 key={item.productId}
                 id={product.id}
                 name={product.name}
                 price={product.basePriceCents / 100}
-                imageUrl={product.productImages?.[0]?.imageUrl || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&q=80'}
+                imageUrl={imageUrl}
                 category={product.category?.name || 'Categoría'}
                 index={index}
                 initialIsWished={true}
