@@ -9,13 +9,12 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
   const [activeTab, setActiveTab] = useState<'products' | 'categories' | 'brands'>('products');
   const [isPending, startTransition] = useTransition();
 
-  // Modal States
   const [isCatModalOpen, setIsCatModalOpen] = useState(false);
   const [catForm, setCatForm] = useState({ id: "", name: "", slug: "", imagePath: "", isActive: true });
 
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [brandForm, setBrandForm] = useState({ id: "", name: "", slug: "", isActive: true });
-  
+
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,12 +25,12 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
     try {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const data = await res.json();
-      
+
       if (data.success) {
-        setCatForm({...catForm, imagePath: data.url});
+        setCatForm({ ...catForm, imagePath: data.url });
       } else {
         alert("Error al subir imagen: " + data.error);
       }
@@ -44,7 +43,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
     }
   };
 
-  // CATEGORY HANDLERS
   const openCatModal = (cat?: any) => {
     if (cat) setCatForm({ id: cat.id, name: cat.name, slug: cat.slug, imagePath: cat.imagePath || "", isActive: cat.isActive });
     else setCatForm({ id: "", name: "", slug: "", imagePath: "", isActive: true });
@@ -68,7 +66,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
     });
   };
 
-  // BRAND HANDLERS
   const openBrandModal = (brand?: any) => {
     if (brand) setBrandForm({ id: brand.id, name: brand.name, slug: brand.slug, isActive: brand.isActive });
     else setBrandForm({ id: "", name: "", slug: "", isActive: true });
@@ -95,7 +92,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
   return (
     <>
       <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl overflow-hidden shadow-xl">
-        {/* Tabs */}
         <div className="flex border-b border-[#1a1a1a]">
           <button onClick={() => setActiveTab('products')} className={`flex-1 py-4 flex items-center justify-center gap-2 text-sm font-medium transition-colors ${activeTab === 'products' ? 'text-[#44c2cf] border-b-2 border-[#44c2cf] bg-[#44c2cf]/5' : 'text-gray-400 hover:text-white hover:bg-[#111]'}`}>
             <Package className="w-4 h-4" /> Productos
@@ -108,9 +104,7 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
           </button>
         </div>
 
-        {/* Content */}
         <div className="p-6">
-          {/* PRODUCTS TAB */}
           {activeTab === 'products' && (
             <div>
               <div className="flex justify-between items-center mb-6">
@@ -161,7 +155,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
             </div>
           )}
 
-          {/* CATEGORIES TAB */}
           {activeTab === 'categories' && (
             <div>
               <div className="flex justify-between items-center mb-6">
@@ -202,7 +195,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
             </div>
           )}
 
-          {/* BRANDS TAB */}
           {activeTab === 'brands' && (
             <div>
               <div className="flex justify-between items-center mb-6">
@@ -245,7 +237,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
         </div>
       </div>
 
-      {/* CATEGORY MODAL */}
       {isCatModalOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-[#111] border border-[#222] rounded-xl w-full max-w-md p-6">
@@ -256,11 +247,11 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
             <form onSubmit={handleSaveCategory} className="space-y-4">
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Nombre</label>
-                <input required type="text" value={catForm.name} onChange={e => setCatForm({...catForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')})} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
+                <input required type="text" value={catForm.name} onChange={e => setCatForm({ ...catForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') })} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
               </div>
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Slug (URL)</label>
-                <input required type="text" value={catForm.slug} onChange={e => setCatForm({...catForm, slug: e.target.value})} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
+                <input required type="text" value={catForm.slug} onChange={e => setCatForm({ ...catForm, slug: e.target.value })} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
               </div>
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Imagen (URL o subir local)</label>
@@ -269,11 +260,11 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
                     {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Subir'}
                     <input type="file" accept="image/*" className="hidden" disabled={isUploading} onChange={handleFileUpload} />
                   </label>
-                  <input type="text" value={catForm.imagePath} onChange={e => setCatForm({...catForm, imagePath: e.target.value})} placeholder="/images/categories/example.jpg" className="flex-1 bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
+                  <input type="text" value={catForm.imagePath} onChange={e => setCatForm({ ...catForm, imagePath: e.target.value })} placeholder="/images/categories/example.jpg" className="flex-1 bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <input type="checkbox" checked={catForm.isActive} onChange={e => setCatForm({...catForm, isActive: e.target.checked})} id="catActive" className="w-4 h-4 bg-[#0a0a0a] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
+                <input type="checkbox" checked={catForm.isActive} onChange={e => setCatForm({ ...catForm, isActive: e.target.checked })} id="catActive" className="w-4 h-4 bg-[#0a0a0a] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
                 <label htmlFor="catActive" className="text-sm text-gray-400">Activa</label>
               </div>
               <button type="submit" disabled={isPending} className="w-full btn-primary py-2 flex items-center justify-center gap-2">
@@ -284,7 +275,6 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
         </div>
       )}
 
-      {/* BRAND MODAL */}
       {isBrandModalOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-[#111] border border-[#222] rounded-xl w-full max-w-md p-6">
@@ -295,14 +285,14 @@ export default function CatalogAdminClient({ products, categories, brands }: { p
             <form onSubmit={handleSaveBrand} className="space-y-4">
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Nombre</label>
-                <input required type="text" value={brandForm.name} onChange={e => setBrandForm({...brandForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')})} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
+                <input required type="text" value={brandForm.name} onChange={e => setBrandForm({ ...brandForm, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') })} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
               </div>
               <div>
                 <label className="block text-sm text-gray-400 mb-1">Slug (URL)</label>
-                <input required type="text" value={brandForm.slug} onChange={e => setBrandForm({...brandForm, slug: e.target.value})} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
+                <input required type="text" value={brandForm.slug} onChange={e => setBrandForm({ ...brandForm, slug: e.target.value })} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-white" />
               </div>
               <div className="flex items-center gap-2">
-                <input type="checkbox" checked={brandForm.isActive} onChange={e => setBrandForm({...brandForm, isActive: e.target.checked})} id="brandActive" className="w-4 h-4 bg-[#0a0a0a] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
+                <input type="checkbox" checked={brandForm.isActive} onChange={e => setBrandForm({ ...brandForm, isActive: e.target.checked })} id="brandActive" className="w-4 h-4 bg-[#0a0a0a] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
                 <label htmlFor="brandActive" className="text-sm text-gray-400">Activa</label>
               </div>
               <button type="submit" disabled={isPending} className="w-full btn-primary py-2 flex items-center justify-center gap-2">

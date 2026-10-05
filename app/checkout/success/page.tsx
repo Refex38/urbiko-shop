@@ -22,7 +22,6 @@ export default async function CheckoutSuccessPage({
     }
   }
 
-  // Ignoramos el error de TS por la nueva columna añadida manualmente
   const pickupDate = order ? (order as any).pickupDate : null;
 
   return (
@@ -34,7 +33,7 @@ export default async function CheckoutSuccessPage({
         <h2 className="mt-6 text-3xl font-extrabold text-white tracking-tight">
           ¡Pago Exitoso!
         </h2>
-        
+
         {order ? (
           <div className="mt-8 text-left space-y-6">
             <div className="bg-[#111] border border-[#222] p-6 rounded-xl">
@@ -42,13 +41,13 @@ export default async function CheckoutSuccessPage({
                 <Tag className="w-5 h-5 mr-2 text-[#44c2cf]" />
                 Detalles del Pedido
               </h3>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <p className="text-sm text-gray-400 uppercase tracking-wider">Folio de Seguimiento</p>
                   <p className="text-2xl font-mono text-white mt-1">#{order.orderNumber}</p>
                 </div>
-                
+
                 <div>
                   <p className="text-sm text-gray-400 uppercase tracking-wider">Estado Actual</p>
                   <p className="text-lg text-[#44c2cf] font-bold mt-1 capitalize">

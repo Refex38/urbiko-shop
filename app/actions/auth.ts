@@ -15,7 +15,6 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    // You could return an error message to the UI here
     console.error(error)
     redirect('/login?error=true')
   }
@@ -52,7 +51,7 @@ export async function signup(formData: FormData) {
 export async function logout() {
   const supabase = await createClient()
   await supabase.auth.signOut()
-  
+
   revalidatePath('/', 'layout')
   redirect('/login')
 }

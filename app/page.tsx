@@ -18,7 +18,6 @@ export default async function Home() {
     wishlistIds = wishItems.map(w => w.productId);
   }
 
-  // 1. Fetch Featured Products
   const featuredRaw = await db.orm.public.Products
     .where({ status: 'active', isFeatured: true })
     .include('category')
@@ -27,7 +26,6 @@ export default async function Home() {
     .limit(8)
     .all();
 
-  // 2. Fetch Best Sellers based on real OrderItems data
   const allOrderItems = await db.orm.public.OrderItems.include('variant').all();
   const salesByProduct = new Map<string, number>();
 
@@ -45,7 +43,6 @@ export default async function Home() {
 
   let bestSellersRaw: any[] = [];
   if (sortedProductIds.length > 0) {
-    // Fetch all products to safely avoid ORM 'in' array syntax variations
     const allProducts = await db.orm.public.Products
       .where({ status: 'active' })
       .include('category')
@@ -56,7 +53,6 @@ export default async function Home() {
       .map(id => allProducts.find((p: any) => String(p.id) === id))
       .filter(Boolean);
   } else {
-    // Fallback if no orders exist yet
     bestSellersRaw = await db.orm.public.Products
       .where({ status: 'active' })
       .include('category')
@@ -66,13 +62,11 @@ export default async function Home() {
       .all();
   }
 
-  // 3. Fetch Categories
   const categoriesRaw = await db.orm.public.Categories
     .where({ isActive: true })
     .limit(6)
     .all();
 
-  // Mappers
   const mapProduct = (p: any) => {
     const img = p.productImages?.find((i: any) => i.isPrimary) || p.productImages?.[0];
     const imageUrl = img ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` : '/images/sneaker-1.webp';
@@ -90,7 +84,6 @@ export default async function Home() {
 
   return (
     <div className="bg-black min-h-screen">
-      {/* HERO SECTION */}
       <div className="relative overflow-hidden bg-[#0a0a0a] border-b border-[#1a1a1a]">
         <div className="max-w-7xl mx-auto">
           <div className="relative z-10 pb-8 sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32 pt-20">
@@ -124,7 +117,6 @@ export default async function Home() {
         </div>
       </div>
 
-      {/* 1. PRODUCTOS DESTACADOS */}
       {featured.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-[#1a1a1a]">
           <div className="flex items-center mb-8">
@@ -141,7 +133,6 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 2. CATEGORÍAS */}
       {categoriesRaw.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-[#1a1a1a]">
           <div className="flex items-center mb-8">
@@ -165,7 +156,6 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 3. MÁS VENDIDOS */}
       {bestSellers.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="flex items-center mb-8">

@@ -9,7 +9,6 @@ export async function updateVariantStock(variantId: string, locationId: string, 
   if (newStock < 0) throw new Error("Stock cannot be negative");
 
   try {
-    // Si ya existe el registro, actualizar, si no, crear
     const existing = await db.orm.public.InventoryLevels.where({
       variantId: variantId,
       locationId: locationId

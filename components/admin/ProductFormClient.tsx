@@ -24,13 +24,13 @@ export default function ProductFormClient({ product, images: initialImages, vari
     isFeatured: product?.isFeatured || false,
   });
 
-  const [images, setImages] = useState<{url: string, isPrimary: boolean}[]>(
+  const [images, setImages] = useState<{ url: string, isPrimary: boolean }[]>(
     initialImages.map(img => ({ url: img.storagePath, isPrimary: img.isPrimary }))
   );
   const [newImageUrl, setNewImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
-  const [variants, setVariants] = useState<{id?: string, sku: string, sizeUs: string, colorName: string, price: string}[]>(
+  const [variants, setVariants] = useState<{ id?: string, sku: string, sizeUs: string, colorName: string, price: string }[]>(
     initialVariants.map(v => ({ id: v.id, sku: v.sku, sizeUs: v.sizeUs, colorName: v.colorName || "", price: v.priceCents ? (v.priceCents / 100).toString() : "" }))
   );
 
@@ -63,10 +63,10 @@ export default function ProductFormClient({ product, images: initialImages, vari
     try {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
       const data = await res.json();
-      
+
       if (data.success) {
         const isFirst = images.length === 0;
         setImages([...images, { url: data.url, isPrimary: isFirst }]);
@@ -136,52 +136,52 @@ export default function ProductFormClient({ product, images: initialImages, vari
 
       <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl p-6 shadow-xl space-y-6">
         <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4">Información General</h2>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm text-gray-400 mb-1">Nombre del Producto</label>
-            <input required type="text" value={form.name} onChange={e => setForm({...form, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-')})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+            <input required type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-') })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Slug (URL)</label>
-            <input required type="text" value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+            <input required type="text" value={form.slug} onChange={e => setForm({ ...form, slug: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">SKU Base</label>
-            <input required type="text" value={form.styleCode} onChange={e => setForm({...form, styleCode: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+            <input required type="text" value={form.styleCode} onChange={e => setForm({ ...form, styleCode: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Precio Base ($)</label>
-            <input required type="number" min="0" step="0.01" value={form.basePrice} onChange={e => setForm({...form, basePrice: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
+            <input required type="number" min="0" step="0.01" value={form.basePrice} onChange={e => setForm({ ...form, basePrice: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Categoría</label>
-            <select required value={form.categoryId} onChange={e => setForm({...form, categoryId: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
+            <select required value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
               <option value="">Selecciona una categoría</option>
               {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Marca</label>
-            <select required value={form.brandId} onChange={e => setForm({...form, brandId: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
+            <select required value={form.brandId} onChange={e => setForm({ ...form, brandId: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white">
               <option value="">Selecciona una marca</option>
               {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm text-gray-400 mb-1">Descripción</label>
-            <textarea required rows={4} value={form.description} onChange={e => setForm({...form, description: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"></textarea>
+            <textarea required rows={4} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white"></textarea>
           </div>
           <div>
             <label className="block text-sm text-gray-400 mb-1">Estado</label>
-            <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white mb-4">
+            <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white mb-4">
               <option value="active">Activo (Visible)</option>
               <option value="draft">Borrador (Oculto)</option>
               <option value="archived">Archivado</option>
             </select>
-            
+
             <label className="flex items-center gap-2 mt-2 cursor-pointer">
-              <input type="checkbox" checked={form.isFeatured} onChange={e => setForm({...form, isFeatured: e.target.checked})} className="w-5 h-5 bg-[#111] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
+              <input type="checkbox" checked={form.isFeatured} onChange={e => setForm({ ...form, isFeatured: e.target.checked })} className="w-5 h-5 bg-[#111] border-[#333] rounded text-[#44c2cf] focus:ring-[#44c2cf]" />
               <span className="text-sm text-white font-medium">Producto Destacado</span>
             </label>
             <p className="text-xs text-gray-500 mt-1">Aparecerá en el carrusel de la página de inicio.</p>
@@ -193,7 +193,7 @@ export default function ProductFormClient({ product, images: initialImages, vari
         <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4 flex justify-between items-center">
           Variantes (Tallas y Colores)
         </h2>
-        
+
         <div className="space-y-4">
           {variants.map((v, index) => (
             <div key={index} className="flex gap-4 items-end bg-[#111] p-4 rounded-lg border border-[#333]">
@@ -228,24 +228,24 @@ export default function ProductFormClient({ product, images: initialImages, vari
         <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4 flex justify-between items-center">
           Galería de Imágenes <span className="text-sm font-normal text-gray-500">{images.length} / 5</span>
         </h2>
-        
+
         <div className="flex gap-2">
           <label className="bg-[#222] hover:bg-[#333] border border-[#444] rounded px-4 py-2 flex items-center justify-center cursor-pointer transition-colors text-sm text-gray-300">
             {isUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Subir desde PC'}
-            <input 
-              type="file" 
-              accept="image/*" 
-              className="hidden" 
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
               disabled={images.length >= 5 || isUploading}
-              onChange={handleFileUpload} 
+              onChange={handleFileUpload}
             />
           </label>
-          <input 
-            type="text" 
-            value={newImageUrl} 
-            onChange={e => setNewImageUrl(e.target.value)} 
-            placeholder="O pega una URL..." 
-            className="flex-1 bg-[#111] border border-[#333] rounded p-2 text-white text-sm" 
+          <input
+            type="text"
+            value={newImageUrl}
+            onChange={e => setNewImageUrl(e.target.value)}
+            placeholder="O pega una URL..."
+            className="flex-1 bg-[#111] border border-[#333] rounded p-2 text-white text-sm"
             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddImage(); } }}
           />
           <button type="button" onClick={handleAddImage} disabled={images.length >= 5} className="bg-[#222] hover:bg-[#333] border border-[#444] rounded px-4 py-2 flex items-center transition-colors disabled:opacity-50">
@@ -258,8 +258,7 @@ export default function ProductFormClient({ product, images: initialImages, vari
             {images.map((img, i) => (
               <div key={i} className={`relative group aspect-square rounded-lg border-2 overflow-hidden ${img.isPrimary ? 'border-[#44c2cf]' : 'border-[#222]'}`}>
                 <img src={img.url.startsWith('/') ? img.url : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.url}`} alt="Preview" className="w-full h-full object-cover" />
-                
-                {/* Overlay actions */}
+
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-center items-center gap-2">
                   {!img.isPrimary && (
                     <button type="button" onClick={() => handleSetPrimary(i)} className="bg-[#44c2cf] text-black text-xs font-bold py-1 px-3 rounded flex items-center gap-1">
@@ -289,7 +288,7 @@ export default function ProductFormClient({ product, images: initialImages, vari
 
       <div className="flex justify-end">
         <button type="submit" disabled={isPending} className="btn-primary py-3 px-8 flex items-center justify-center gap-2 text-lg">
-          {isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />} 
+          {isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
           Guardar Producto
         </button>
       </div>

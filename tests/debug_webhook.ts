@@ -8,10 +8,10 @@ async function run() {
     console.log("No checkout sessions found.");
     return;
   }
-  
+
   // Sort by createdAt descending
   sessions.sort((a, b) => new Date(String(b.createdAt)).getTime() - new Date(String(a.createdAt)).getTime());
-  
+
   const checkoutSession = sessions[0];
   console.log("Found checkout session:", checkoutSession.id, "cartId:", checkoutSession.cartId);
 
@@ -61,13 +61,13 @@ async function run() {
       const cart = await db.orm.public.Carts.where({ id: checkoutSession.cartId })
         .include('cartItems', q => q.include('variant', v => v.include('product')))
         .first();
-        
+
       if (cart && cart.cartItems) {
         console.log(`Found ${cart.cartItems.length} items in cart!`);
         for (const item of cart.cartItems as any[]) {
           console.log(`Creating order item for variant ${item.variantId}...`);
           const unitPriceCents = item.unitPriceCents ?? item.variant.priceCents ?? item.variant.product.basePriceCents;
-          
+
           await db.orm.public.OrderItems.create({
             orderId: order.id,
             variantId: item.variantId,

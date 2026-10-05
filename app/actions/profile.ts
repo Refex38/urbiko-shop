@@ -23,8 +23,7 @@ export async function updateProfile(formData: FormData) {
       lastName: lastName || null,
       phone: phone || null,
     });
-    
-    // Si queremos actualizar los metadatos de supabase tambien
+
     await supabase.auth.updateUser({
       data: { first_name: firstName, last_name: lastName, phone }
     });

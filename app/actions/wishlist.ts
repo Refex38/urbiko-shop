@@ -13,7 +13,6 @@ export async function toggleWishlist(productId: string) {
   }
 
   try {
-    // Check if it already exists
     const existing = await db.orm.public.WishlistItems.where({
       userId: user.id,
       productId: productId
@@ -33,7 +32,7 @@ export async function toggleWishlist(productId: string) {
     revalidatePath("/catalog");
     revalidatePath("/wishlist");
     revalidatePath("/");
-    
+
     return { success: true, isWished: !existing };
   } catch (error: any) {
     console.error("Error toggling wishlist:", error);

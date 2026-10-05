@@ -39,7 +39,6 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
             </Link>
           </div>
 
-          {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-8">
             <Link href="/catalog" className="text-gray-200 hover:text-[#44c2cf] font-medium transition-colors">
               Catálogo
@@ -91,7 +90,6 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
         </div>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div

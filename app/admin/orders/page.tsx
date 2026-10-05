@@ -8,8 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminOrdersPage() {
   const orders = await db.orm.public.Orders.include('orderItems').all();
-  
-  // Ordenar por fecha de compra descendente
+
   orders.sort((a, b) => new Date(String(b.placedAt)).getTime() - new Date(String(a.placedAt)).getTime());
 
   return (
@@ -56,7 +55,7 @@ export default async function AdminOrdersPage() {
             <tbody className="divide-y divide-[#222] bg-[#0a0a0a]">
               {orders.map((order) => {
                 const pickupDate = (order as any).pickupDate;
-                
+
                 return (
                   <tr key={order.id} className="hover:bg-[#111] transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -73,24 +72,22 @@ export default async function AdminOrdersPage() {
                       ${(order.totalCents / 100).toFixed(2)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                        order.paymentStatus === 'paid' 
-                          ? 'bg-green-500/10 text-green-500 border-green-500/30' 
-                          : 'bg-red-500/10 text-red-500 border-red-500/30'
-                      }`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${order.paymentStatus === 'paid'
+                        ? 'bg-green-500/10 text-green-500 border-green-500/30'
+                        : 'bg-red-500/10 text-red-500 border-red-500/30'
+                        }`}>
                         {order.paymentStatus === 'paid' ? 'Pagado' : 'Pendiente'}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                        order.status === 'delivered' 
-                          ? 'bg-green-500/10 text-green-500 border-green-500/30' 
-                          : order.status === 'cancelled'
-                            ? 'bg-red-500/10 text-red-500 border-red-500/30'
-                            : order.status === 'ready_for_pickup' 
-                              ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' 
-                              : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
-                      }`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${order.status === 'delivered'
+                        ? 'bg-green-500/10 text-green-500 border-green-500/30'
+                        : order.status === 'cancelled'
+                          ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                          : order.status === 'ready_for_pickup'
+                            ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30'
+                            : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
+                        }`}>
                         {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Aprobado' : 'Pendiente'}
                       </span>
                     </td>
@@ -102,7 +99,7 @@ export default async function AdminOrdersPage() {
               })}
             </tbody>
           </table>
-          
+
           {orders.length === 0 && (
             <div className="p-8 text-center text-gray-400">
               No hay pedidos en la base de datos.

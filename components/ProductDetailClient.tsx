@@ -29,7 +29,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const [showToast, setShowToast] = useState(false);
   const [toastType, setToastType] = useState<"success" | "error">("success");
   const [toastMessage, setToastMessage] = useState("");
-  
+
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
   const [currentImageIndex, setCurrentImageIndex] = useState<number>(
@@ -75,9 +75,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     setCurrentImageIndex((prev) => (prev === 0 ? product.images.length - 1 : prev - 1));
   };
 
-  const currentImageUrl = product.images.length > 0 
+  const currentImageUrl = product.images.length > 0
     ? getImageUrl(product.images[currentImageIndex].url)
-    : '/images/sneaker-1.jpg'; // fallback fallback
+    : '/images/sneaker-1.jpg';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
@@ -85,18 +85,17 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <ArrowLeft className="w-5 h-5 mr-2" />
         Volver al catálogo
       </Link>
-      
+
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-12">
-        {/* GALERÍA DE IMÁGENES (CARRUSEL) */}
         <div className="flex flex-col gap-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
             className="aspect-square bg-[#0a0a0a] rounded-3xl p-8 flex items-center justify-center border border-[#1a1a1a] shadow-[0_0_20px_rgba(68,194,207,0.1)] relative overflow-hidden group"
           >
             <div className="absolute inset-0 bg-gradient-to-br from-[#44c2cf]/5 to-transparent pointer-events-none" />
-            
+
             <AnimatePresence mode="wait">
               <motion.img
                 key={currentImageIndex}
@@ -112,13 +111,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
             {product.images.length > 1 && (
               <>
-                <button 
+                <button
                   onClick={prevImage}
                   className="absolute left-4 z-20 bg-black/50 hover:bg-black/80 text-white p-3 rounded-full border border-[#333] backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </button>
-                <button 
+                <button
                   onClick={nextImage}
                   className="absolute right-4 z-20 bg-black/50 hover:bg-black/80 text-white p-3 rounded-full border border-[#333] backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
                 >
@@ -128,7 +127,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             )}
           </motion.div>
 
-          {/* Miniaturas */}
           {product.images.length > 1 && (
             <div className="flex gap-4 overflow-x-auto pb-2">
               {product.images.map((img, idx) => (
@@ -145,8 +143,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           )}
         </div>
 
-        {/* Detalles del Producto */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
@@ -165,7 +162,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl font-heading">
             {product.name}
           </h1>
-          
+
 
 
           <div className="mt-6">
@@ -189,9 +186,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     }}
                     className={`
                       py-3 rounded-md font-mono text-center border transition-all
-                      ${isSelected ? 'bg-[#44c2cf] text-black border-[#44c2cf] font-bold shadow-[0_0_10px_rgba(68,194,207,0.5)]' : 
-                        isOutOfStock ? 'bg-black text-gray-700 border-[#222] cursor-not-allowed opacity-50' : 
-                        'bg-[#111] text-gray-300 border-[#333] hover:border-[#44c2cf]/50 hover:bg-[#1a1a1a]'}
+                      ${isSelected ? 'bg-[#44c2cf] text-black border-[#44c2cf] font-bold shadow-[0_0_10px_rgba(68,194,207,0.5)]' :
+                        isOutOfStock ? 'bg-black text-gray-700 border-[#222] cursor-not-allowed opacity-50' :
+                          'bg-[#111] text-gray-300 border-[#333] hover:border-[#44c2cf]/50 hover:bg-[#1a1a1a]'}
                     `}
                   >
                     {variant.sizeUs}
@@ -207,7 +204,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <p>{product.description}</p>
             </div>
           </div>
-          
+
           <div className="mt-6 flex flex-col gap-4">
             {selectedVariant ? (
               <p className={`text-sm ${selectedVariant.available > 0 ? 'text-green-400' : 'text-red-500'}`}>
@@ -218,13 +215,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 Selecciona una talla para ver disponibilidad
               </p>
             )}
-            
-            {/* Quantity Selector */}
+
             {selectedVariant && selectedVariant.available > 0 && (
               <div className="flex items-center gap-4">
                 <span className="text-gray-400 text-sm">Cantidad:</span>
                 <div className="flex items-center bg-[#111] border border-[#333] rounded-md">
-                  <button 
+                  <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={quantity <= 1}
                     className="px-3 py-1 text-gray-400 hover:text-white disabled:opacity-50"
@@ -232,7 +228,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     -
                   </button>
                   <span className="w-8 text-center font-mono text-white">{quantity}</span>
-                  <button 
+                  <button
                     onClick={() => setQuantity(Math.min(selectedVariant.available, quantity + 1))}
                     disabled={quantity >= selectedVariant.available}
                     className="px-3 py-1 text-gray-400 hover:text-white disabled:opacity-50"
@@ -259,7 +255,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         </motion.div>
       </div>
 
-      {/* Toast Notification */}
       {showToast && (
         <motion.div
           initial={{ opacity: 0, y: 50 }}

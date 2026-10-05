@@ -12,7 +12,6 @@ export async function POST(req: Request) {
 
     const supabase = await createClient();
 
-    // Create a unique name to avoid collisions
     const ext = file.name.split('.').pop() || 'jpg';
     const filename = `${Date.now()}-${Math.round(Math.random() * 1000)}.${ext}`;
 
@@ -28,9 +27,6 @@ export async function POST(req: Request) {
       throw error;
     }
 
-    // Return just the filename, the frontend will construct the URL or we can return both.
-    // Our components expect the full path for local or just the filename for supabase,
-    // actually, let's just return the filename so it stores nicely in the DB
     return NextResponse.json({ success: true, url: filename });
   } catch (error: any) {
     console.error('Upload Error:', error);

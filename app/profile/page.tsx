@@ -12,10 +12,8 @@ export default async function ProfilePage() {
     redirect('/login');
   }
 
-  // Obtener el perfil
   const profile = await db.orm.public.Profiles.where({ id: user.id }).first();
 
-  // Obtener órdenes del usuario
   const orders = await db.orm.public.Orders
     .where({ userId: user.id })
     .include('orderItems', q => q.include('variant', v => v.include('product')))
@@ -32,7 +30,7 @@ export default async function ProfilePage() {
             Hola, {profile?.firstName || user.email}
           </p>
         </div>
-        <Link 
+        <Link
           href="/profile/settings"
           className="inline-flex items-center justify-center bg-[#111] hover:bg-[#222] border border-[#333] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
@@ -73,11 +71,10 @@ export default async function ProfilePage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 uppercase tracking-wider">Estado</p>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mt-1 ${
-                        order.status === 'ready_for_pickup' 
-                          ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' 
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mt-1 ${order.status === 'ready_for_pickup'
+                          ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30'
                           : 'bg-[#222] text-gray-300 border-[#333]'
-                      }`}>
+                        }`}>
                         {order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'Procesando'}
                       </span>
                     </div>
@@ -91,7 +88,7 @@ export default async function ProfilePage() {
                       </Link>
                     </div>
                   </div>
-                  
+
                   <div className="p-6">
                     {order.status === 'ready_for_pickup' && (
                       <div className="mb-6 bg-[#44c2cf]/10 border border-[#44c2cf]/30 p-4 rounded-lg flex items-start">
@@ -150,11 +147,10 @@ export default async function ProfilePage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 uppercase tracking-wider">Estado</p>
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mt-1 ${
-                        order.status === 'delivered' 
-                          ? 'bg-green-500/10 text-green-500 border-green-500/30' 
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border mt-1 ${order.status === 'delivered'
+                          ? 'bg-green-500/10 text-green-500 border-green-500/30'
                           : 'bg-red-500/10 text-red-500 border-red-500/30'
-                      }`}>
+                        }`}>
                         {order.status === 'delivered' ? 'Entregado' : 'Cancelado'}
                       </span>
                     </div>

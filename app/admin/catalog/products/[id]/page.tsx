@@ -11,16 +11,15 @@ export default async function AdminProductPage({ params }: { params: { id: strin
   let product = null;
   let productImages: any[] = [];
   let variants: any[] = [];
-  
+
   if (!isNew) {
     product = await db.orm.public.Products.where({ id }).first();
     if (!product) notFound();
-    
+
     productImages = await db.orm.public.ProductImages.where({ productId: product.id }).orderBy(i => i.sortOrder.asc()).all();
     variants = await db.orm.public.ProductVariants.where({ productId: product.id }).all();
   }
 
-  // We need categories and brands for the select dropdowns
   const categories = await db.orm.public.Categories.where({ isActive: true }).all();
   const brands = await db.orm.public.Brands.where({ isActive: true }).all();
 
@@ -66,12 +65,12 @@ export default async function AdminProductPage({ params }: { params: { id: strin
         </p>
       </div>
 
-      <ProductFormClient 
-        product={uiProduct} 
-        images={uiImages} 
+      <ProductFormClient
+        product={uiProduct}
+        images={uiImages}
         variants={uiVariants}
-        categories={uiCategories} 
-        brands={uiBrands} 
+        categories={uiCategories}
+        brands={uiBrands}
       />
     </div>
   );

@@ -13,7 +13,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   if (!user) {
     redirect('/login');
   }
-  
+
   const { id } = await params;
 
   let order = null;
@@ -58,12 +58,11 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             </p>
           </div>
           <div>
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${
-              order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
+            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
               order.status === 'cancelled' ? 'bg-red-500/10 text-red-500 border-red-500/30' :
-              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' : 
-              'bg-[#222] text-gray-300 border-[#333]'
-            }`}>
+                order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+                  'bg-[#222] text-gray-300 border-[#333]'
+              }`}>
               {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado / Reembolsado' : order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'Procesando'}
             </span>
           </div>
@@ -101,7 +100,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                       {order.status === 'delivered' ? 'PEDIDO ENTREGADO' : 'LISTO PARA RECOGER'}
                     </p>
                   </div>
-                  
+
                   {order.status === 'ready_for_pickup' ? (
                     <p className="text-sm text-gray-400 mb-6">
                       Tu pedido te espera en nuestra sucursal. Por favor, presenta el siguiente código QR o el número de folio al personal de la tienda para que te entreguen tus productos:
@@ -112,10 +111,10 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                     </p>
                   )}
                 </div>
-                
+
                 <div className="bg-white p-4 rounded-xl inline-flex flex-col items-center justify-center border-4 border-[#44c2cf] shrink-0 mx-auto sm:mx-0">
-                  <img 
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`} 
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`}
                     alt="Código QR del Pedido"
                     className="w-32 h-32 mb-2"
                   />
@@ -148,14 +147,14 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             <ul className="divide-y divide-[#222]">
               {(order as any).orderItems?.map((item: any) => {
                 const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
-                const imageUrl = imgPath 
+                const imageUrl = imgPath
                   ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
                   : "/images/shoe-placeholder.png";
 
                 return (
                   <li key={item.id} className="p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#111] transition-colors">
                     <div className="flex items-center gap-6 mb-4 sm:mb-0">
-                      <img 
+                      <img
                         src={imageUrl}
                         alt={item.productName}
                         className="w-20 h-20 object-cover rounded bg-[#111] border border-[#222] shrink-0"
@@ -182,10 +181,6 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             <div className="flex justify-between items-center mb-2 text-gray-400">
               <span>Subtotal</span>
               <span>${(order.subtotalCents / 100).toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between items-center mb-4 text-gray-400 border-b border-[#222] pb-4">
-              <span>Descuentos / Impuestos</span>
-              <span>$0.00</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-white font-bold text-lg uppercase">Total Final</span>

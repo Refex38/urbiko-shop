@@ -16,11 +16,9 @@ export async function GET(request: NextRequest) {
       token_hash,
     })
     if (!error) {
-      // Redirigir al usuario al perfil u otra ruta
       return NextResponse.redirect(new URL(next, request.url))
     }
   }
 
-  // Redirigir a una página de error si el token es inválido o expiró
   return NextResponse.redirect(new URL('/login?error=true', request.url))
 }

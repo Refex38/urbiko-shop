@@ -4,20 +4,19 @@ import { useState } from "react";
 import { Users, ShoppingBag, DollarSign, Package, Calendar, ArrowRight, Activity, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
-export default function DashboardClient({ 
-  stats, 
-  recentOrders, 
-  recentUsers 
-}: { 
-  stats: any, 
-  recentOrders: any[], 
-  recentUsers: any[] 
+export default function DashboardClient({
+  stats,
+  recentOrders,
+  recentUsers
+}: {
+  stats: any,
+  recentOrders: any[],
+  recentUsers: any[]
 }) {
   const [activeTab, setActiveTab] = useState<'orders' | 'users'>('orders');
 
   return (
     <div className="space-y-8">
-      {/* Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-[#0a0a0a] border border-[#222] p-6 rounded-2xl shadow-lg relative overflow-hidden group hover:border-[#44c2cf] transition-colors">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -74,16 +73,15 @@ export default function DashboardClient({
         </div>
       </div>
 
-      {/* Tabs & Data Tables */}
       <div className="bg-[#0a0a0a] border border-[#222] rounded-2xl shadow-lg overflow-hidden">
         <div className="border-b border-[#222] p-4 flex gap-4">
-          <button 
+          <button
             onClick={() => setActiveTab('orders')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'orders' ? 'bg-[#111] text-white border border-[#333]' : 'text-gray-500 hover:text-white'}`}
           >
             Últimos Pedidos
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('users')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === 'users' ? 'bg-[#111] text-white border border-[#333]' : 'text-gray-500 hover:text-white'}`}
           >
@@ -119,12 +117,11 @@ export default function DashboardClient({
                       </td>
                       <td className="px-6 py-4 font-mono text-white">${(order.totalCents / 100).toFixed(2)}</td>
                       <td className="px-6 py-4">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          order.status === 'delivered' ? 'bg-green-500/20 text-green-500' :
-                          order.status === 'cancelled' ? 'bg-red-500/20 text-red-500' :
-                          order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/20 text-[#44c2cf]' :
-                          'bg-yellow-500/20 text-yellow-500'
-                        }`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${order.status === 'delivered' ? 'bg-green-500/20 text-green-500' :
+                            order.status === 'cancelled' ? 'bg-red-500/20 text-red-500' :
+                              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/20 text-[#44c2cf]' :
+                                'bg-yellow-500/20 text-yellow-500'
+                          }`}>
                           {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Aprobado' : 'Pendiente'}
                         </span>
                       </td>
@@ -162,9 +159,8 @@ export default function DashboardClient({
                         {user.firstName} {user.lastName}
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          user.role === 'admin' ? 'bg-purple-500/20 text-purple-500' : 'bg-[#333] text-gray-300'
-                        }`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${user.role === 'admin' ? 'bg-purple-500/20 text-purple-500' : 'bg-[#333] text-gray-300'
+                          }`}>
                           {user.role === 'admin' ? 'Admin' : 'Cliente'}
                         </span>
                       </td>

@@ -31,22 +31,20 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
   };
 
   const handleUpdateQuantity = (cartItemId: string, quantity: number) => {
-    // Optimistic update
     const previousItems = [...items];
     setItems(items.map(item => item.id === cartItemId ? { ...item, quantity } : item));
-    
+
     startTransition(() => {
       updateCartQuantity(cartItemId, quantity).then((res) => {
         if (res && 'error' in res) {
           showToast(res.error);
-          setItems(previousItems); // revert optimism
+          setItems(previousItems);
         }
       });
     });
   };
 
   const handleRemove = (cartItemId: string) => {
-    // Optimistic update
     setItems(items.filter(item => item.id !== cartItemId));
     startTransition(() => {
       removeFromCart(cartItemId);
@@ -54,16 +52,15 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
   };
 
   const subtotal = items.reduce((acc, item) => {
-    // Solo cobrar si está disponible
     if (item.available === 0) return acc;
     return acc + item.product.price * item.quantity;
   }, 0);
-  const tax = 0; // Impuestos ya incluidos en el precio base
+  const tax = 0;
   const total = subtotal + tax;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
-      <motion.h1 
+      <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="text-3xl font-extrabold text-white tracking-tight mb-10 flex items-center font-heading"
@@ -82,7 +79,7 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
       )}
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1 }}
@@ -99,15 +96,13 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
             <ul role="list" className="border-t border-b border-[#222] divide-y divide-[#222]">
               {items.map((item, index) => {
                 const isOutOfStock = item.available === 0;
-                // Si la cantidad que tiene en carrito es mayor a la disponible, mostramos un error visual
                 const hasWarning = item.quantity > item.available && !isOutOfStock;
-                
-                // Opciones del select limitadas a la cantidad disponible (máximo 10 por usabilidad)
+
                 const maxOptions = Math.min(10, Math.max(1, item.available));
                 const options = Array.from({ length: maxOptions }, (_, i) => i + 1);
 
                 return (
-                  <motion.li 
+                  <motion.li
                     key={item.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -134,7 +129,7 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
                           </div>
                           <p className="mt-1 text-sm text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm inline-block border border-[#44c2cf]/20">{item.product.category.name}</p>
                           <p className="mt-2 text-sm font-medium text-gray-200">${item.product.price.toFixed(2)}</p>
-                          
+
                           {isOutOfStock && (
                             <p className="mt-2 text-sm text-red-500 font-bold">¡Agotado! Por favor elimínalo.</p>
                           )}
@@ -161,38 +156,37 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
                             <div className="text-red-500 text-sm font-bold bg-red-950/30 px-3 py-1 rounded inline-block border border-red-900/50">0</div>
                           )}
 
-                        <div className="absolute top-0 right-0">
-                          <button 
-                            type="button" 
-                            onClick={() => handleRemove(item.id)}
-                            disabled={isPending}
-                            className="-m-2 p-2 inline-flex text-gray-500 hover:text-red-500 transition-colors disabled:opacity-50"
-                          >
-                            <span className="sr-only">Eliminar</span>
-                            <Trash2 className="h-5 w-5" />
-                          </button>
+                          <div className="absolute top-0 right-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRemove(item.id)}
+                              disabled={isPending}
+                              className="-m-2 p-2 inline-flex text-gray-500 hover:text-red-500 transition-colors disabled:opacity-50"
+                            >
+                              <span className="sr-only">Eliminar</span>
+                              <Trash2 className="h-5 w-5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </motion.li>
-              );
-            })}
+                  </motion.li>
+                );
+              })}
             </ul>
           )}
         </motion.div>
 
-        {/* Resumen de orden */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.3 }}
           className="mt-16 bg-[#0a0a0a] rounded-3xl px-4 py-6 sm:p-6 lg:p-8 lg:mt-0 lg:col-span-5 border border-[#1a1a1a] shadow-[0_0_15px_rgba(68,194,207,0.1)] relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-[#44c2cf]/5 to-transparent pointer-events-none" />
-          
+
           <h2 className="text-lg font-medium text-white relative z-10">Resumen de tu pedido</h2>
-          
+
           <dl className="mt-6 space-y-4 text-sm text-gray-400 relative z-10">
             <div className="flex items-center justify-between">
               <dt>Subtotal</dt>
@@ -224,7 +218,6 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
         </motion.div>
       </div>
 
-      {/* Error Toast */}
       {toastMessage && (
         <motion.div
           initial={{ opacity: 0, y: 50 }}

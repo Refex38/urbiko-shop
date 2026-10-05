@@ -29,10 +29,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     cart = { ...newCart, cartItems: [] } as any;
   }
 
-  // 1. Calculate available stock for each variant efficiently
   const variantIds = cart?.cartItems.map((item: any) => item.variant.id) || [];
   let inventoryMap: Record<string, number> = {};
-  
+
   if (variantIds.length > 0) {
     const levels = await db.orm.public.InventoryLevels
       .where((lvl: any) => lvl.variantId.in(variantIds))
@@ -44,12 +43,11 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   }
 
   const formattedItems = (cart?.cartItems || []).map((item: any) => {
-    // Si la variante no tiene niveles, disponible es 0
     const available = Math.max(0, inventoryMap[item.variant.id] || 0);
 
     const productImages = item.variant.product.productImages || [];
     const primaryImg = productImages.find((i: any) => i.isPrimary) || productImages[0];
-    const imageUrl = primaryImg 
+    const imageUrl = primaryImg
       ? (primaryImg.storagePath.startsWith('/') ? primaryImg.storagePath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${primaryImg.storagePath}`)
       : '/images/sneaker-1.webp';
 

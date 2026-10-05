@@ -23,7 +23,7 @@ export async function assignPickupDate(orderId: string, dateStr: string) {
       paymentStatus: 'paid',
       fulfillmentStatus: 'partially_fulfilled'
     });
-    
+
     revalidatePath('/admin/orders');
     return { success: true };
   } catch (error: any) {
@@ -41,7 +41,7 @@ export async function markAsFulfilled(orderId: string) {
       status: 'delivered',
       fulfillmentStatus: 'fulfilled'
     });
-    
+
     revalidatePath('/admin/orders');
     return { success: true };
   } catch (error: any) {
@@ -59,7 +59,7 @@ export async function revertDelivery(orderId: string) {
       status: 'ready_for_pickup',
       fulfillmentStatus: 'partially_fulfilled'
     });
-    
+
     revalidatePath('/admin/orders');
     return { success: true };
   } catch (error: any) {
@@ -75,10 +75,10 @@ export async function cancelOrder(orderId: string) {
   try {
     await (db.orm.public.Orders as any).where({ id: orderId }).update({
       status: 'cancelled',
-      paymentStatus: 'refunded', // asumiendo que se hace un reembolso o se cancela el pago
+      paymentStatus: 'refunded',
       fulfillmentStatus: 'unfulfilled'
     });
-    
+
     revalidatePath('/admin/orders');
     return { success: true };
   } catch (error: any) {
@@ -94,7 +94,7 @@ export async function toggleUserBan(userId: string, isCurrentlyBanned: boolean) 
   try {
     const adminAuthClient = createAdminClient();
     const banDuration = isCurrentlyBanned ? 'none' : '876000h';
-    
+
     const { data, error } = await adminAuthClient.auth.admin.updateUserById(userId, {
       ban_duration: banDuration,
     });

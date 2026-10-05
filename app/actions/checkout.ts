@@ -18,7 +18,6 @@ export async function createCheckoutSession() {
     redirect('/cart?error=unverified');
   }
 
-  // 1. Obtener carrito activo y sus items
   const cart = await db.orm.public.Carts
     .where({ userId: user.id, status: 'active' })
     .include('cartItems', q => q.include('variant', v => v.include('product')))
@@ -28,7 +27,6 @@ export async function createCheckoutSession() {
     throw new Error("El carrito está vacío");
   }
 
-  // 2. Calcular subtotales
   let subtotalCents = 0;
   const lineItems = cart.cartItems.map((item: any) => {
     const unitPrice = item.unitPriceCents ?? item.variant.priceCents ?? item.variant.product.basePriceCents;
@@ -46,11 +44,9 @@ export async function createCheckoutSession() {
     };
   });
 
-  // Envío fijo mock (ejemplo) - Cambiado a $0 por Click & Collect
   const shippingCents = 0;
   const totalCents = subtotalCents + shippingCents;
 
-  // 3. Crear Checkout Session en nuestra base de datos (para tracking de estado y idempotencia)
   const idempotencyKey = randomUUID();
   const checkoutSession = await db.orm.public.CheckoutSessions.create({
     cartId: cart.id,
@@ -65,11 +61,10 @@ export async function createCheckoutSession() {
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
 
-  // 4. Crear Stripe Checkout Session
   const session = await stripe.checkout.sessions.create({
     line_items: lineItems,
     mode: 'payment',
-    client_reference_id: checkoutSession.id, // Enlazamos Stripe con nuestra tabla CheckoutSessions
+    client_reference_id: checkoutSession.id,
     success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${baseUrl}/cart`,
     customer_email: user.email,
@@ -79,7 +74,5 @@ export async function createCheckoutSession() {
     throw new Error("Error al crear sesión de pago en Stripe");
   }
 
-  // Guardar el id de sesión de stripe en la DB opcionalmente
-  // redirigir
   redirect(session.url);
 }

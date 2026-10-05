@@ -11,7 +11,7 @@ export default function CarouselClient({ children }: { children: React.ReactNode
 
   const onMouseDown = (e: React.MouseEvent) => {
     setIsDown(true);
-    setIsDragging(false); // Reset drag state
+    setIsDragging(false);
     if (scrollRef.current) {
       setStartX(e.pageX - scrollRef.current.offsetLeft);
       setScrollLeft(scrollRef.current.scrollLeft);
@@ -25,7 +25,6 @@ export default function CarouselClient({ children }: { children: React.ReactNode
 
   const onMouseUp = () => {
     setIsDown(false);
-    // isDragging remains true briefly so clickCapture can block the click
     setTimeout(() => setIsDragging(false), 50);
   };
 
@@ -33,15 +32,14 @@ export default function CarouselClient({ children }: { children: React.ReactNode
     if (!isDown || !scrollRef.current) return;
     e.preventDefault();
     const x = e.pageX - scrollRef.current.offsetLeft;
-    const walk = (x - startX); // Remove the * 2 multiplier to match exact mouse movement
+    const walk = (x - startX);
     if (Math.abs(walk) > 10) {
-      setIsDragging(true); // Flag that we actually dragged, not just clicked
+      setIsDragging(true);
     }
     scrollRef.current.scrollLeft = scrollLeft - walk;
   };
 
   const onClickCapture = (e: React.MouseEvent) => {
-    // Prevent link clicks if the user was just dragging the carousel
     if (isDragging) {
       e.preventDefault();
       e.stopPropagation();
@@ -56,7 +54,7 @@ export default function CarouselClient({ children }: { children: React.ReactNode
       onMouseUp={onMouseUp}
       onMouseMove={onMouseMove}
       onClickCapture={onClickCapture}
-      onDragStart={(e) => e.preventDefault()} // Prevent browser ghost image dragging
+      onDragStart={(e) => e.preventDefault()}
       className={`flex overflow-x-auto gap-6 pb-8 hide-scrollbar select-none ${isDown ? 'cursor-grabbing' : 'cursor-grab snap-x snap-mandatory'}`}
       style={{ scrollBehavior: isDown ? 'auto' : 'smooth' }}
     >

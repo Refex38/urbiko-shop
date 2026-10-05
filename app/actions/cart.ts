@@ -13,7 +13,7 @@ async function getCart() {
   if (!user) {
     redirect('/login')
   }
-  
+
   let cart = await db.orm.public.Carts.where({ userId: user.id, status: 'active' }).first();
   if (!cart) {
     cart = await db.orm.public.Carts.create({ userId: user.id, status: 'active' });
@@ -30,7 +30,7 @@ async function getAvailableStock(variantId: string) {
 
 export async function addToCart(variantId: string, quantity: number = 1) {
   const cart = await getCart();
-  
+
   const variant = await db.orm.public.ProductVariants.where({ id: variantId }).first();
   if (!variant) return { error: "Variante no encontrada" };
 
@@ -52,7 +52,6 @@ export async function addToCart(variantId: string, quantity: number = 1) {
       quantity: newTotalQuantity
     });
   } else {
-    // Obtenemos el precio base del producto para el snapshot del precio unitario
     const product = await db.orm.public.Products.where({ id: variant.productId }).first();
     await db.orm.public.CartItems.create({
       cartId: cart.id,
@@ -61,7 +60,7 @@ export async function addToCart(variantId: string, quantity: number = 1) {
       unitPriceCents: variant.priceCents ?? product?.basePriceCents ?? 0
     });
   }
-  
+
   revalidatePath("/cart");
   revalidatePath("/products/[id]", "page");
   revalidatePath("/", "layout");
@@ -79,12 +78,12 @@ export async function updateCartQuantity(cartItemId: string, quantity: number) {
   if (quantity <= 0) {
     return await removeFromCart(cartItemId);
   }
-  
+
   const cartItem = await db.orm.public.CartItems.where({ id: cartItemId }).first();
   if (!cartItem) return { error: "Item no encontrado" };
 
   const available = await getAvailableStock(cartItem.variantId);
-  
+
   if (quantity > available) {
     return { error: `Solo quedan ${available} unidades disponibles de esta talla.` };
   }

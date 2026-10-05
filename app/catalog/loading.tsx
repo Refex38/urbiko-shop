@@ -5,7 +5,7 @@ export default function CatalogLoading() {
         <div className="animate-pulse">
           {/* Header Skeleton */}
           <div className="h-10 bg-[#1a1a1a] w-1/3 rounded mb-8"></div>
-          
+
           {/* Filters Skeleton */}
           <div className="flex gap-4 mb-12 overflow-x-auto">
             <div className="h-10 bg-[#1a1a1a] w-24 rounded-full"></div>

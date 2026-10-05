@@ -18,7 +18,6 @@ export default async function AdminCatalogPage() {
     .orderBy((b) => b.createdAt.desc())
     .all();
 
-  // Strip Temporal objects for Client Components
   const uiProducts = products.map((p: any) => ({
     id: p.id,
     name: p.name,
@@ -50,10 +49,10 @@ export default async function AdminCatalogPage() {
         <p className="text-gray-400">Administra tus productos, categorías y marcas de forma unificada.</p>
       </div>
 
-      <CatalogAdminClient 
-        products={uiProducts} 
-        categories={uiCategories} 
-        brands={uiBrands} 
+      <CatalogAdminClient
+        products={uiProducts}
+        categories={uiCategories}
+        brands={uiBrands}
       />
     </div>
   );

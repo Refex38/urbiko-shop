@@ -3,10 +3,6 @@
 import { db } from "@/src/prisma/db";
 import { revalidatePath } from "next/cache";
 
-// ==========================================
-// CATEGORIES
-// ==========================================
-
 export async function saveCategory(data: { id?: string; name: string; slug: string; isActive: boolean; imagePath: string }) {
   try {
     if (data.id) {
@@ -45,9 +41,6 @@ export async function deleteCategory(id: string) {
   }
 }
 
-// ==========================================
-// BRANDS
-// ==========================================
 
 export async function saveBrand(data: { id?: string; name: string; slug: string; isActive: boolean }) {
   try {

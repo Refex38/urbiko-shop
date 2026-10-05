@@ -13,7 +13,6 @@ export default async function WishlistPage() {
     redirect('/login');
   }
 
-  // Get wishlist items with their products
   const wishlistItems = await db.orm.public.WishlistItems
     .where({ userId: user.id })
     .include('product', q => q.include('category').include('productImages'))
@@ -31,7 +30,7 @@ export default async function WishlistPage() {
           <Heart className="w-16 h-16 mx-auto text-gray-600 mb-4" />
           <h2 className="text-xl font-bold text-white mb-2">No tienes favoritos aún</h2>
           <p className="text-gray-400 mb-6">Explora nuestro catálogo y guarda los productos que más te gusten.</p>
-          <Link 
+          <Link
             href="/catalog"
             className="inline-flex justify-center items-center rounded-md border border-transparent bg-[#44c2cf] px-6 py-3 text-base font-bold text-black hover:bg-[#5ce1ee] transition-all"
           >

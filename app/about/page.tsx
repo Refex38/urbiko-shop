@@ -83,7 +83,6 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {/* Value 1 */}
             <motion.div
               whileHover={{ y: -5 }}
               className="bg-[#111] p-8 rounded-2xl border border-[#222]"
@@ -97,7 +96,6 @@ export default function AboutPage() {
               </p>
             </motion.div>
 
-            {/* Value 2 */}
             <motion.div
               whileHover={{ y: -5 }}
               className="bg-[#111] p-8 rounded-2xl border border-[#222]"
@@ -111,7 +109,6 @@ export default function AboutPage() {
               </p>
             </motion.div>
 
-            {/* Value 3 */}
             <motion.div
               whileHover={{ y: -5 }}
               className="bg-[#111] p-8 rounded-2xl border border-[#222]"

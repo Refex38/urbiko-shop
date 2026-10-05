@@ -19,7 +19,7 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
   if (profile?.role !== 'admin') {
     redirect('/catalog');
   }
-  
+
   const { id } = await params;
 
   let order = null;
@@ -62,17 +62,15 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${
-              order.paymentStatus === 'paid' ? 'bg-green-500/10 text-green-500 border-green-500/30' : 'bg-red-500/10 text-red-500 border-red-500/30'
-            }`}>
+            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.paymentStatus === 'paid' ? 'bg-green-500/10 text-green-500 border-green-500/30' : 'bg-red-500/10 text-red-500 border-red-500/30'
+              }`}>
               Pago: {order.paymentStatus === 'paid' ? 'Completado' : 'Pendiente'}
             </span>
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${
-              order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
+            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
               order.status === 'cancelled' ? 'bg-red-500/10 text-red-500 border-red-500/30' :
-              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' : 
-              'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
-            }`}>
+                order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+                  'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
+              }`}>
               Estado: {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Aprobado' : 'Procesando'}
             </span>
           </div>
@@ -81,7 +79,6 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-          {/* Items */}
           <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
             <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
               <h2 className="text-lg font-bold text-white flex items-center">
@@ -93,14 +90,14 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
               <ul className="divide-y divide-[#222]">
                 {(order as any).orderItems?.map((item: any) => {
                   const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
-                  const imageUrl = imgPath 
+                  const imageUrl = imgPath
                     ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
                     : "/images/shoe-placeholder.png";
 
                   return (
                     <li key={item.id} className="p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#111] transition-colors">
                       <div className="flex items-center gap-6 mb-4 sm:mb-0">
-                        <img 
+                        <img
                           src={imageUrl}
                           alt={item.productName}
                           className="w-20 h-20 object-cover rounded bg-[#111] border border-[#222] shrink-0"
@@ -124,8 +121,7 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
               </ul>
             </div>
           </div>
-          
-          {/* Recolección Actions */}
+
           <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
             <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
               <h2 className="text-lg font-bold text-white flex items-center">
@@ -142,7 +138,6 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
           </div>
         </div>
 
-        {/* Sidebar Info */}
         <div className="space-y-8">
           <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
             <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
@@ -170,10 +165,6 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
                   <span>Subtotal</span>
                   <span>${(order.subtotalCents / 100).toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-gray-400">
-                  <span>Descuentos / Impuestos</span>
-                  <span>$0.00</span>
-                </div>
                 <div className="pt-4 mt-4 border-t border-[#222] flex justify-between items-center">
                   <span className="text-white font-bold text-lg">Total</span>
                   <span className="text-[#44c2cf] text-2xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>
@@ -187,8 +178,8 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
               <h3 className="text-[#44c2cf] font-bold mb-2">Código QR del Pedido</h3>
               <p className="text-xs text-gray-400 mb-4">El cliente debe presentar este código para recolectar.</p>
               <div className="bg-white p-4 inline-block rounded-xl">
-                <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`} 
+                <img
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`}
                   alt="QR"
                   className="w-32 h-32"
                 />

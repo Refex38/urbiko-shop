@@ -22,7 +22,7 @@ export default async function DeliverOrderPage({
         .where({ orderNumber: BigInt(folio) })
         .include('orderItems', q => q.include('variant', v => v.include('product', p => p.include('productImages'))))
         .first();
-      
+
       if (!order) {
         errorMsg = "No se encontró ningún pedido con ese folio.";
       }
@@ -44,7 +44,7 @@ export default async function DeliverOrderPage({
 
       <div className="bg-[#0a0a0a] border border-[#1a1a1a] p-6 rounded-2xl mb-8">
         <form className="flex gap-4" method="GET" action="/admin/orders/deliver">
-          <input 
+          <input
             type="text"
             name="folio"
             defaultValue={folio || ""}
@@ -72,15 +72,14 @@ export default async function DeliverOrderPage({
               <h2 className="text-2xl font-bold text-white mb-1">Folio #{order.orderNumber}</h2>
               <p className="text-gray-400 text-sm">Cliente: {order.customerEmail}</p>
             </div>
-            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
-              order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
-              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
-              'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
-            }`}>
+            <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
+                order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+                  'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
+              }`}>
               {order.status === 'delivered' ? 'Entregado' : order.status === 'ready_for_pickup' ? 'Listo para Entregar' : 'Pendiente de Pago / Aprobación'}
             </span>
           </div>
-          
+
           <div className="p-6">
             <h3 className="font-bold text-white mb-4 flex items-center">
               <Package className="w-5 h-5 mr-2 text-[#44c2cf]" />
@@ -89,14 +88,14 @@ export default async function DeliverOrderPage({
             <ul className="divide-y divide-[#222] mb-6 border border-[#222] rounded-lg">
               {(order as any).orderItems?.map((item: any) => {
                 const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
-                const imageUrl = imgPath 
+                const imageUrl = imgPath
                   ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
                   : "/images/shoe-placeholder.png";
 
                 return (
                   <li key={item.id} className="p-4 flex flex-col justify-between items-start bg-[#0a0a0a]">
                     <div className="flex items-center gap-4 w-full">
-                      <img 
+                      <img
                         src={imageUrl}
                         alt={item.productName}
                         className="w-16 h-16 object-cover rounded bg-[#111] border border-[#222]"
@@ -124,7 +123,7 @@ export default async function DeliverOrderPage({
                     CONFIRMAR ENTREGA
                   </button>
                 </form>
-                
+
                 <form action={async () => {
                   "use server";
                   const { cancelOrder } = await import("@/app/actions/admin");
