@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { login } from "../actions/auth";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string, reset_success?: string }> }) {
   const params = await searchParams;
   const hasError = params.error === 'true';
+  const resetSuccess = params.reset_success === 'true';
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
@@ -25,6 +26,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Correo o contraseña incorrectos. Por favor, verifica tus datos.
           </div>
         )}
+        
+        {resetSuccess && (
+          <div className="bg-green-500/10 border border-green-500/50 text-green-500 p-3 rounded-md text-sm text-center">
+            Contraseña actualizada correctamente. Ahora puedes iniciar sesión.
+          </div>
+        )}
 
         <form className="mt-8 space-y-6" action={login}>
           <div className="space-y-4">
@@ -41,7 +48,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               />
             </div>
             <div>
-              <label htmlFor="password" className="sr-only">Contraseña</label>
+              <div className="flex items-center justify-between mb-1">
+                <label htmlFor="password" className="sr-only">Contraseña</label>
+              </div>
               <input
                 id="password"
                 name="password"
@@ -52,6 +61,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 placeholder="Contraseña"
               />
             </div>
+          </div>
+          
+          <div className="flex items-center justify-end">
+            <Link href="/forgot-password" className="text-sm font-medium text-[#44c2cf] hover:text-[#5ce1ee] transition-colors">
+              ¿Olvidaste tu contraseña?
+            </Link>
           </div>
 
           <div>
