@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, Package, ShoppingCart, Tag, Settings, LogOut, Store } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, Tag, LogOut, Store } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { db } from "@/src/prisma/db";
 import { redirect } from "next/navigation";
@@ -56,10 +56,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
 
         <div className="p-4 border-t border-[#1a1a1a]">
-          <Link href="/admin/settings" className="flex items-center px-4 py-3 text-gray-400 hover:text-white hover:bg-[#111] rounded-lg transition-colors mb-2">
-            <Settings className="w-5 h-5 mr-3" />
-            Ajustes
-          </Link>
           <Link href="/" className="flex items-center px-4 py-3 text-red-400 hover:text-red-300 hover:bg-red-950/30 rounded-lg transition-colors">
             <LogOut className="w-5 h-5 mr-3" />
             Salir
