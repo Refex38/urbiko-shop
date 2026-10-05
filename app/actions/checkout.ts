@@ -14,6 +14,11 @@ export async function createCheckoutSession() {
     redirect('/login');
   }
 
+  // Verificar que el correo esté confirmado
+  if (!user.email_confirmed_at) {
+    throw new Error("Debes confirmar tu correo electrónico antes de realizar una compra.");
+  }
+
   // 1. Obtener carrito activo y sus items
   const cart = await db.orm.public.Carts
     .where({ userId: user.id, status: 'active' })
