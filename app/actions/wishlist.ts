@@ -21,7 +21,7 @@ export async function toggleWishlist(productId: string) {
 
     if (existing) {
       // Remove
-      await db.orm.public.WishlistItems.where({ id: existing.id }).delete();
+      await db.orm.public.WishlistItems.where({ userId: user.id, productId: productId }).delete();
     } else {
       // Add
       await db.orm.public.WishlistItems.create({

@@ -41,11 +41,11 @@ export default async function WishlistPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {wishlistItems.map((item, index) => {
-            const product = item.product;
+            const product = item.product as any;
             if (!product) return null;
             return (
               <ProductCard
-                key={item.id}
+                key={item.productId}
                 id={product.id}
                 name={product.name}
                 price={product.basePriceCents / 100}
