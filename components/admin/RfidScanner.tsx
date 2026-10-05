@@ -33,11 +33,7 @@ export default function RfidScanner({
 
     try {
       if (!('NDEFReader' in window)) {
-        // Fallback para testing en PC (generar EPC falso de 24 caracteres HEX)
-        const generateHex = (len: number) => Array.from({length: len}, () => Math.floor(Math.random()*16).toString(16)).join('').toUpperCase();
-        const fakeEpc = generateHex(24);
-        setStatus(`Simulando escaneo: ${fakeEpc}`);
-        await processScannedTag(fakeEpc);
+        alert("Web NFC no está soportado en este dispositivo/navegador. Usa un escáner físico enfocado en el campo de texto inferior.");
         return;
       }
 
@@ -116,10 +112,31 @@ export default function RfidScanner({
       <button
         onClick={startScan}
         disabled={loading}
-        className="w-full flex justify-center py-3 px-4 rounded shadow-sm text-sm font-bold text-black bg-[#44c2cf] hover:bg-[#5ce1ee] transition-all"
+        className="w-full flex justify-center py-3 px-4 rounded shadow-sm text-sm font-bold text-black bg-[#44c2cf] hover:bg-[#5ce1ee] transition-all mb-4"
       >
-        {mode === 'assign' ? 'Escanear y Asignar' : 'Escanear Tarjeta de Reemplazo'}
+        {mode === 'assign' ? 'Escanear con Celular (NFC)' : 'Escanear Tarjeta de Reemplazo (NFC)'}
       </button>
+
+      <div className="relative">
+        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <RefreshCcw className={`w-4 h-4 ${loading ? 'animate-spin text-[#44c2cf]' : 'text-gray-500'}`} />
+        </div>
+        <input 
+          type="text" 
+          placeholder="O escanea con lector externo aquí..." 
+          className="w-full bg-black border border-[#333] rounded-lg py-3 pl-10 pr-4 text-white text-sm focus:border-[#44c2cf] focus:outline-none"
+          disabled={loading || (mode === 'assign' && !selectedVariant)}
+          onKeyDown={async (e) => {
+            if (e.key === 'Enter' && e.currentTarget.value) {
+              e.preventDefault();
+              let epc = e.currentTarget.value.trim().toUpperCase();
+              if (epc.length < 24) epc = epc.padEnd(24, '0');
+              await processScannedTag(epc);
+              e.currentTarget.value = '';
+            }
+          }}
+        />
+      </div>
     </div>
   );
 }
