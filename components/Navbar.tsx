@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Menu, X, User } from "lucide-react";
+import { ShoppingCart, Menu, X, User, Heart } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { logout } from "@/app/actions/auth";
@@ -60,6 +60,9 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
           <div className="flex items-center space-x-4 text-white">
             {user ? (
               <div className="hidden sm:flex items-center space-x-4">
+                <Link href="/wishlist">
+                  <Heart className="h-5 w-5 cursor-pointer hover:text-red-500 transition-colors" />
+                </Link>
                 <Link href="/profile">
                   <User className="h-5 w-5 cursor-pointer hover:text-[#44c2cf] transition-colors" />
                 </Link>
@@ -112,6 +115,9 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
 
               {user ? (
                 <>
+                  <Link href="/wishlist" onClick={closeMenu} className="block px-3 py-3 text-white hover:text-red-500 hover:bg-[#111] rounded-md text-base font-medium transition-colors">
+                    Mis Favoritos
+                  </Link>
                   <Link href="/profile" onClick={closeMenu} className="block px-3 py-3 text-white hover:text-[#44c2cf] hover:bg-[#111] rounded-md text-base font-medium transition-colors">
                     Mi Perfil / Mis Compras
                   </Link>

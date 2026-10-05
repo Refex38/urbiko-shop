@@ -111,3 +111,39 @@ export async function toggleUserBan(userId: string, isCurrentlyBanned: boolean) 
     return { success: false, error: error.message };
   }
 }
+
+export async function createShippingMethod(formData: FormData) {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  const name = formData.get('name') as string;
+  const price = parseFloat(formData.get('price') as string);
+  const priceCents = Math.round(price * 100);
+
+  try {
+    await db.orm.public.ShippingMethods.create({
+      code: `ship_${Date.now()}`,
+      name: name,
+      priceCents: priceCents,
+      isActive: true,
+      isPickup: false
+    });
+    revalidatePath("/admin/settings");
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e.message };
+  }
+}
+
+export async function toggleShippingMethodStatus(id: string, isActive: boolean) {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  try {
+    await (db.orm.public.ShippingMethods as any).where({ id }).update({ isActive: !isActive });
+    revalidatePath("/admin/settings");
+    return { success: true };
+  } catch (e: any) {
+    return { success: false, error: e.message };
+  }
+}

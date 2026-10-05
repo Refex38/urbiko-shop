@@ -13,14 +13,8 @@ export default async function AdminUsersPage() {
   const adminProfile = await db.orm.public.Profiles.where({ id: user.id }).first();
   if (adminProfile?.role !== 'admin') redirect('/catalog');
 
-  // Obtener todos los perfiles, y su estado en Supabase Auth? 
-  // No podemos fácilmente consultar si están baneados en Auth porque no tenemos la lista de auth.users aquí (Prisma no mapeó public a auth).
-  // ¡ESPERA! Para saber si un usuario está baneado sin exponer la base de datos de Auth, podemos consultar el cliente admin de supabase.
-  
-  // Vamos a instanciar localmente el de Auth para sacar todos los usuarios y luego cruzar los datos.
   let authUsers: any[] = [];
   try {
-    // Necesitamos importar dinámicamente para que en build time no rompa si falta el env var
     const { createAdminClient } = await import("@/utils/supabase/admin");
     const adminAuth = createAdminClient();
     const { data: { users }, error } = await adminAuth.auth.admin.listUsers({ perPage: 1000 });
@@ -31,10 +25,8 @@ export default async function AdminUsersPage() {
     console.error("No se pudo obtener admin auth client", e);
   }
 
-  // Obtenemos los perfiles
   const profiles = await db.orm.public.Profiles.all();
 
-  // Cruzamos información para generar la vista completa
   const usersWithBanInfo = profiles.map(p => {
     const authUser = authUsers.find(au => au.id === p.id);
     const isBanned = authUser ? !!authUser.banned_until : false;
@@ -57,7 +49,7 @@ export default async function AdminUsersPage() {
           <p className="text-gray-400 mt-1">Administra los accesos y roles de los usuarios del sistema.</p>
         </div>
       </div>
-      
+
       {authUsers.length === 0 && (
         <div className="mb-6 bg-yellow-500/10 border border-yellow-500/50 text-yellow-500 p-4 rounded-lg flex items-center">
           <ShieldAlert className="w-5 h-5 mr-3 flex-shrink-0" />

@@ -2,6 +2,7 @@ import ProductCard from "@/components/ProductCard";
 import CatalogHeader from "@/components/CatalogHeader";
 import CatalogFilterClient from "@/components/CatalogFilterClient";
 import { db } from "@/src/prisma/db";
+import { createClient } from "@/utils/supabase/server";
 
 // Force dynamic ensures we fetch live data on every request
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,14 @@ export default async function Catalog({
   searchParams: Promise<{ category?: string; brand?: string }>;
 }) {
   const { category, brand } = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let wishlistIds: string[] = [];
+  if (user) {
+    const wishItems = await db.orm.public.WishlistItems.where({ userId: user.id }).all();
+    wishlistIds = wishItems.map(w => w.productId);
+  }
 
   // 1. Fetch available Categories and Brands for the filter UI
   const categoriesRaw = await db.orm.public.Categories.where({ isActive: true }).all();
@@ -80,6 +89,7 @@ export default async function Catalog({
                   price={product.price}
                   category={product.category.name}
                   imageUrl={product.imageUrl}
+                  initialIsWished={wishlistIds.includes(product.id)}
                 />
               ))}
             </div>

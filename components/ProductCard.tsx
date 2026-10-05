@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 
+import WishlistButton from "./WishlistButton";
+
 interface ProductCardProps {
   id: string;
   name: string;
@@ -10,9 +12,10 @@ interface ProductCardProps {
   imageUrl: string;
   category: string;
   index: number;
+  initialIsWished?: boolean;
 }
 
-export default function ProductCard({ id, name, price, imageUrl, category, index }: ProductCardProps) {
+export default function ProductCard({ id, name, price, imageUrl, category, index, initialIsWished = false }: ProductCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -20,6 +23,8 @@ export default function ProductCard({ id, name, price, imageUrl, category, index
       transition={{ duration: 0.4, delay: index * 0.1 }}
       className="group relative card-urbiko overflow-hidden hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(68,194,207,0.1)] transition-all duration-300"
     >
+      <WishlistButton productId={id} initialIsWished={initialIsWished} />
+      
       <Link href={`/products/${id}`}>
         <div className="aspect-square bg-[#0a0a0a] relative overflow-hidden flex items-center justify-center p-6">
           <motion.img

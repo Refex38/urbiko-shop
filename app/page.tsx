@@ -5,9 +5,19 @@ import { ArrowRight, Flame, Star, Layers } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { db } from "@/src/prisma/db";
 
+import { createClient } from "@/utils/supabase/server";
 import CarouselClient from "@/components/CarouselClient";
 
 export default async function Home() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let wishlistIds: string[] = [];
+  if (user) {
+    const wishItems = await db.orm.public.WishlistItems.where({ userId: user.id }).all();
+    wishlistIds = wishItems.map(w => w.productId);
+  }
+
   // 1. Fetch Featured Products
   const featuredRaw = await db.orm.public.Products
     .where({ status: 'active', isFeatured: true })
@@ -124,7 +134,7 @@ export default async function Home() {
           <CarouselClient>
             {featured.map((p, idx) => (
               <div key={p.id} className="w-[85vw] sm:w-72 shrink-0 snap-start">
-                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} />
+                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} initialIsWished={wishlistIds.includes(p.id)} />
               </div>
             ))}
           </CarouselClient>
@@ -165,7 +175,7 @@ export default async function Home() {
           <CarouselClient>
             {bestSellers.map((p, idx) => (
               <div key={p.id} className="w-[85vw] sm:w-72 shrink-0 snap-start">
-                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} />
+                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} initialIsWished={wishlistIds.includes(p.id)} />
               </div>
             ))}
           </CarouselClient>
