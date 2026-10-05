@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { saveProduct } from "@/app/actions/catalog-products";
 
-export default function ProductFormClient({ product, images: initialImages, categories, brands }: { product: any, images: any[], categories: any[], brands: any[] }) {
+export default function ProductFormClient({ product, images: initialImages, variants: initialVariants = [], categories, brands }: { product: any, images: any[], variants?: any[], categories: any[], brands: any[] }) {
   const router = useRouter();
   const isNew = !product;
   const [isPending, startTransition] = useTransition();
@@ -24,12 +24,31 @@ export default function ProductFormClient({ product, images: initialImages, cate
     isFeatured: product?.isFeatured || false,
   });
 
-  // Images state (up to 5 images)
   const [images, setImages] = useState<{url: string, isPrimary: boolean}[]>(
     initialImages.map(img => ({ url: img.storagePath, isPrimary: img.isPrimary }))
   );
   const [newImageUrl, setNewImageUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
+
+  const [variants, setVariants] = useState<{id?: string, sku: string, sizeUs: string, colorName: string, price: string}[]>(
+    initialVariants.map(v => ({ id: v.id, sku: v.sku, sizeUs: v.sizeUs, colorName: v.colorName || "", price: v.priceCents ? (v.priceCents / 100).toString() : "" }))
+  );
+
+  const handleAddVariant = () => {
+    setVariants([...variants, { sku: "", sizeUs: "", colorName: "", price: "" }]);
+  };
+
+  const handleRemoveVariant = (index: number) => {
+    const newVariants = [...variants];
+    newVariants.splice(index, 1);
+    setVariants(newVariants);
+  };
+
+  const handleUpdateVariant = (index: number, field: string, value: string) => {
+    const newVariants = [...variants];
+    (newVariants[index] as any)[field] = value;
+    setVariants(newVariants);
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -77,7 +96,6 @@ export default function ProductFormClient({ product, images: initialImages, cate
   const handleRemoveImage = (index: number) => {
     const newImages = [...images];
     const removed = newImages.splice(index, 1)[0];
-    // Si eliminamos la principal y quedan más, la primera se vuelve principal
     if (removed.isPrimary && newImages.length > 0) {
       newImages[0].isPrimary = true;
     }
@@ -104,7 +122,7 @@ export default function ProductFormClient({ product, images: initialImages, cate
     }
 
     startTransition(async () => {
-      const res = await saveProduct({ ...form, images });
+      const res = await saveProduct({ ...form, images, variants });
       if (res.error) alert(res.error);
       else router.push("/admin/catalog");
     });
@@ -129,7 +147,7 @@ export default function ProductFormClient({ product, images: initialImages, cate
             <input required type="text" value={form.slug} onChange={e => setForm({...form, slug: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">SKU / Style Code</label>
+            <label className="block text-sm text-gray-400 mb-1">SKU Base</label>
             <input required type="text" value={form.styleCode} onChange={e => setForm({...form, styleCode: e.target.value})} className="w-full bg-[#111] border border-[#333] rounded p-3 text-white" />
           </div>
           <div>
@@ -168,6 +186,41 @@ export default function ProductFormClient({ product, images: initialImages, cate
             </label>
             <p className="text-xs text-gray-500 mt-1">Aparecerá en el carrusel de la página de inicio.</p>
           </div>
+        </div>
+      </div>
+
+      <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl p-6 shadow-xl space-y-6">
+        <h2 className="text-xl font-bold border-b border-[#1a1a1a] pb-4 flex justify-between items-center">
+          Variantes (Tallas y Colores)
+        </h2>
+        
+        <div className="space-y-4">
+          {variants.map((v, index) => (
+            <div key={index} className="flex gap-4 items-end bg-[#111] p-4 rounded-lg border border-[#333]">
+              <div className="flex-1">
+                <label className="block text-xs text-gray-400 mb-1">SKU</label>
+                <input required type="text" value={v.sku} onChange={e => handleUpdateVariant(index, 'sku', e.target.value)} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-sm text-white" placeholder="EJ: 123-US9" />
+              </div>
+              <div className="w-24">
+                <label className="block text-xs text-gray-400 mb-1">Talla (US)</label>
+                <input required type="number" step="0.5" value={v.sizeUs} onChange={e => handleUpdateVariant(index, 'sizeUs', e.target.value)} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-sm text-white" />
+              </div>
+              <div className="flex-1">
+                <label className="block text-xs text-gray-400 mb-1">Color</label>
+                <input required type="text" value={v.colorName} onChange={e => handleUpdateVariant(index, 'colorName', e.target.value)} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-sm text-white" placeholder="Ej: Black/White" />
+              </div>
+              <div className="w-28">
+                <label className="block text-xs text-gray-400 mb-1">Precio (Opcional)</label>
+                <input type="number" step="0.01" value={v.price} onChange={e => handleUpdateVariant(index, 'price', e.target.value)} className="w-full bg-[#0a0a0a] border border-[#333] rounded p-2 text-sm text-white" placeholder="Base" />
+              </div>
+              <button type="button" onClick={() => handleRemoveVariant(index)} className="bg-red-500/20 text-red-500 hover:bg-red-500 hover:text-white p-2 rounded transition-colors mb-1">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          ))}
+          <button type="button" onClick={handleAddVariant} className="bg-[#222] hover:bg-[#333] border border-[#444] rounded px-4 py-2 flex items-center justify-center w-full transition-colors text-sm text-gray-300">
+            + Agregar Variante
+          </button>
         </div>
       </div>
 

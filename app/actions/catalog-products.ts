@@ -36,10 +36,8 @@ export async function saveProduct(data: any) {
       productId = newProduct.id;
     }
 
-    // 2. Manage Images (delete all existing and recreate to simplify for now)
+    // 2. Manage Images
     await db.orm.public.ProductImages.where({ productId }).delete();
-    
-    // Create new images
     for (let i = 0; i < data.images.length; i++) {
       const img = data.images[i];
       await db.orm.public.ProductImages.create({
@@ -48,6 +46,50 @@ export async function saveProduct(data: any) {
         isPrimary: img.isPrimary,
         sortOrder: i
       });
+    }
+
+    // 3. Manage Variants
+    const existingVariants = await db.orm.public.ProductVariants.where({ productId }).all();
+    const currentVariantIds = existingVariants.map(v => v.id);
+    
+    const incomingVariantIds = (data.variants || []).filter((v: any) => v.id).map((v: any) => v.id);
+    const variantsToDelete = currentVariantIds.filter(id => !incomingVariantIds.includes(id));
+
+    // Delete removed variants
+    for (const id of variantsToDelete) {
+      await db.orm.public.ProductVariants.where({ id }).delete();
+    }
+
+    // Update or Create variants
+    for (const v of data.variants || []) {
+      const priceCents = v.price ? Math.round(parseFloat(v.price) * 100) : null;
+      if (v.id) {
+        await db.orm.public.ProductVariants.where({ id: v.id }).update({
+          sku: v.sku,
+          sizeUs: String(v.sizeUs) as any,
+          colorName: v.colorName,
+          priceCents
+        });
+      } else {
+        const newVariant = await db.orm.public.ProductVariants.create({
+          productId,
+          sku: v.sku,
+          sizeUs: String(v.sizeUs) as any,
+          colorName: v.colorName,
+          priceCents
+        });
+
+        // Initialize inventory for new variant at ALM-01 if it exists
+        const mainLocation = await db.orm.public.Locations.where({ code: 'ALM-01' }).first();
+        if (mainLocation) {
+          await db.orm.public.InventoryLevels.create({
+            variantId: newVariant.id,
+            locationId: mainLocation.id,
+            onHand: 0,
+            reserved: 0
+          });
+        }
+      }
     }
 
     revalidatePath("/admin/catalog");

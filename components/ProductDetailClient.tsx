@@ -166,14 +166,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {product.name}
           </h1>
           
-          <div className="mt-4 flex items-center">
-            <div className="flex items-center text-[#44c2cf]">
-              {[0, 1, 2, 3, 4].map((rating) => (
-                <Star key={rating} className="h-5 w-5 fill-current opacity-80" />
-              ))}
-            </div>
-            <p className="ml-3 text-sm text-gray-400">Edición Exclusiva</p>
-          </div>
+
 
           <div className="mt-6">
             <h2 className="sr-only">Product information</h2>

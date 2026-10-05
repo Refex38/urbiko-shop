@@ -10,12 +10,14 @@ export default async function AdminProductPage({ params }: { params: { id: strin
 
   let product = null;
   let productImages: any[] = [];
+  let variants: any[] = [];
   
   if (!isNew) {
     product = await db.orm.public.Products.where({ id }).first();
     if (!product) notFound();
     
     productImages = await db.orm.public.ProductImages.where({ productId: product.id }).orderBy(i => i.sortOrder.asc()).all();
+    variants = await db.orm.public.ProductVariants.where({ productId: product.id }).all();
   }
 
   // We need categories and brands for the select dropdowns
@@ -45,6 +47,14 @@ export default async function AdminProductPage({ params }: { params: { id: strin
     sortOrder: img.sortOrder
   }));
 
+  const uiVariants = variants.map(v => ({
+    id: v.id,
+    sku: v.sku,
+    colorName: v.colorName,
+    sizeUs: String(v.sizeUs),
+    priceCents: v.priceCents
+  }));
+
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">
       <div className="mb-8">
@@ -59,6 +69,7 @@ export default async function AdminProductPage({ params }: { params: { id: strin
       <ProductFormClient 
         product={uiProduct} 
         images={uiImages} 
+        variants={uiVariants}
         categories={uiCategories} 
         brands={uiBrands} 
       />
