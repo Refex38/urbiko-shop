@@ -2,7 +2,8 @@ import { updatePassword } from "../actions/auth";
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams;
-  const hasError = params.error === 'true';
+  const errorMsg = params.error && params.error !== 'true' ? decodeURIComponent(params.error) : null;
+  const hasError = !!params.error;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
@@ -18,7 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
 
         {hasError && (
           <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm text-center">
-            Hubo un error al actualizar la contraseña. Asegúrate de usar un enlace válido.
+            {errorMsg || 'Hubo un error al actualizar la contraseña. Asegúrate de usar un enlace válido.'}
           </div>
         )}
 

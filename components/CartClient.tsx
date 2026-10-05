@@ -20,7 +20,7 @@ type CartItemWithProduct = {
   };
 };
 
-export default function CartClient({ initialItems }: { initialItems: CartItemWithProduct[] }) {
+export default function CartClient({ initialItems, error }: { initialItems: CartItemWithProduct[], error?: string }) {
   const [items, setItems] = useState(initialItems);
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -71,6 +71,15 @@ export default function CartClient({ initialItems }: { initialItems: CartItemWit
         <ShoppingBag className="w-8 h-8 mr-3 text-[#44c2cf]" />
         Tu Carrito
       </motion.h1>
+
+      {error === 'unverified' && (
+        <div className="mb-8 bg-red-500/10 border border-red-500/50 text-red-500 p-4 rounded-lg flex items-center">
+          <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>
+            <strong>Acción denegada:</strong> Debes verificar tu correo electrónico para poder finalizar compras. Revisa tu bandeja de entrada o intenta registrarte de nuevo si hubo un error.
+          </span>
+        </div>
+      )}
 
       <div className="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
         <motion.div 

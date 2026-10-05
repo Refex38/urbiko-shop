@@ -5,9 +5,11 @@ export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/utils/supabase/server';
 
-export default async function CartPage() {
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  const params = await searchParams;
+  const error = params.error;
 
   if (!user) {
     return (
@@ -65,5 +67,5 @@ export default async function CartPage() {
     };
   });
 
-  return <CartClient initialItems={formattedItems} />;
+  return <CartClient initialItems={formattedItems} error={error} />;
 }

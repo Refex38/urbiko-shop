@@ -67,7 +67,7 @@ export async function requestPasswordReset(formData: FormData) {
   })
 
   if (error) {
-    redirect('/forgot-password?error=true')
+    redirect(`/forgot-password?error=${encodeURIComponent(error.message)}`)
   }
 
   redirect('/forgot-password?success=true')
@@ -82,7 +82,7 @@ export async function updatePassword(formData: FormData) {
   })
 
   if (error) {
-    redirect('/reset-password?error=true')
+    redirect(`/reset-password?error=${encodeURIComponent(error.message)}`)
   }
 
   redirect('/login?reset_success=true')

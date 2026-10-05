@@ -3,7 +3,8 @@ import { requestPasswordReset } from "../actions/auth";
 
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<{ error?: string, success?: string }> }) {
   const params = await searchParams;
-  const hasError = params.error === 'true';
+  const errorMsg = params.error && params.error !== 'true' ? decodeURIComponent(params.error) : null;
+  const hasError = !!params.error;
   const hasSuccess = params.success === 'true';
 
   return (
@@ -20,7 +21,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
 
         {hasError && (
           <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm text-center">
-            Hubo un error al intentar enviar el correo. Por favor, verifica la dirección.
+            {errorMsg || 'Hubo un error al intentar enviar el correo. Por favor, verifica la dirección.'}
           </div>
         )}
 
