@@ -85,3 +85,29 @@ export async function cancelOrder(orderId: string) {
     return { success: false, error: error.message };
   }
 }
+
+import { createAdminClient } from "@/utils/supabase/admin";
+
+export async function toggleUserBan(userId: string, isCurrentlyBanned: boolean) {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) throw new Error("Unauthorized");
+
+  try {
+    const adminAuthClient = createAdminClient();
+    const banDuration = isCurrentlyBanned ? 'none' : '876000h';
+    
+    const { data, error } = await adminAuthClient.auth.admin.updateUserById(userId, {
+      ban_duration: banDuration,
+    });
+
+    if (error) {
+      console.error("Error toggling ban:", error);
+      throw error;
+    }
+
+    revalidatePath("/admin/users");
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
