@@ -110,7 +110,7 @@ export default async function Home() {
         <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
           <img
             className="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full opacity-60 mix-blend-lighten"
-            src="/images/urbiko-hero-new.jpg"
+            src="/images/urbiko-hero-new.avif"
             alt="Sneakers Banner"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/80 to-transparent lg:via-transparent"></div>
