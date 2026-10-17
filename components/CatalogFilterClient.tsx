@@ -60,7 +60,7 @@ export default function CatalogFilterClient({
           <div className="space-y-8">
             <div>
               <h3 className="text-white font-bold mb-4 flex items-center text-sm uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 bg-[#44c2cf] rounded-full mr-2" />
+                <span className="w-1.5 h-1.5 bg-[#44c2cf] mr-2" />
                 Categorías
               </h3>
               <div className="flex flex-col space-y-2">
@@ -84,7 +84,7 @@ export default function CatalogFilterClient({
 
             <div>
               <h3 className="text-white font-bold mb-4 flex items-center text-sm uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 bg-purple-500 rounded-full mr-2" />
+                <span className="w-1.5 h-1.5 bg-purple-500 mr-2" />
                 Marcas
               </h3>
               <div className="flex flex-col space-y-2">
@@ -153,7 +153,7 @@ export default function CatalogFilterClient({
               <div className="flex-1 overflow-y-auto p-6 space-y-8">
                 <div>
                   <h3 className="text-white font-bold mb-4 flex items-center text-sm font-heading uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 bg-[#44c2cf] rounded-full mr-2" />
+                    <span className="w-1.5 h-1.5 bg-[#44c2cf] mr-2" />
                     Categorías
                   </h3>
                   <div className="space-y-2">
@@ -178,7 +178,7 @@ export default function CatalogFilterClient({
 
                 <div>
                   <h3 className="text-white font-bold mb-4 flex items-center text-sm font-heading uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 bg-purple-500 rounded-full mr-2" />
+                    <span className="w-1.5 h-1.5 bg-purple-500 mr-2" />
                     Marcas
                   </h3>
                   <div className="space-y-2">

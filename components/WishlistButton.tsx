@@ -38,9 +38,9 @@ export default function WishlistButton({ productId, initialIsWished }: WishlistB
     <button
       onClick={handleToggle}
       disabled={isPending}
-      className={`absolute top-4 right-4 z-10 p-2 rounded-full backdrop-blur-sm border transition-all ${isWished
+      className={`absolute top-3 right-3 z-10 p-2 rounded-sm backdrop-blur-sm border transition-all ${isWished
           ? 'bg-red-500/20 border-red-500 text-red-500 hover:bg-red-500/30'
-          : 'bg-[#1a1a1a]/80 border-[#333] text-gray-400 hover:text-red-500 hover:border-red-500/50'
+          : 'bg-[#121212]/90 border-[#262626] text-gray-400 hover:text-red-500 hover:border-red-500/50'
         }`}
       aria-label="Agregar a favoritos"
     >

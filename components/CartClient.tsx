@@ -141,7 +141,7 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
                         <div className="mt-4 sm:mt-0 sm:pr-9">
                           {!isOutOfStock ? (
                             <select
-                              className={`max-w-full rounded-md border bg-[#0a0a0a] text-white py-1.5 text-base leading-5 font-medium shadow-sm focus:outline-none focus:ring-1 focus:ring-[#44c2cf] focus:border-[#44c2cf] sm:text-sm ${hasWarning ? 'border-yellow-500' : 'border-[#222]'}`}
+                              className={`max-w-full rounded-sm border bg-[#0a0a0a] text-white py-1.5 px-2.5 font-mono text-xs leading-5 shadow-sm focus:outline-none focus:border-[#44c2cf] ${hasWarning ? 'border-yellow-500 text-yellow-400' : 'border-[#262626]'}`}
                               value={Math.min(item.quantity, item.available)}
                               onChange={(e) => handleUpdateQuantity(item.id, Number(e.target.value))}
                               disabled={isPending}
@@ -224,14 +224,14 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 50 }}
-          className="fixed bottom-8 right-8 bg-[#111] border border-red-500/50 text-white px-6 py-4 rounded-xl shadow-[0_0_15px_rgba(239,68,68,0.2)] z-50 flex items-center"
+          className="fixed bottom-6 right-6 bg-[#121212] border border-red-500/50 text-white px-5 py-3.5 rounded-sm shadow-2xl z-50 flex items-center gap-3 card-urbiko"
         >
-          <div className="bg-red-500/20 p-2 rounded-full mr-3">
-            <ShoppingBag className="w-5 h-5 text-red-500" />
+          <div className="bg-red-500/20 p-2 rounded-sm text-red-500 flex-shrink-0">
+            <ShoppingBag className="w-5 h-5" />
           </div>
           <div>
-            <p className="font-bold text-red-500">Stock Insuficiente</p>
-            <p className="text-sm text-gray-400">{toastMessage}</p>
+            <p className="font-heading font-bold text-xs uppercase tracking-wider text-red-400">Stock Insuficiente</p>
+            <p className="text-xs text-gray-400 font-mono">{toastMessage}</p>
           </div>
         </motion.div>
       )}

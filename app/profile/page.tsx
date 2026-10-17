@@ -23,16 +23,16 @@ export default async function ProfilePage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight font-heading">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white font-heading tracking-wider uppercase">
             Mi Perfil
           </h1>
-          <p className="mt-2 text-gray-400">
-            Hola, {profile?.firstName || user.email}
+          <p className="mt-1 text-gray-400 text-xs sm:text-sm font-mono">
+            {profile?.firstName ? `${profile.firstName} (${user.email})` : user.email}
           </p>
         </div>
         <Link
           href="/profile/settings"
-          className="inline-flex items-center justify-center bg-[#111] hover:bg-[#222] border border-[#333] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="inline-flex items-center justify-center bg-[#141414] hover:bg-[#1a1a1a] border border-[#262626] hover:border-[#44c2cf] text-white px-4 py-2.5 rounded-sm text-xs font-mono uppercase tracking-wider transition-colors"
         >
           Ajustes de Perfil
         </Link>

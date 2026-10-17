@@ -50,12 +50,12 @@ export default function ProductCard({ id, name, price, imageUrl, category, index
         </Link>
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="font-bold text-xl text-white">
+          <span className="font-bold text-lg sm:text-xl text-white font-mono">
             ${price.toFixed(2)}
           </span>
           <Link
             href={`/products/${id}`}
-            className="bg-[#44c2cf]/10 border border-[#44c2cf]/30 text-[#44c2cf] text-xs font-bold px-3 py-1.5 rounded-full hover:bg-[#44c2cf]/20 transition-colors"
+            className="bg-[#44c2cf]/10 border border-[#44c2cf]/40 text-[#44c2cf] text-[11px] font-bold px-3 py-1.5 rounded-sm hover:bg-[#44c2cf] hover:text-black transition-all uppercase tracking-wider font-mono"
           >
             Ver Opciones
           </Link>

@@ -13,9 +13,21 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
 
   if (!user) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-12 text-center text-white">
-        <h1 className="text-2xl mb-4">No has iniciado sesión.</h1>
-        <p className="text-gray-400">Por favor, inicia sesión o crea el usuario de prueba.</p>
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-white">
+        <div className="card-urbiko rounded-sm p-8 sm:p-12 space-y-6">
+          <div className="w-12 h-12 rounded-sm bg-[#141414] border border-[#262626] flex items-center justify-center mx-auto text-[#44c2cf]">
+            <span className="font-mono text-lg font-bold">!</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-bold font-heading uppercase tracking-wider">Sesión Requerida</h1>
+          <p className="text-gray-400 text-xs sm:text-sm font-mono max-w-md mx-auto">
+            Para ver tu carrito y continuar con tu compra, por favor inicia sesión o crea una cuenta.
+          </p>
+          <div className="pt-2">
+            <a href="/login" className="btn-primary inline-flex items-center justify-center px-6 py-3 text-xs uppercase tracking-wider font-bold">
+              Iniciar Sesión
+            </a>
+          </div>
+        </div>
       </div>
     );
   }

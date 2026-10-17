@@ -35,9 +35,14 @@ export default async function AdminInventoryPage() {
   return (
     <div className="p-4 sm:p-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4">
-        <div className="flex items-center">
-          <Package className="w-8 h-8 text-[#44c2cf] mr-3" />
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">Inventario General</h1>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-sm bg-[#121212] border border-[#262626] flex items-center justify-center text-[#44c2cf]">
+            <Package className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white font-heading tracking-wider uppercase">Inventario General</h1>
+            <p className="text-gray-400 text-xs sm:text-sm font-mono">Control de existencias físicas y stock reservado en almacén.</p>
+          </div>
         </div>
       </div>
 

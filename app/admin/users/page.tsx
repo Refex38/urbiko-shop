@@ -45,16 +45,16 @@ export default async function AdminUsersPage() {
     <div className="p-4 sm:p-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold font-heading text-white">Gestión de Usuarios</h1>
-          <p className="text-gray-400 mt-1">Administra los accesos y roles de los usuarios del sistema.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold font-heading tracking-wider uppercase text-white">Gestión de Usuarios</h1>
+          <p className="text-gray-400 text-xs sm:text-sm font-mono mt-1">Administra los accesos y roles de los usuarios del sistema.</p>
         </div>
       </div>
 
       {authUsers.length === 0 && (
-        <div className="mb-6 bg-yellow-500/10 border border-yellow-500/50 text-yellow-500 p-4 rounded-lg flex items-center">
-          <ShieldAlert className="w-5 h-5 mr-3 flex-shrink-0" />
+        <div className="mb-6 bg-yellow-500/10 border border-yellow-500/40 text-yellow-400 p-4 rounded-sm flex items-center text-xs font-mono">
+          <ShieldAlert className="w-5 h-5 mr-3 flex-shrink-0 text-yellow-400" />
           <span>
-            <strong>Atención:</strong> No se pudo conectar con el cliente administrador de Supabase. Asegúrate de configurar <code className="bg-black/30 px-1 py-0.5 rounded">SUPABASE_SERVICE_ROLE_KEY</code> en tu archivo .env.
+            <strong>ATENCIÓN:</strong> No se pudo conectar con el cliente administrador de Supabase. Asegúrate de configurar <code className="bg-black/50 px-1.5 py-0.5 rounded-sm border border-yellow-500/30 text-yellow-300">SUPABASE_SERVICE_ROLE_KEY</code> en tu archivo .env.
           </span>
         </div>
       )}
