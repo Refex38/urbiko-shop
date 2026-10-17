@@ -1,7 +1,7 @@
 import { db } from "@/src/prisma/db";
-import RfidScanner from "@/components/admin/RfidScanner";
 import ActiveTagsList from "@/components/admin/ActiveTagsList";
-import { Tag } from "lucide-react";
+import RfidTabsSection from "@/components/admin/RfidTabsSection";
+import { Tag, ShieldAlert, Cpu, AlertOctagon } from "lucide-react";
 
 export const dynamic = 'force-dynamic';
 
@@ -19,62 +19,158 @@ export default async function AdminRfidPage() {
     .include('unit', q => q.include('variant', v => v.include('product')))
     .all();
 
-  const tags = rawTags.map((t: any) => ({
-    id: t.id,
-    epc: t.epc,
-    status: t.status,
-    unit: t.unit ? {
-      variant: t.unit.variant ? {
-        sizeUs: String(t.unit.variant.sizeUs),
-        colorName: t.unit.variant.colorName,
-        product: {
-          name: t.unit.variant.product?.name
-        }
+  // Fetch audit logs for traceability
+  let auditLogs: any[] = [];
+  try {
+    auditLogs = await db.orm.public.AuditLogs
+      .where({ entityType: 'rfid_tags' })
+      .include('actor')
+      .all();
+  } catch (err) {
+    console.warn("No se pudieron cargar logs de auditoría RFID:", err);
+  }
+
+  // Map audit logs by tag id and epc
+  const auditMap = new Map();
+  auditLogs.forEach((log: any) => {
+    if (log.entityId) auditMap.set(log.entityId, log);
+    if (log.newData && typeof log.newData === 'object' && (log.newData as any).epc) {
+      auditMap.set((log.newData as any).epc, log);
+    }
+  });
+
+  const tags = rawTags.map((t: any) => {
+    const auditLog = auditMap.get(t.id) || auditMap.get(t.epc);
+    const adminName = auditLog?.actor
+      ? `${auditLog.actor.firstName || ''} ${auditLog.actor.lastName || ''}`.trim() || auditLog.actor.email
+      : (auditLog?.newData as any)?.adminName || "Administrador del Sistema";
+    const assignedDate = t.assignedAt || auditLog?.createdAt || t.createdAt;
+
+    return {
+      id: t.id,
+      epc: t.epc,
+      status: t.status,
+      assignedAt: assignedDate ? new Date(assignedDate).toISOString() : null,
+      deactivatedAt: t.deactivatedAt ? new Date(t.deactivatedAt).toISOString() : null,
+      adminName: adminName,
+      reason: (auditLog?.newData as any)?.reason || null,
+      unit: t.unit ? {
+        id: t.unit.id,
+        serialNumber: t.unit.serialNumber,
+        variant: t.unit.variant ? {
+          sizeUs: String(t.unit.variant.sizeUs),
+          colorName: t.unit.variant.colorName,
+          product: {
+            name: t.unit.variant.product?.name
+          }
+        } : null
       } : null
-    } : null
-  }));
+    };
+  });
 
   const activeTags = tags.filter(t => t.status === 'active');
-  const lostTags = tags.filter(t => t.status === 'lost');
+  const revokedOrLostTags = tags.filter(t => t.status === 'lost' || t.status === 'deactivated' || t.status === 'damaged');
+
+  const formatShortDate = (dateStr?: string | null) => {
+    if (!dateStr) return "N/D";
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("es-MX", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  };
 
   return (
-    <div className="p-4 sm:p-8">
-      <div className="flex items-center mb-6 sm:mb-8">
-        <Tag className="w-8 h-8 text-[#44c2cf] mr-3" />
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">Control RFID / NFC</h1>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-        <div className="lg:col-span-1">
-          <h2 className="text-xl font-bold text-white mb-4">Registrar Nuevo Par Físico</h2>
-          <p className="text-sm text-gray-400 mb-6">
-            Usa tu celular Android para escanear una nueva etiqueta NFC y asignarla a un par de sneakers recién llegado al almacén.
-          </p>
-          <RfidScanner variants={variants} mode="assign" />
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
+      {/* Page Title & Subtitle with Technical Context */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#222]">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-[#44c2cf]/10 text-[#44c2cf] border border-[#44c2cf]/20">
+            <Tag className="w-7 h-7" />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Control RFID / NFC
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
+              Gestión de UIDs de Hardware inmutables (13.56 MHz), auditoría interna y verificación antifraude.
+            </p>
+          </div>
         </div>
 
-        <div className="lg:col-span-2 space-y-6 sm:space-y-8">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-[#161616] border border-[#333] text-gray-300">
+            Protocolo: ISO/IEC 14443A (NFC HF)
+          </span>
+        </div>
+      </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        {/* Left Column (5 cols): Dynamic Operations (Register & Verify Tabs) */}
+        <div className="lg:col-span-5">
+          <RfidTabsSection 
+            variants={variants} 
+            sampleTags={tags} 
+          />
+        </div>
+
+        {/* Right Column (7 cols): Active Tags & Revocation Blacklist */}
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
+          {/* Active Tags with Dropdown & Traceability */}
           <ActiveTagsList activeTags={activeTags} />
 
-          {lostTags.length > 0 && (
-            <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-lg opacity-60">
-              <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-                <h2 className="text-lg font-bold text-white">Historial de Etiquetas Dadas de Baja</h2>
+          {/* Revoked & Blacklisted Tags History */}
+          {revokedOrLostTags.length > 0 && (
+            <div className="bg-[#0a0a0a] border border-red-500/20 rounded-2xl overflow-hidden shadow-xl">
+              <div className="bg-[#140b0b] px-5 sm:px-6 py-4 border-b border-red-950/60 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5 text-red-500" />
+                  <h2 className="text-base font-bold text-white">
+                    Historial de Etiquetas Dadas de Baja & Lista Negra ({revokedOrLostTags.length})
+                  </h2>
+                </div>
+                <span className="text-[10px] uppercase font-bold text-red-400 tracking-wider bg-red-950/60 px-2 py-0.5 rounded border border-red-500/30">
+                  Antifraude
+                </span>
               </div>
-              <div className="p-0 max-h-[30vh] overflow-y-auto">
-                <ul className="divide-y divide-[#222]">
-                  {lostTags.map((tag: any) => (
-                    <li key={tag.id} className="p-4 flex justify-between items-center text-sm">
-                      <span className="text-gray-400 font-mono line-through">{tag.epc}</span>
-                      <span className="text-red-500">Baja / Reemplazada</span>
-                    </li>
-                  ))}
-                </ul>
+
+              <div className="p-0 max-h-[35vh] overflow-y-auto divide-y divide-[#1e1414]">
+                {revokedOrLostTags.map((tag: any) => (
+                  <div key={tag.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-gray-400 font-mono line-through font-medium">
+                          UID: {tag.epc}
+                        </span>
+                        {tag.status === 'deactivated' ? (
+                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-red-950 text-red-400 border border-red-800 font-semibold">
+                            Revocada / Lista Negra
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-amber-950 text-amber-400 border border-amber-800 font-semibold">
+                            Baja / Reemplazada
+                          </span>
+                        )}
+                      </div>
+                      
+                      {tag.reason && (
+                        <p className="text-gray-400 text-[11px]">
+                          Motivo: <span className="text-gray-300 font-medium">{tag.reason}</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="text-right flex-shrink-0 text-[11px] text-gray-500">
+                      <span>Baja: {formatShortDate(tag.deactivatedAt || tag.assignedAt)}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>

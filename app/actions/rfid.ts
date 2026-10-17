@@ -3,15 +3,45 @@
 import { db } from "@/src/prisma/db";
 import { verifyAdmin } from "./admin";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@/utils/supabase/server";
+
+async function getAdminProfile() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const profile = await db.orm.public.Profiles.where({ id: user.id }).first();
+  if (profile?.role !== 'admin') return null;
+  return { user, profile };
+}
 
 export async function assignNewRfidTag(variantId: string, epcCode: string) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+  const adminData = await getAdminProfile();
+  if (!adminData) {
+    // If auth session is missing in dev, fallback to verifyAdmin check
+    const isOk = await verifyAdmin();
+    if (!isOk) throw new Error("No autorizado");
+  }
 
   try {
-    const location = await db.orm.public.Locations.where({ code: 'ALM-01' }).first();
-    if (!location) throw new Error("No location found");
+    let formattedEpc = epcCode.trim().toUpperCase().replace(/:/g, "");
+    if (formattedEpc.length < 24) {
+      formattedEpc = formattedEpc.padEnd(24, '0');
+    }
 
-    const serialNumber = `URB-${variantId.split('-')[0]}-${Math.floor(Math.random() * 10000)}`;
+    // Check if tag already exists
+    const existing = await db.orm.public.RfidTags.where({ epc: formattedEpc }).first();
+    if (existing) {
+      if (existing.status === 'active') {
+        throw new Error("Este UID de Hardware ya está registrado y activo en el sistema.");
+      } else if (existing.status === 'deactivated' || existing.status === 'lost') {
+        throw new Error("Este UID de Hardware está revocado en la lista negra y no puede ser reutilizado.");
+      }
+    }
+
+    const location = await db.orm.public.Locations.where({ code: 'ALM-01' }).first();
+    if (!location) throw new Error("Ubicación de almacén (ALM-01) no encontrada");
+
+    const serialNumber = `URB-${variantId.split('-')[0]}-${Math.floor(1000 + Math.random() * 9000)}`;
     const unit = await db.orm.public.InventoryUnits.create({
       variantId,
       locationId: location.id,
@@ -19,12 +49,82 @@ export async function assignNewRfidTag(variantId: string, epcCode: string) {
       status: 'in_stock'
     });
 
-    await db.orm.public.RfidTags.create({
-      epc: epcCode.toUpperCase(),
+    const newTag = await db.orm.public.RfidTags.create({
+      epc: formattedEpc,
       protocol: 'NFC_HF',
       unitId: unit.id,
-      status: 'active'
+      status: 'active',
+      assignedAt: new Date()
     });
+
+    const adminName = adminData?.profile
+      ? `${adminData.profile.firstName || ''} ${adminData.profile.lastName || ''}`.trim() || adminData.profile.email
+      : "Administrador Autorizado";
+
+    try {
+      await db.orm.public.AuditLogs.create({
+        actorId: adminData?.user?.id || null,
+        action: 'TAG_BIND',
+        entityType: 'rfid_tags',
+        entityId: newTag.id,
+        newData: {
+          epc: formattedEpc,
+          unitId: unit.id,
+          variantId: variantId,
+          serialNumber: serialNumber,
+          adminName: adminName,
+          assignedAt: new Date().toISOString()
+        }
+      });
+    } catch (auditErr) {
+      console.warn("No se pudo registrar log de auditoría:", auditErr);
+    }
+
+    revalidatePath('/admin/rfid');
+    return { success: true, tag: { id: newTag.id, epc: formattedEpc } };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function revokeRfidTag(tagId: string, reason: string = "Robo de mercancía física") {
+  const adminData = await getAdminProfile();
+  if (!adminData) {
+    const isOk = await verifyAdmin();
+    if (!isOk) throw new Error("No autorizado");
+  }
+
+  try {
+    const oldTag = await db.orm.public.RfidTags.where({ id: tagId }).first();
+    if (!oldTag) throw new Error("Tag no encontrado");
+
+    await db.orm.public.RfidTags.where({ id: tagId }).update({
+      status: 'deactivated',
+      deactivatedAt: new Date(),
+      unitId: null
+    });
+
+    const adminName = adminData?.profile
+      ? `${adminData.profile.firstName || ''} ${adminData.profile.lastName || ''}`.trim() || adminData.profile.email
+      : "Administrador Autorizado";
+
+    try {
+      await db.orm.public.AuditLogs.create({
+        actorId: adminData?.user?.id || null,
+        action: 'TAG_REVOKE',
+        entityType: 'rfid_tags',
+        entityId: tagId,
+        newData: {
+          epc: oldTag.epc,
+          reason: reason,
+          status: 'deactivated',
+          adminName: adminName,
+          revokedAt: new Date().toISOString()
+        }
+      });
+    } catch (auditErr) {
+      console.warn("No se pudo registrar log de revocación:", auditErr);
+    }
 
     revalidatePath('/admin/rfid');
     return { success: true };
@@ -33,28 +133,165 @@ export async function assignNewRfidTag(variantId: string, epcCode: string) {
   }
 }
 
-export async function replaceRfidTag(oldTagId: string, newEpcCode: string) {
-  if (!(await verifyAdmin())) throw new Error("Unauthorized");
+export async function replaceRfidTag(oldTagId: string, newEpcCode: string, reason: string = "Reemplazo de tag extraviado/dañado") {
+  const adminData = await getAdminProfile();
+  if (!adminData) {
+    const isOk = await verifyAdmin();
+    if (!isOk) throw new Error("No autorizado");
+  }
 
   try {
     const oldTag = await db.orm.public.RfidTags.where({ id: oldTagId }).first();
     if (!oldTag || !oldTag.unitId) throw new Error("Tag no válido o sin unidad asignada");
 
+    let formattedEpc = newEpcCode.trim().toUpperCase().replace(/:/g, "");
+    if (formattedEpc.length < 24) {
+      formattedEpc = formattedEpc.padEnd(24, '0');
+    }
+
+    // Invalidate old tag
     await db.orm.public.RfidTags.where({ id: oldTagId }).update({
       status: 'lost',
+      deactivatedAt: new Date(),
       unitId: null
     });
 
-    await db.orm.public.RfidTags.create({
-      epc: newEpcCode.toUpperCase(),
+    // Create new tag assigned to the same physical unit
+    const newTag = await db.orm.public.RfidTags.create({
+      epc: formattedEpc,
       protocol: 'NFC_HF',
       unitId: oldTag.unitId,
-      status: 'active'
+      status: 'active',
+      assignedAt: new Date()
     });
+
+    const adminName = adminData?.profile
+      ? `${adminData.profile.firstName || ''} ${adminData.profile.lastName || ''}`.trim() || adminData.profile.email
+      : "Administrador Autorizado";
+
+    try {
+      await db.orm.public.AuditLogs.create({
+        actorId: adminData?.user?.id || null,
+        action: 'TAG_REPLACE',
+        entityType: 'rfid_tags',
+        entityId: newTag.id,
+        oldData: { oldTagId: oldTag.id, oldEpc: oldTag.epc },
+        newData: {
+          epc: formattedEpc,
+          adminName: adminName,
+          reason: reason,
+          replacedAt: new Date().toISOString()
+        }
+      });
+    } catch (auditErr) {
+      console.warn("No se pudo registrar log de reemplazo:", auditErr);
+    }
 
     revalidatePath('/admin/rfid');
     return { success: true };
   } catch (error: any) {
     return { success: false, error: error.message };
+  }
+}
+
+export async function verifyRfidTag(scannedUid: string) {
+  try {
+    const cleanUid = scannedUid.trim().toUpperCase().replace(/:/g, "");
+    if (!cleanUid) {
+      return { success: false, error: "El UID no puede estar vacío." };
+    }
+
+    let paddedEpc = cleanUid;
+    if (paddedEpc.length < 24) {
+      paddedEpc = paddedEpc.padEnd(24, '0');
+    }
+
+    // Query tag in DB
+    let tag = await db.orm.public.RfidTags
+      .where({ epc: paddedEpc })
+      .include('unit', q => q.include('variant', v => v.include('product')))
+      .first();
+
+    if (!tag && paddedEpc !== cleanUid) {
+      tag = await db.orm.public.RfidTags
+        .where({ epc: cleanUid })
+        .include('unit', q => q.include('variant', v => v.include('product')))
+        .first();
+    }
+
+    // If tag doesn't exist: counterfeit alert!
+    if (!tag) {
+      return {
+        success: true,
+        status: 'counterfeit' as const,
+        scannedUid: cleanUid,
+        message: 'UID de Hardware no registrado en la base de datos oficial de Urbiko. Riesgo crítico de falsificación o tag no homologado.'
+      };
+    }
+
+    // Search audit log for registration info
+    let auditLog: any = null;
+    try {
+      auditLog = await db.orm.public.AuditLogs
+        .where({ entityId: tag.id })
+        .include('actor')
+        .first();
+    } catch (e) {
+      // ignore
+    }
+
+    const adminName = auditLog?.actor
+      ? `${auditLog.actor.firstName || ''} ${auditLog.actor.lastName || ''}`.trim() || auditLog.actor.email
+      : (auditLog?.newData as any)?.adminName || "Administrador del Sistema";
+
+    const bindingDate = tag.assignedAt || auditLog?.createdAt || tag.createdAt;
+
+    // Check if tag is revoked, lost, or deactivated
+    if (tag.status === 'lost' || tag.status === 'deactivated' || tag.status === 'damaged') {
+      const reason = (auditLog?.newData as any)?.reason || (tag.status === 'deactivated' ? 'Revocado en lista negra antifraude' : 'Reportado como extraviado/dado de baja');
+      return {
+        success: true,
+        status: 'revoked' as const,
+        scannedUid: cleanUid,
+        tag: {
+          id: tag.id,
+          epc: tag.epc,
+          status: tag.status,
+          deactivatedAt: tag.deactivatedAt ? new Date(tag.deactivatedAt).toISOString() : null,
+          reason: reason
+        },
+        product: {
+          name: tag.unit?.variant?.product?.name || "Sneaker Urbiko",
+          colorName: tag.unit?.variant?.colorName || "N/A",
+          sizeUs: tag.unit?.variant?.sizeUs ? String(tag.unit.variant.sizeUs) : "N/A",
+          serialNumber: tag.unit?.serialNumber || "S/N Desconocido"
+        },
+        message: '¡ALERTA ANTIFRAUDE! Este tag NFC está registrado pero fue REVOCADO o marcado en LISTA NEGRA por reporte de robo o pérdida.'
+      };
+    }
+
+    // Active & valid!
+    return {
+      success: true,
+      status: 'valid' as const,
+      scannedUid: cleanUid,
+      tag: {
+        id: tag.id,
+        epc: tag.epc,
+        status: tag.status,
+        protocol: tag.protocol,
+        assignedAt: bindingDate ? new Date(bindingDate).toISOString() : null,
+        adminName: adminName
+      },
+      product: {
+        name: tag.unit?.variant?.product?.name || "Sneaker Urbiko",
+        colorName: tag.unit?.variant?.colorName || "N/A",
+        sizeUs: tag.unit?.variant?.sizeUs ? String(tag.unit.variant.sizeUs) : "N/A",
+        serialNumber: tag.unit?.serialNumber || "N/A"
+      },
+      message: 'Certificado Válido. Pasaporte digital auténtico y vigente en los registros de Urbiko.'
+    };
+  } catch (error: any) {
+    return { success: false, error: error.message || "Error al procesar verificación" };
   }
 }

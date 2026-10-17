@@ -1,72 +1,402 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCcw, Search } from "lucide-react";
+import { 
+  Search, 
+  MoreVertical, 
+  ShieldAlert, 
+  RefreshCcw, 
+  ShieldCheck, 
+  Calendar, 
+  UserCheck, 
+  AlertTriangle, 
+  X, 
+  Cpu, 
+  ChevronDown, 
+  Hash,
+  Clock
+} from "lucide-react";
 import RfidScanner from "./RfidScanner";
+import { revokeRfidTag } from "@/app/actions/rfid";
 
-export default function ActiveTagsList({ activeTags }: { activeTags: any[] }) {
+export interface ActiveTag {
+  id: string;
+  epc: string;
+  status: string;
+  assignedAt?: string | null;
+  deactivatedAt?: string | null;
+  adminName?: string | null;
+  reason?: string | null;
+  unit?: {
+    id?: string | null;
+    serialNumber?: string | null;
+    variant?: {
+      sizeUs?: string | null;
+      colorName?: string | null;
+      product?: {
+        name?: string | null;
+      } | null;
+    } | null;
+  } | null;
+}
+
+export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[] }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  
+  // Revocation Modal state
+  const [revokingTag, setRevokingTag] = useState<ActiveTag | null>(null);
+  const [revocationReason, setRevocationReason] = useState("Robo de mercancía física");
+  const [revokingLoading, setRevokingLoading] = useState(false);
+
+  // Replacement Modal state
+  const [replacingTag, setReplacingTag] = useState<ActiveTag | null>(null);
 
   const filteredTags = activeTags.filter((tag) => {
     const search = searchTerm.toLowerCase();
     const productName = tag.unit?.variant?.product?.name?.toLowerCase() || "";
     const color = tag.unit?.variant?.colorName?.toLowerCase() || "";
     const epc = tag.epc?.toLowerCase() || "";
-    return productName.includes(search) || color.includes(search) || epc.includes(search);
+    const serial = tag.unit?.serialNumber?.toLowerCase() || "";
+    const admin = tag.adminName?.toLowerCase() || "";
+    return productName.includes(search) || color.includes(search) || epc.includes(search) || serial.includes(search) || admin.includes(search);
   });
 
+  const formatDate = (dateStr?: string | null) => {
+    if (!dateStr) return "Fecha no registrada";
+    const date = new Date(dateStr);
+    return date.toLocaleDateString("es-MX", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    });
+  };
+
+  const handleConfirmRevoke = async () => {
+    if (!revokingTag) return;
+    setRevokingLoading(true);
+    try {
+      const res = await revokeRfidTag(revokingTag.id, revocationReason);
+      if (res.success) {
+        setRevokingTag(null);
+      } else {
+        alert(`Error al revocar: ${res.error}`);
+      }
+    } catch (err: any) {
+      alert(`Error inesperado: ${err.message}`);
+    } finally {
+      setRevokingLoading(false);
+    }
+  };
+
   return (
-    <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-lg">
-      <div className="bg-[#111] px-6 py-4 border-b border-[#222] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-lg font-bold text-white whitespace-nowrap">
-          Etiquetas Activas ({activeTags.length})
-        </h2>
+    <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-xl">
+      {/* Header bar with title and search */}
+      <div className="bg-[#111] px-5 sm:px-6 py-4 border-b border-[#222] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+          <h2 className="text-base sm:text-lg font-bold text-white whitespace-nowrap">
+            Etiquetas Activas en Inventario ({activeTags.length})
+          </h2>
+        </div>
         
-        {/* Buscador */}
-        <div className="relative w-full sm:max-w-xs">
+        {/* Search input with updated nomenclature */}
+        <div className="relative w-full sm:max-w-sm">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Search className="h-4 w-4 text-gray-500" />
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-[#333] rounded-md leading-5 bg-black text-gray-300 placeholder-gray-500 focus:outline-none focus:border-[#44c2cf] focus:ring-1 focus:ring-[#44c2cf] sm:text-sm"
-            placeholder="Buscar por modelo, color o código EPC..."
+            className="block w-full pl-9 pr-3 py-2 border border-[#333] rounded-xl leading-5 bg-black text-gray-200 placeholder-gray-500 text-xs sm:text-sm focus:outline-none focus:border-[#44c2cf] focus:ring-1 focus:ring-[#44c2cf] transition-all"
+            placeholder="Buscar por modelo, color o UID de Hardware..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
       </div>
       
-      <div className="p-0 overflow-y-auto max-h-[60vh]">
-        <ul className="divide-y divide-[#222]">
-          {filteredTags.map((tag: any) => (
-            <li key={tag.id} className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#111] transition-colors">
-              <div>
-                <h3 className="text-white font-bold">{tag.unit?.variant?.product?.name}</h3>
-                <p className="text-sm text-gray-500">Talla: {tag.unit?.variant?.sizeUs} | Color: {tag.unit?.variant?.colorName}</p>
-                <p className="text-xs text-[#44c2cf] font-mono mt-2 break-all">Tag EPC: {tag.epc}</p>
-              </div>
-              <div className="mt-4 sm:mt-0 flex-shrink-0 w-full sm:w-64">
-                <details className="group">
-                  <summary className="list-none cursor-pointer flex items-center justify-start sm:justify-end text-sm text-yellow-500 hover:text-yellow-400">
-                    <RefreshCcw className="w-4 h-4 mr-2" />
-                    Reemplazar (Perdido)
-                  </summary>
-                  <div className="mt-4 p-4 bg-black border border-yellow-500/30 rounded-lg">
-                    <p className="text-xs text-gray-400 mb-3 text-center">Escanea la nueva etiqueta para invalidar la anterior.</p>
-                    <RfidScanner mode="replace" oldTagId={tag.id} />
+      {/* Active Tags Cards List */}
+      <div className="p-0 overflow-y-auto max-h-[65vh] divide-y divide-[#1c1c1c]">
+        {filteredTags.map((tag) => (
+          <div 
+            key={tag.id} 
+            className="p-5 sm:p-6 hover:bg-[#121212] transition-colors relative"
+          >
+            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              {/* Product Info & UID & Traceability */}
+              <div className="space-y-3 flex-1 min-w-0">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 className="text-white font-bold text-base sm:text-lg">
+                      {tag.unit?.variant?.product?.name || "Sneaker Urbiko"}
+                    </h3>
+                    <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3" /> Pasaporte Activo
+                    </span>
                   </div>
-                </details>
+                  
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
+                    <span>Talla: <strong className="text-gray-200">{tag.unit?.variant?.sizeUs || "N/A"} US</strong></span>
+                    <span>•</span>
+                    <span>Color: <strong className="text-gray-200">{tag.unit?.variant?.colorName || "N/A"}</strong></span>
+                    {tag.unit?.serialNumber && (
+                      <>
+                        <span>•</span>
+                        <span className="font-mono text-gray-400">S/N: {tag.unit.serialNumber}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Hardware UID (Updated Nomenclature) */}
+                <div className="bg-black/70 border border-[#262626] rounded-xl px-3.5 py-2 inline-flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 max-w-full">
+                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider flex items-center gap-1 whitespace-nowrap">
+                    <Cpu className="w-3 h-3 text-[#44c2cf]" /> UID de Hardware:
+                  </span>
+                  <span className="font-mono text-xs sm:text-sm text-[#44c2cf] font-bold tracking-wider break-all select-all">
+                    {tag.epc}
+                  </span>
+                </div>
+
+                {/* Traceability & Internal Audit Logs */}
+                <div className="pt-2 border-t border-[#1e1e1e] flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-gray-400">
+                  <div className="flex items-center gap-1.5 text-gray-300">
+                    <Clock className="w-3.5 h-3.5 text-[#44c2cf]" />
+                    <span className="text-gray-500">Vinculado el:</span>
+                    <span className="font-medium">{formatDate(tag.assignedAt)}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-gray-300">
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-gray-500">Autorizado por:</span>
+                    <span className="font-medium text-white">{tag.adminName || "Administrador Autorizado"}</span>
+                  </div>
+                </div>
               </div>
-            </li>
-          ))}
-          {filteredTags.length === 0 && (
-            <li className="p-8 text-center text-gray-400">
-              {activeTags.length === 0 ? "No hay etiquetas activas." : "No se encontraron coincidencias."}
-            </li>
-          )}
-        </ul>
+
+              {/* Actions Dropdown Menu */}
+              <div className="relative flex-shrink-0 self-start md:self-center">
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdownId(openDropdownId === tag.id ? null : tag.id)}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1a1a1a] hover:bg-[#252525] text-gray-200 border border-[#333] transition-colors focus:outline-none focus:ring-1 focus:ring-[#44c2cf]"
+                >
+                  <span>Acciones de Tag</span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${openDropdownId === tag.id ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Dropdown Floating Panel */}
+                {openDropdownId === tag.id && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-40" 
+                      onClick={() => setOpenDropdownId(null)} 
+                    />
+                    <div className="absolute right-0 mt-2 w-64 bg-[#141414] border border-[#2a2a2a] rounded-xl shadow-2xl z-50 p-1.5 animate-in fade-in zoom-in-95 duration-150">
+                      {/* High Priority: Revoke / Blacklist */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenDropdownId(null);
+                          setRevokingTag(tag);
+                        }}
+                        className="w-full flex items-start gap-2.5 p-2.5 rounded-lg text-left text-red-400 hover:text-white hover:bg-red-950/60 transition-colors group"
+                      >
+                        <ShieldAlert className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                        <div>
+                          <p className="text-xs font-bold leading-tight">Revocar / Invalidar Tag</p>
+                          <p className="text-[10px] text-gray-400 group-hover:text-red-200 leading-normal mt-0.5">
+                            Bloquear pasaporte digital en lista negra por robo o extravío.
+                          </p>
+                        </div>
+                      </button>
+
+                      <div className="my-1 border-t border-[#222]" />
+
+                      {/* Replace Tag */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenDropdownId(null);
+                          setReplacingTag(tag);
+                        }}
+                        className="w-full flex items-start gap-2.5 p-2.5 rounded-lg text-left text-yellow-400 hover:text-white hover:bg-yellow-950/40 transition-colors group"
+                      >
+                        <RefreshCcw className="w-4 h-4 text-yellow-500 flex-shrink-0 mt-0.5 group-hover:rotate-45 transition-transform" />
+                        <div>
+                          <p className="text-xs font-bold leading-tight">Reemplazar Tag</p>
+                          <p className="text-[10px] text-gray-400 group-hover:text-yellow-200 leading-normal mt-0.5">
+                            Asignar un nuevo UID si el chip físico está dañado.
+                          </p>
+                        </div>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {filteredTags.length === 0 && (
+          <div className="p-10 text-center text-gray-400 space-y-2">
+            <Cpu className="w-8 h-8 text-gray-600 mx-auto" />
+            <p className="text-sm">
+              {activeTags.length === 0 ? "No hay etiquetas RFID / NFC activas en inventario." : "No se encontraron coincidencias para la búsqueda."}
+            </p>
+          </div>
+        )}
       </div>
+
+      {/* MODAL 1: Revocation Confirmation (Blacklist) */}
+      {revokingTag && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#121212] border-2 border-red-500/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setRevokingTag(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-red-600/20 text-red-500 rounded-xl">
+                <ShieldAlert className="w-6 h-6 animate-pulse" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-red-400 tracking-wider">
+                  Acción Antifraude de Alta Prioridad
+                </span>
+                <h3 className="text-lg font-bold text-white">
+                  Revocar / Invalidar UID de Hardware
+                </h3>
+              </div>
+            </div>
+
+            <div className="space-y-4 mb-6 text-xs text-gray-300">
+              <div className="bg-black/60 border border-[#2a2a2a] rounded-xl p-3.5 space-y-1.5">
+                <p className="text-white font-semibold text-sm">
+                  {revokingTag.unit?.variant?.product?.name}
+                </p>
+                <p className="text-gray-400">
+                  Talla: {revokingTag.unit?.variant?.sizeUs} US • Color: {revokingTag.unit?.variant?.colorName}
+                </p>
+                <p className="font-mono text-[#44c2cf] break-all pt-1">
+                  UID: {revokingTag.epc}
+                </p>
+              </div>
+
+              <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-red-200">
+                <p className="font-bold flex items-center gap-1.5 mb-1 text-red-300">
+                  <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                  Consecuencias de la revocación:
+                </p>
+                <p className="text-[11px] leading-relaxed text-red-200/90">
+                  El pasaporte digital quedará <strong>bloqueado permanentemente en la lista negra</strong>. Cualquier intento de validación, devolución o Trade-In de este tag disparará una alerta roja de posible fraude.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-gray-400 font-semibold mb-1.5 text-[11px] uppercase tracking-wider">
+                  Motivo de Revocación / Baja:
+                </label>
+                <select
+                  value={revocationReason}
+                  onChange={(e) => setRevocationReason(e.target.value)}
+                  className="w-full bg-black border border-[#333] rounded-xl p-2.5 text-white text-xs focus:border-red-500 focus:outline-none"
+                >
+                  <option value="Robo de mercancía física">Robo de mercancía física (Sustracción en tienda/almacén)</option>
+                  <option value="Extravío en almacén o tránsito">Extravío en almacén o durante paquetería</option>
+                  <option value="Chip NFC dañado o adulterado">Chip NFC dañado, ilegible o adulterado</option>
+                  <option value="Devolución fraudulenta / Reclamo">Devolución fraudulenta o intento de estafa detectado</option>
+                  <option value="Baja administrativa de inventario">Baja administrativa general</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setRevokingTag(null)}
+                disabled={revokingLoading}
+                className="flex-1 py-3 px-4 rounded-xl text-xs font-semibold text-gray-300 hover:text-white bg-[#1e1e1e] hover:bg-[#282828] transition-colors"
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="button"
+                onClick={handleConfirmRevoke}
+                disabled={revokingLoading}
+                className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition-colors shadow-lg shadow-red-600/30 disabled:opacity-50"
+              >
+                {revokingLoading ? (
+                  <>
+                    <RefreshCcw className="w-4 h-4 animate-spin" />
+                    <span>Revocando...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldAlert className="w-4 h-4" />
+                    <span>Confirmar Revocación</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Replacement Modal */}
+      {replacingTag && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-[#121212] border border-[#333] rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setReplacingTag(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/5"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-yellow-500/20 text-yellow-400 rounded-xl">
+                <RefreshCcw className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-bold text-yellow-400 tracking-wider">
+                  Reasignación de Hardware
+                </span>
+                <h3 className="text-lg font-bold text-white">
+                  Reemplazar Tag RFID / NFC
+                </h3>
+              </div>
+            </div>
+
+            <div className="bg-black/60 border border-[#2a2a2a] rounded-xl p-3.5 mb-4 text-xs">
+              <p className="text-white font-semibold">
+                {replacingTag.unit?.variant?.product?.name}
+              </p>
+              <p className="text-gray-400">
+                Talla: {replacingTag.unit?.variant?.sizeUs} US • Color: {replacingTag.unit?.variant?.colorName}
+              </p>
+              <p className="font-mono text-gray-500 break-all pt-1">
+                UID a dar de baja: {replacingTag.epc}
+              </p>
+            </div>
+
+            <RfidScanner 
+              mode="replace" 
+              oldTagId={replacingTag.id} 
+              onSuccess={() => setReplacingTag(null)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
