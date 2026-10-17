@@ -27,18 +27,18 @@ export default function OrderActionButtons({ orderId, status }: { orderId: strin
   };
 
   if (status === 'delivered') {
-    return <span className="text-green-400 font-bold text-sm">Entregado</span>;
+    return <span className="text-emerald-400 font-mono font-bold text-xs uppercase tracking-wider">[ ENTREGADO ]</span>;
   }
   
   if (status === 'cancelled') {
-    return <span className="text-red-400 font-bold text-sm">Cancelado</span>;
+    return <span className="text-red-400 font-mono font-bold text-xs uppercase tracking-wider">[ CANCELADO ]</span>;
   }
   
   if (status === 'ready_for_pickup') {
     return (
-      <div className="flex flex-col gap-2">
-        <span className="text-[#44c2cf] font-bold text-sm">Listo para entrega</span>
-        <button onClick={handleCancel} disabled={loading} className="text-xs text-red-500 hover:text-red-400 underline self-start disabled:opacity-50">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[#44c2cf] font-mono font-bold text-xs uppercase tracking-wider">[ LISTO ENTREGA ]</span>
+        <button onClick={handleCancel} disabled={loading} className="text-[11px] font-mono text-red-400 hover:text-red-300 hover:underline self-start disabled:opacity-50">
           Cancelar Pedido
         </button>
       </div>
@@ -46,17 +46,17 @@ export default function OrderActionButtons({ orderId, status }: { orderId: strin
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <form onSubmit={handleAssign} className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center px-4 py-2 border border-transparent text-xs font-medium rounded shadow-sm text-black bg-[#44c2cf] hover:bg-[#5ce1ee] focus:outline-none disabled:opacity-50"
+          className="btn-primary py-1.5 px-3 rounded-sm text-xs font-mono uppercase tracking-wider disabled:opacity-50"
         >
-          {loading ? "..." : "Aprobar Pago / Compra"}
+          {loading ? "..." : "Aprobar Compra"}
         </button>
       </form>
-      <button onClick={handleCancel} disabled={loading} className="text-xs text-red-500 hover:text-red-400 underline self-start disabled:opacity-50">
+      <button onClick={handleCancel} disabled={loading} className="text-[11px] font-mono text-red-400 hover:text-red-300 hover:underline self-start disabled:opacity-50">
         Cancelar Pedido
       </button>
     </div>

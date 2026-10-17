@@ -12,86 +12,91 @@ export default async function AdminOrdersPage() {
   orders.sort((a, b) => new Date(String(b.placedAt)).getTime() - new Date(String(a.placedAt)).getTime());
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       <AutoRefresh intervalMs={5000} />
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8 gap-4 border-b border-[#262626] pb-6">
         <div className="flex items-center">
-          <ShoppingCart className="w-8 h-8 text-[#44c2cf] mr-3" />
-          <h1 className="text-3xl font-bold text-white">Gestión de Pedidos</h1>
+          <ShoppingCart className="w-6 h-6 sm:w-7 sm:h-7 text-[#44c2cf] mr-3" />
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-white uppercase tracking-wider">Gestión de Pedidos</h1>
+            <p className="text-xs font-mono text-gray-500 mt-0.5">DISPATCH // CLICK & COLLECT CONSOLE</p>
+          </div>
         </div>
-        <Link href="/admin/orders/deliver" className="bg-[#44c2cf] text-black font-bold px-4 py-2 rounded-lg hover:bg-[#5ce1ee] transition-colors">
+        <Link href="/admin/orders/deliver" className="btn-primary text-xs font-mono uppercase tracking-widest px-4 py-2.5 rounded-sm inline-flex items-center justify-center">
           Escanear / Entregar Pedido
         </Link>
       </div>
 
-      <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-lg">
+      <div className="card-urbiko rounded-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#222]">
-            <thead className="bg-[#111]">
+          <table className="min-w-full divide-y divide-[#1f1f1f]">
+            <thead className="bg-[#0c0c0c] border-b border-[#262626]">
               <tr>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Folio
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Fecha
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Cliente
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Total
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Pago
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
                   Estado
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">
-                  Recolección
+                <th scope="col" className="px-4 sm:px-6 py-3.5 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">
+                  Acción / Recolección
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#222] bg-[#0a0a0a]">
+            <tbody className="divide-y divide-[#1f1f1f] bg-[#000000]">
               {orders.map((order) => {
-                const pickupDate = (order as any).pickupDate;
+                const orderNumStr = String(order.orderNumber);
 
                 return (
-                  <tr key={order.id} className="hover:bg-[#111] transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-white font-mono font-bold">#{order.orderNumber}</span>
+                  <tr key={order.id} className="hover:bg-[#141414] transition-colors">
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                      <Link href={`/admin/orders/${order.id}`} className="text-[#44c2cf] hover:text-[#5ce1ee] font-mono font-bold text-xs sm:text-sm">
+                        #{orderNumStr}
+                      </Link>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-xs font-mono text-gray-400">
                       {new Date(String(order.placedAt)).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-white">{order.customerEmail}</div>
-                      <div className="text-xs text-gray-500">{order.orderItems?.length || 0} artículo(s)</div>
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                      <div className="text-xs sm:text-sm text-white font-medium">{order.customerEmail}</div>
+                      <div className="text-[11px] font-mono text-gray-500">{order.orderItems?.length || 0} artículo(s)</div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-[#44c2cf] font-bold">
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-xs sm:text-sm font-mono text-[#44c2cf] font-bold">
                       ${(order.totalCents / 100).toFixed(2)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${order.paymentStatus === 'paid'
-                        ? 'bg-green-500/10 text-green-500 border-green-500/30'
-                        : 'bg-red-500/10 text-red-500 border-red-500/30'
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-mono tracking-wider uppercase border ${order.paymentStatus === 'paid'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                        : 'bg-red-500/10 text-red-400 border-red-500/30'
                         }`}>
                         {order.paymentStatus === 'paid' ? 'Pagado' : 'Pendiente'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${order.status === 'delivered'
-                        ? 'bg-green-500/10 text-green-500 border-green-500/30'
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-mono tracking-wider uppercase border ${order.status === 'delivered'
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                         : order.status === 'cancelled'
-                          ? 'bg-red-500/10 text-red-500 border-red-500/30'
+                          ? 'bg-red-500/10 text-red-400 border-red-500/30'
                           : order.status === 'ready_for_pickup'
                             ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30'
-                            : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
+                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                         }`}>
                         {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Aprobado' : 'Pendiente'}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
                       <AssignDateForm orderId={order.id} status={order.status} />
                     </td>
                   </tr>
@@ -101,7 +106,7 @@ export default async function AdminOrdersPage() {
           </table>
 
           {orders.length === 0 && (
-            <div className="p-8 text-center text-gray-400">
+            <div className="p-8 text-center font-mono text-xs text-gray-500">
               No hay pedidos en la base de datos.
             </div>
           )}

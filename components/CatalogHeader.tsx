@@ -4,21 +4,21 @@ import { motion } from "framer-motion";
 
 export default function CatalogHeader() {
   return (
-    <div className="mb-10 text-center">
+    <div className="mb-10 text-center space-y-3">
       <motion.h1
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-4xl font-extrabold text-white-500 tracking-tight"
+        className="text-3xl sm:text-5xl font-black text-white font-heading uppercase tracking-wider"
       >
-        Nuestro Catálogo
+        Catálogo Exclusivo
       </motion.h1>
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="mt-4 text-xl text-gray-300 max-w-2xl mx-auto"
+        transition={{ delay: 0.15 }}
+        className="text-sm sm:text-base text-gray-400 max-w-xl mx-auto"
       >
-        Explora la colección más exclusiva de sneakers. Diseñados para marcar la diferencia.
+        Explora la colección oficial de sneakers autenticados mediante tecnología RFID/NFC.
       </motion.p>
     </div>
   );

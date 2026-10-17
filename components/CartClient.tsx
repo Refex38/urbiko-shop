@@ -70,8 +70,8 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
       </motion.h1>
 
       {error === 'unverified' && (
-        <div className="mb-8 bg-red-500/10 border border-red-500/50 text-red-500 p-4 rounded-lg flex items-center">
-          <svg className="w-5 h-5 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <div className="mb-8 bg-red-950/30 border border-red-900/50 text-red-400 p-4 rounded-sm flex items-center text-xs font-mono">
+          <svg className="w-4 h-4 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           <span>
             <strong>Acción denegada:</strong> Debes verificar tu correo electrónico para poder finalizar compras. Revisa tu bandeja de entrada o intenta registrarte de nuevo si hubo un error.
           </span>
@@ -86,14 +86,14 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
           className="lg:col-span-7"
         >
           {items.length === 0 ? (
-            <div className="text-center py-12 bg-[#0a0a0a] rounded-3xl border border-[#1a1a1a]">
-              <p className="text-gray-400 mb-4">Tu carrito está vacío.</p>
-              <Link href="/catalog" className="text-[#44c2cf] hover:text-[#5ce1ee] transition-colors">
-                Ir al Catálogo
+            <div className="text-center py-16 card-urbiko rounded-sm">
+              <p className="text-gray-400 text-sm font-mono uppercase tracking-wider mb-4">Tu carrito está vacío</p>
+              <Link href="/catalog" className="btn-primary inline-flex items-center text-xs font-heading uppercase tracking-wider px-6 py-3">
+                Explorar Catálogo
               </Link>
             </div>
           ) : (
-            <ul role="list" className="border-t border-b border-[#222] divide-y divide-[#222]">
+            <ul role="list" className="border-t border-b border-[#262626] divide-y divide-[#262626]">
               {items.map((item, index) => {
                 const isOutOfStock = item.available === 0;
                 const hasWarning = item.quantity > item.available && !isOutOfStock;
@@ -104,16 +104,16 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
                 return (
                   <motion.li
                     key={item.id}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 + (index * 0.1) }}
-                    className={`flex py-6 sm:py-10 ${isOutOfStock ? 'opacity-50 grayscale' : ''}`}
+                    transition={{ delay: 0.15 + (index * 0.08) }}
+                    className={`flex py-6 sm:py-8 ${isOutOfStock ? 'opacity-50 grayscale' : ''}`}
                   >
                     <div className="flex-shrink-0">
                       <img
                         src={item.product.imageUrl}
                         alt={item.product.name}
-                        className="w-24 h-24 rounded-2xl object-cover object-center sm:w-32 sm:h-32 bg-[#0a0a0a] p-2 border border-[#1a1a1a] opacity-90 mix-blend-lighten"
+                        className="w-24 h-24 rounded-sm object-contain sm:w-28 sm:h-28 bg-[#0a0a0a] p-2 border border-[#262626] opacity-90 mix-blend-lighten"
                       />
                     </div>
 
@@ -121,8 +121,8 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
                       <div className="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
                         <div>
                           <div className="flex justify-between">
-                            <h3 className="text-lg">
-                              <Link href={`/products/${item.product.id}`} className="font-semibold text-white hover:text-[#44c2cf] transition-colors">
+                            <h3 className="text-base font-bold font-heading uppercase tracking-wide">
+                              <Link href={`/products/${item.product.id}`} className="text-white hover:text-[#44c2cf] transition-colors">
                                 {item.product.name}
                               </Link>
                             </h3>
@@ -180,24 +180,26 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mt-16 bg-[#0a0a0a] rounded-3xl px-4 py-6 sm:p-6 lg:p-8 lg:mt-0 lg:col-span-5 border border-[#1a1a1a] shadow-[0_0_15px_rgba(68,194,207,0.1)] relative overflow-hidden"
+          transition={{ delay: 0.2 }}
+          className="mt-12 card-urbiko rounded-sm p-6 sm:p-8 lg:mt-0 lg:col-span-5 relative overflow-hidden"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-[#44c2cf]/5 to-transparent pointer-events-none" />
 
-          <h2 className="text-lg font-medium text-white relative z-10">Resumen de tu pedido</h2>
+          <h2 className="text-base font-bold text-white font-heading uppercase tracking-wider relative z-10 border-b border-[#262626] pb-3">
+            Resumen de tu pedido
+          </h2>
 
-          <dl className="mt-6 space-y-4 text-sm text-gray-400 relative z-10">
+          <dl className="mt-6 space-y-4 text-xs font-mono uppercase tracking-wider text-gray-400 relative z-10">
             <div className="flex items-center justify-between">
               <dt>Subtotal</dt>
-              <dd className="font-medium text-white">${subtotal.toFixed(2)}</dd>
+              <dd className="font-bold text-white">${subtotal.toFixed(2)}</dd>
             </div>
-            <div className="flex items-center justify-between border-t border-[#222] pt-4">
+            <div className="flex items-center justify-between border-t border-[#262626] pt-3">
               <dt className="flex items-center">Impuestos (IVA Incluido)</dt>
-              <dd className="font-medium text-white">$0.00</dd>
+              <dd className="font-bold text-white">$0.00</dd>
             </div>
-            <div className="flex items-center justify-between border-t border-[#222] pt-4">
-              <dt className="text-base font-bold text-white">Total de la orden</dt>
+            <div className="flex items-center justify-between border-t border-[#262626] pt-3">
+              <dt className="text-sm font-bold text-white">Total a Pagar</dt>
               <dd className="text-base font-bold text-[#44c2cf]">${total.toFixed(2)}</dd>
             </div>
           </dl>
@@ -206,10 +208,9 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
             <form action={createCheckoutSession}>
               <motion.button
                 type="submit"
-                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 disabled={items.length === 0}
-                className="w-full bg-[#44c2cf] border border-transparent rounded-sm shadow-[0_0_15px_rgba(68,194,207,0.3)] py-4 px-4 text-base font-bold text-black hover:bg-[#5ce1ee] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-black focus:ring-[#44c2cf] transition-all uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-primary w-full py-4 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Proceder al Pago
               </motion.button>

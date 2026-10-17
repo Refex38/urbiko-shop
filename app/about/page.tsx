@@ -58,10 +58,10 @@ export default function AboutPage() {
             </p>
           </motion.div>
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="relative h-[400px] rounded-3xl overflow-hidden border border-[#1a1a1a] shadow-[0_0_30px_rgba(68,194,207,0.15)]"
+            className="relative h-[360px] sm:h-[400px] rounded-sm overflow-hidden border border-[#262626] bg-[#0a0a0a]"
           >
             <Image
               src="/images/urbiko-story.jpg"
@@ -70,54 +70,54 @@ export default function AboutPage() {
               unoptimized={true}
               className="object-cover mix-blend-luminosity opacity-80 hover:opacity-100 transition-opacity duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#44c2cf]/20 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#44c2cf]/10 to-transparent pointer-events-none" />
           </motion.div>
         </div>
       </section>
 
       {/* Valores / Características */}
-      <section className="py-24 bg-[#0a0a0a] border-y border-[#1a1a1a]">
+      <section className="py-16 sm:py-24 bg-[#0a0a0a] border-y border-[#262626]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold font-heading text-white uppercase tracking-wider">El Estándar Urbiko</h2>
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-white uppercase tracking-wider">El Estándar Urbiko</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             <motion.div
-              whileHover={{ y: -5 }}
-              className="bg-[#111] p-8 rounded-2xl border border-[#222]"
+              whileHover={{ y: -4 }}
+              className="card-urbiko p-6 sm:p-8 rounded-sm space-y-4"
             >
-              <div className="bg-[#44c2cf]/10 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                <ShieldCheck className="w-8 h-8 text-[#44c2cf]" />
+              <div className="bg-[#1a1a1a] border border-[#262626] w-12 h-12 rounded-sm flex items-center justify-center text-[#44c2cf]">
+                <ShieldCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-4">Autenticidad Criptográfica</h3>
-              <p className="text-gray-400">
+              <h3 className="text-lg font-bold text-white font-heading uppercase tracking-wider">Autenticidad Criptográfica</h3>
+              <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
                 Cada par en nuestro almacén cuenta con un tag RFID único. Escaneamos y verificamos cada producto desde su llegada hasta que lo recoges, garantizando que el par que compraste es 100% legítimo.
               </p>
             </motion.div>
 
             <motion.div
-              whileHover={{ y: -5 }}
-              className="bg-[#111] p-8 rounded-2xl border border-[#222]"
+              whileHover={{ y: -4 }}
+              className="card-urbiko p-6 sm:p-8 rounded-sm space-y-4"
             >
-              <div className="bg-[#44c2cf]/10 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                <Truck className="w-8 h-8 text-[#44c2cf]" />
+              <div className="bg-[#1a1a1a] border border-[#262626] w-12 h-12 rounded-sm flex items-center justify-center text-[#44c2cf]">
+                <Truck className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-4">Click & Collect Ultra Rápido</h3>
-              <p className="text-gray-400">
+              <h3 className="text-lg font-bold text-white font-heading uppercase tracking-wider">Click & Collect Ultra Rápido</h3>
+              <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
                 Olvida las largas esperas de paquetería. Con nuestro modelo omnicanal, compras en línea y recoges el mismo día en nuestra "Smart Store", sin hacer filas.
               </p>
             </motion.div>
 
             <motion.div
-              whileHover={{ y: -5 }}
-              className="bg-[#111] p-8 rounded-2xl border border-[#222]"
+              whileHover={{ y: -4 }}
+              className="card-urbiko p-6 sm:p-8 rounded-sm space-y-4"
             >
-              <div className="bg-[#44c2cf]/10 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                <Users className="w-8 h-8 text-[#44c2cf]" />
+              <div className="bg-[#1a1a1a] border border-[#262626] w-12 h-12 rounded-sm flex items-center justify-center text-[#44c2cf]">
+                <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-4">Comunidad Exclusiva</h3>
-              <p className="text-gray-400">
+              <h3 className="text-lg font-bold text-white font-heading uppercase tracking-wider">Comunidad Exclusiva</h3>
+              <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
                 Urbiko no es un retail común, es un club. Al adquirir tus piezas con nosotros entras a una comunidad que valora la historia, el arte y el diseño detrás de cada silueta.
               </p>
             </motion.div>

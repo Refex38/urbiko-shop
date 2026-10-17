@@ -42,8 +42,11 @@ export default async function AdminDashboardPage() {
   };
 
   return (
-    <div className="p-4 sm:p-8">
-      <h1 className="text-3xl font-bold text-white mb-8">Resumen General</h1>
+    <div className="p-4 sm:p-6 lg:p-8">
+      <div className="mb-6 sm:mb-8 border-b border-[#262626] pb-4 sm:pb-6">
+        <h1 className="text-2xl sm:text-3xl font-heading font-extrabold uppercase tracking-wider text-white">Resumen General</h1>
+        <p className="text-xs font-mono text-gray-500 mt-1">TELEMETRY // STORE OPERATIONS DASHBOARD</p>
+      </div>
       <DashboardClient stats={stats} recentOrders={recentOrders} recentUsers={recentUsers} />
     </div>
   );

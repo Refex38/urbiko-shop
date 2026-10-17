@@ -8,58 +8,58 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   const hasSuccess = params.success === 'true';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-[#0a0a0a] p-10 rounded-2xl border border-[#1a1a1a] shadow-[0_0_20px_rgba(68,194,207,0.05)]">
-        <div>
-          <h2 className="mt-2 text-center text-3xl font-extrabold text-white font-heading tracking-tight">
-            Recuperar contraseña
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-400">
-            Te enviaremos un enlace para restablecerla.
+    <div className="flex min-h-screen items-center justify-center bg-[#050505] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6 card-urbiko p-8 sm:p-10 rounded-sm">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading uppercase tracking-wider">
+            Recuperar Contraseña
+          </h1>
+          <p className="text-xs text-gray-400">
+            Ingresa tu correo para recibir un enlace de restablecimiento.
           </p>
         </div>
 
         {hasError && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm text-center">
+          <div className="bg-red-950/30 border border-red-900/50 text-red-400 p-3 rounded-sm text-xs font-mono text-center">
             {errorMsg || 'Hubo un error al intentar enviar el correo. Por favor, verifica la dirección.'}
           </div>
         )}
 
         {hasSuccess && (
-          <div className="bg-green-500/10 border border-green-500/50 text-green-500 p-3 rounded-md text-sm text-center">
+          <div className="bg-emerald-950/30 border border-emerald-800/50 text-emerald-400 p-3 rounded-sm text-xs font-mono text-center">
             ¡Correo enviado! Revisa tu bandeja de entrada y haz clic en el enlace para continuar.
           </div>
         )}
 
-        <form className="mt-8 space-y-6" action={requestPasswordReset}>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="email" className="sr-only">Correo electrónico</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="relative block w-full appearance-none rounded-md border border-[#333] bg-[#111] px-3 py-3 text-white placeholder-gray-500 focus:z-10 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                placeholder="Ingresa tu correo electrónico"
-              />
-            </div>
+        <form className="space-y-4" action={requestPasswordReset}>
+          <div>
+            <label htmlFor="email" className="block text-[11px] font-mono text-gray-400 uppercase tracking-wider mb-1">
+              Correo electrónico
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              className="w-full bg-[#0a0a0a] border border-[#262626] rounded-sm px-3.5 py-3 text-white placeholder-gray-600 focus:border-[#44c2cf] text-xs font-mono outline-none transition-colors"
+              placeholder="usuario@ejemplo.com"
+            />
           </div>
 
-          <div>
+          <div className="pt-2">
             <button
               type="submit"
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-[#44c2cf] py-3 px-4 text-sm font-bold text-black hover:bg-[#5ce1ee] focus:outline-none focus:ring-2 focus:ring-[#44c2cf] focus:ring-offset-2 focus:ring-offset-black transition-all shadow-[0_0_15px_rgba(68,194,207,0.2)] hover:shadow-[0_0_25px_rgba(68,194,207,0.4)]"
+              className="btn-primary w-full py-3.5 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center"
             >
               Enviar enlace de recuperación
             </button>
           </div>
         </form>
 
-        <div className="mt-4 text-center">
-          <Link href="/login" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">
-            Volver a Iniciar sesión
+        <div className="pt-2 text-center">
+          <Link href="/login" className="text-xs font-mono text-gray-400 hover:text-white uppercase tracking-wider transition-colors">
+            ← Volver a Iniciar Sesión
           </Link>
         </div>
       </div>

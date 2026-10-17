@@ -41,93 +41,97 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
 
   const pickupDate = (order as any).pickupDate;
 
+  const orderNumberStr = String(order.orderNumber);
+
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <div className="mb-8">
-        <Link href="/profile" className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm mb-4">
-          <ArrowLeft className="w-4 h-4 mr-2" />
+        <Link href="/profile" className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-xs font-mono uppercase tracking-wider mb-4">
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
           Volver a Mis Compras
         </Link>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#262626] pb-6">
           <div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight font-heading flex items-center">
-              Folio #{order.orderNumber}
-            </h1>
-            <p className="mt-2 text-gray-400">
-              Realizado el {new Date(String(order.placedAt)).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight uppercase">
+                Folio #{orderNumberStr}
+              </h1>
+            </div>
+            <p className="mt-2 text-xs font-mono text-gray-400">
+              Registrado: {new Date(String(order.placedAt)).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
           <div>
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
-              order.status === 'cancelled' ? 'bg-red-500/10 text-red-500 border-red-500/30' :
-                order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
-                  'bg-[#222] text-gray-300 border-[#333]'
-              }`}>
-              {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado / Reembolsado' : order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'Procesando'}
+            <span className={`inline-flex items-center px-3 py-1 rounded-sm text-xs font-mono tracking-wider uppercase border ${
+              order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
+              order.status === 'cancelled' ? 'bg-red-500/10 text-red-400 border-red-500/30' :
+              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+              'bg-[#121212] text-gray-400 border-[#262626]'
+            }`}>
+              {order.status === 'delivered' ? '[ ENTREGADO ]' : order.status === 'cancelled' ? '[ CANCELADO ]' : order.status === 'ready_for_pickup' ? '[ LISTO PARA RECOGER ]' : '[ PROCESANDO ]'}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         {/* Sección de Recolección */}
-        <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-          <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-            <h2 className="text-lg font-bold text-white flex items-center">
-              <MapPin className="w-5 h-5 mr-2 text-[#44c2cf]" />
-              Información de Entrega (Click & Collect)
+        <div className="card-urbiko rounded-sm overflow-hidden">
+          <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626] flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+              <MapPin className="w-4 h-4 mr-2 text-[#44c2cf]" />
+              Información de Entrega // Click & Collect
             </h2>
+            <span className="font-mono text-[11px] text-[#44c2cf] tracking-widest uppercase">DISPATCH</span>
           </div>
-          <div className="p-6">
+          <div className="p-5 sm:p-6">
             {order.status === 'cancelled' ? (
-              <div className="bg-red-500/10 border border-red-500/20 p-5 rounded-xl flex items-start">
-                <div className="flex-1">
-                  <p className="text-xl text-red-500 font-bold uppercase tracking-wider mb-2">Pedido Cancelado</p>
-                  <p className="text-sm text-gray-400">
-                    Lamentablemente, este pedido ha sido cancelado por la tienda. Si realizaste algún pago, el reembolso se procesará automáticamente a tu método de pago original en los próximos días hábiles.
-                  </p>
-                  <p className="text-sm text-gray-400 mt-2">
-                    Si tienes alguna duda, por favor contacta con soporte indicando tu folio <strong>#{order.orderNumber}</strong>.
-                  </p>
-                </div>
+              <div className="bg-red-500/10 border-l-2 border-red-500 p-4 sm:p-5 rounded-sm">
+                <p className="text-sm font-heading text-red-400 font-bold uppercase tracking-wider mb-2">Pedido Cancelado</p>
+                <p className="text-xs font-mono text-gray-400 leading-relaxed">
+                  Lamentablemente, este pedido ha sido cancelado por la tienda. Si realizaste algún pago, el reembolso se procesará automáticamente a tu método de pago original en los próximos días hábiles.
+                </p>
+                <p className="text-xs font-mono text-gray-400 mt-2">
+                  Soporte con referencia de folio: <strong className="text-white">#{orderNumberStr}</strong>.
+                </p>
               </div>
             ) : order.status === 'ready_for_pickup' || order.status === 'delivered' ? (
-              <div className="bg-[#44c2cf]/10 border border-[#44c2cf]/20 p-5 rounded-xl flex flex-col sm:flex-row items-start gap-6">
+              <div className="bg-[#44c2cf]/5 border border-[#44c2cf]/20 p-5 rounded-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div className="flex-1">
                   <div className="flex items-center mb-2">
-                    <Calendar className="w-6 h-6 text-[#44c2cf] mr-3 shrink-0" />
-                    <p className="text-xl text-[#44c2cf] font-bold uppercase tracking-wider">
+                    <Calendar className="w-5 h-5 text-[#44c2cf] mr-2.5 shrink-0" />
+                    <p className="text-base sm:text-lg text-[#44c2cf] font-heading font-bold uppercase tracking-wider">
                       {order.status === 'delivered' ? 'PEDIDO ENTREGADO' : 'LISTO PARA RECOGER'}
                     </p>
                   </div>
 
                   {order.status === 'ready_for_pickup' ? (
-                    <p className="text-sm text-gray-400 mb-6">
-                      Tu pedido te espera en nuestra sucursal. Por favor, presenta el siguiente código QR o el número de folio al personal de la tienda para que te entreguen tus productos:
+                    <p className="text-xs font-mono text-gray-400 leading-relaxed mb-4">
+                      Tu pedido se encuentra resguardado en sucursal. Presenta el token QR o el folio numérico en mostrador para validar la autenticidad y entrega de los pares:
                     </p>
                   ) : (
-                    <p className="text-sm text-gray-400 mb-6">
-                      Este pedido ya fue entregado exitosamente en nuestra sucursal. ¡Gracias por tu compra!
+                    <p className="text-xs font-mono text-gray-400 leading-relaxed mb-4">
+                      Este pedido ya fue validado y entregado exitosamente en nuestra sucursal oficial.
                     </p>
                   )}
                 </div>
 
-                <div className="bg-white p-4 rounded-xl inline-flex flex-col items-center justify-center border-4 border-[#44c2cf] shrink-0 mx-auto sm:mx-0">
+                <div className="bg-white p-3 rounded-sm inline-flex flex-col items-center justify-center border-2 border-[#44c2cf] shrink-0 mx-auto sm:mx-0 shadow-[0_0_20px_rgba(68,194,207,0.2)]">
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`}
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${orderNumberStr}`}
                     alt="Código QR del Pedido"
-                    className="w-32 h-32 mb-2"
+                    className="w-28 h-28 sm:w-32 sm:h-32 mb-1.5"
                   />
-                  <span className="text-black font-extrabold font-mono text-xl tracking-widest">#{order.orderNumber}</span>
+                  <span className="text-black font-extrabold font-mono text-base tracking-widest">#{orderNumberStr}</span>
                 </div>
               </div>
             ) : (
-              <div className="bg-[#111] border border-[#222] p-5 rounded-xl flex items-start">
-                <Calendar className="w-6 h-6 text-gray-500 mr-4 shrink-0" />
+              <div className="bg-[#0c0c0c] border border-[#262626] p-4 sm:p-5 rounded-sm flex items-start">
+                <Calendar className="w-5 h-5 text-[#44c2cf] mr-3 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm text-gray-400 font-bold uppercase tracking-wider mb-1">En Preparación</p>
-                  <p className="text-sm text-gray-400">
-                    Nuestros administradores están verificando tu pago y preparando tu pedido. En cuanto esté listo, te aparecerá aquí tu código QR para que pases a recogerlo. Revisa esta página más tarde.
+                  <p className="text-xs font-heading text-white font-bold uppercase tracking-wider mb-1">En Preparación</p>
+                  <p className="text-xs font-mono text-gray-400 leading-relaxed">
+                    Nuestros administradores están verificando el inventario y preparando el par con su tag NFC. Cuando esté listo se habilitará el token QR de recolección en este panel.
                   </p>
                 </div>
               </div>
@@ -136,15 +140,16 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
         </div>
 
         {/* Sección de Productos */}
-        <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-          <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-            <h2 className="text-lg font-bold text-white flex items-center">
-              <Package className="w-5 h-5 mr-2 text-[#44c2cf]" />
+        <div className="card-urbiko rounded-sm overflow-hidden">
+          <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626] flex items-center justify-between">
+            <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+              <Package className="w-4 h-4 mr-2 text-[#44c2cf]" />
               Artículos en el Pedido
             </h2>
+            <span className="font-mono text-[11px] text-gray-500 tracking-widest uppercase">MANIFEST</span>
           </div>
           <div className="p-0">
-            <ul className="divide-y divide-[#222]">
+            <ul className="divide-y divide-[#262626]">
               {(order as any).orderItems?.map((item: any) => {
                 const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
                 const imageUrl = imgPath
@@ -152,39 +157,39 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                   : "/images/shoe-placeholder.png";
 
                 return (
-                  <li key={item.id} className="p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#111] transition-colors">
-                    <div className="flex items-center gap-6 mb-4 sm:mb-0">
+                  <li key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#141414] transition-colors gap-4">
+                    <div className="flex items-center gap-4 sm:gap-6">
                       <img
                         src={imageUrl}
                         alt={item.productName}
-                        className="w-20 h-20 object-cover rounded bg-[#111] border border-[#222] shrink-0"
+                        className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-sm bg-[#050505] border border-[#262626] shrink-0"
                       />
                       <div className="flex flex-col">
-                        <span className="text-white font-bold text-lg mb-1">{item.productName}</span>
-                        <div className="flex items-center text-sm text-gray-500 gap-4">
-                          <span>Talla: <strong className="text-gray-300">{item.sizeUs}</strong></span>
-                          <span>Color: <strong className="text-gray-300">{item.colorName || 'Default'}</strong></span>
-                          <span>Cant: <strong className="text-gray-300">{item.quantity}</strong></span>
+                        <span className="text-white font-heading font-bold text-base sm:text-lg uppercase tracking-wide mb-1">{item.productName}</span>
+                        <div className="flex flex-wrap items-center text-xs font-mono text-gray-400 gap-x-4 gap-y-1">
+                          <span>Talla: <strong className="text-white">{item.sizeUs}</strong></span>
+                          <span>Color: <strong className="text-white">{item.colorName || 'Default'}</strong></span>
+                          <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                         </div>
                       </div>
                     </div>
-                    <div className="text-left sm:text-right sm:ml-4">
-                      <span className="text-[#44c2cf] font-mono font-bold text-xl">${(item.totalCents / 100).toFixed(2)}</span>
-                      <p className="text-xs text-gray-500 mt-1">Precio Unitario: ${(item.unitPriceCents / 100).toFixed(2)}</p>
+                    <div className="text-left sm:text-right">
+                      <span className="text-[#44c2cf] font-mono font-bold text-lg sm:text-xl">${(item.totalCents / 100).toFixed(2)}</span>
+                      <p className="text-[11px] font-mono text-gray-500 mt-0.5">Unit: ${(item.unitPriceCents / 100).toFixed(2)}</p>
                     </div>
                   </li>
                 );
               })}
             </ul>
           </div>
-          <div className="bg-[#111] px-6 py-6 border-t border-[#222]">
-            <div className="flex justify-between items-center mb-2 text-gray-400">
-              <span>Subtotal</span>
+          <div className="bg-[#0c0c0c] px-5 sm:px-6 py-4 sm:py-5 border-t border-[#262626]">
+            <div className="flex justify-between items-center mb-2 text-xs font-mono text-gray-400">
+              <span className="uppercase">Subtotal</span>
               <span>${(order.subtotalCents / 100).toFixed(2)}</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-white font-bold text-lg uppercase">Total Final</span>
-              <span className="text-[#44c2cf] text-3xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>
+            <div className="flex justify-between items-center pt-2 border-t border-[#1f1f1f]">
+              <span className="text-white font-heading font-bold text-base sm:text-lg uppercase tracking-wider">Total</span>
+              <span className="text-[#44c2cf] text-2xl sm:text-3xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>
             </div>
           </div>
         </div>

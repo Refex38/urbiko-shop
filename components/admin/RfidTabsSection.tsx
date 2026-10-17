@@ -15,30 +15,30 @@ export default function RfidTabsSection({
   const [activeTab, setActiveTab] = useState<'register' | 'verify'>('register');
 
   return (
-    <div className="space-y-4">
-      {/* Modern Tab Selector Buttons */}
-      <div className="flex p-1 bg-[#0f0f0f] border border-[#222] rounded-2xl gap-1">
+    <div className="space-y-6">
+      {/* Brutalist Tab Selector Buttons */}
+      <div className="flex p-1 card-urbiko rounded-sm gap-1">
         <button
           type="button"
           onClick={() => setActiveTab('register')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${activeTab === 'register'
-            ? 'bg-[#44c2cf] text-black shadow-lg shadow-[#44c2cf]/20'
+          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-sm text-xs font-mono uppercase tracking-wider transition-all ${activeTab === 'register'
+            ? 'bg-[#44c2cf] text-black font-bold shadow-[0_0_15px_rgba(68,194,207,0.3)]'
             : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
         >
-          <Tag className="w-4 h-4" />
+          <Tag className="w-3.5 h-3.5" />
           <span className="truncate">Registrar Nuevo Par</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('verify')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all ${activeTab === 'verify'
-            ? 'bg-emerald-400 text-black shadow-lg shadow-emerald-400/20'
+          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-sm text-xs font-mono uppercase tracking-wider transition-all ${activeTab === 'verify'
+            ? 'bg-emerald-400 text-black font-bold shadow-[0_0_15px_rgba(52,211,153,0.3)]'
             : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
         >
-          <ShieldCheck className="w-4 h-4" />
+          <ShieldCheck className="w-3.5 h-3.5" />
           <span className="truncate">Verificar Autenticidad</span>
         </button>
       </div>
@@ -46,9 +46,9 @@ export default function RfidTabsSection({
       {/* Tab Descriptions */}
       {activeTab === 'register' ? (
         <div className="space-y-4">
-          <div>
-            <h2 className="text-xl font-bold text-white mb-1">Registrar Nuevo Par Físico</h2>
-            <p className="text-xs sm:text-sm text-gray-400">
+          <div className="border-b border-[#262626] pb-3">
+            <h2 className="text-lg sm:text-xl font-heading font-extrabold text-white uppercase tracking-wider mb-1">Registrar Nuevo Par Físico</h2>
+            <p className="text-xs font-mono text-gray-400">
               Escanea el UID inmutable de fábrica mediante tu smartphone o lector USB para asociarlo al inventario físico.
             </p>
           </div>
@@ -56,9 +56,9 @@ export default function RfidTabsSection({
         </div>
       ) : (
         <div className="space-y-4">
-          <div>
-            <h2 className="text-xl font-bold text-white mb-1">Módulo Trade-In & Verificación</h2>
-            <p className="text-xs sm:text-sm text-gray-400">
+          <div className="border-b border-[#262626] pb-3">
+            <h2 className="text-lg sm:text-xl font-heading font-extrabold text-white uppercase tracking-wider mb-1">Módulo Trade-In & Verificación</h2>
+            <p className="text-xs font-mono text-gray-400">
               Escáner inverso para validar la autenticidad de calzado devuelto o recomprado cruzando su UID contra la base de datos oficial.
             </p>
           </div>

@@ -35,15 +35,15 @@ export default function InventoryTable({ items, locationId }: { items: any[], lo
   };
 
   return (
-    <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-lg">
-      <div className="bg-[#111] px-4 sm:px-6 py-4 border-b border-[#222]">
+    <div className="card-urbiko rounded-sm overflow-hidden">
+      <div className="bg-[#0c0c0c] px-4 sm:px-6 py-3.5 border-b border-[#262626]">
         <div className="relative w-full max-w-md">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-gray-500" />
+            <Search className="h-3.5 w-3.5 text-gray-500" />
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-[#333] rounded-md leading-5 bg-black text-gray-300 placeholder-gray-500 focus:outline-none focus:border-[#44c2cf] focus:ring-1 focus:ring-[#44c2cf] sm:text-sm"
+            className="block w-full pl-9 pr-3 py-2 border border-[#262626] rounded-sm leading-5 bg-[#050505] text-white placeholder-gray-500 focus:outline-none focus:border-[#44c2cf] text-xs font-mono transition-colors"
             placeholder="Buscar por modelo, SKU o color..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -52,56 +52,56 @@ export default function InventoryTable({ items, locationId }: { items: any[], lo
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-[#222]">
-          <thead className="bg-[#111]">
+        <table className="min-w-full divide-y divide-[#1f1f1f]">
+          <thead className="bg-[#0a0a0a] border-b border-[#262626]">
             <tr>
-              <th className="px-4 sm:px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">SKU / Variante</th>
-              <th className="px-4 sm:px-6 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Talla</th>
-              <th className="px-4 sm:px-6 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Físico</th>
-              <th className="px-4 sm:px-6 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Reservado</th>
-              <th className="px-4 sm:px-6 py-4 text-center text-xs font-bold text-gray-400 uppercase tracking-wider">Disponible</th>
-              <th className="px-4 sm:px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Acciones</th>
+              <th className="px-4 sm:px-6 py-3 text-left text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">SKU / Variante</th>
+              <th className="px-4 sm:px-6 py-3 text-center text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">Talla</th>
+              <th className="px-4 sm:px-6 py-3 text-center text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">Físico</th>
+              <th className="px-4 sm:px-6 py-3 text-center text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">Reservado</th>
+              <th className="px-4 sm:px-6 py-3 text-center text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">Disponible</th>
+              <th className="px-4 sm:px-6 py-3 text-right text-[11px] font-mono font-medium text-gray-400 uppercase tracking-wider">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#222] bg-[#0a0a0a]">
+          <tbody className="divide-y divide-[#1f1f1f] bg-[#000000]">
             {filteredItems.map((item) => {
               const available = item.onHand - item.reserved;
               const isEditing = editingId === item.variantId;
               
               return (
-                <tr key={item.variantId} className="hover:bg-[#111] transition-colors">
-                  <td className="px-4 sm:px-6 py-4">
-                    <div className="text-white font-bold text-sm sm:text-base">{item.productName}</div>
-                    <div className="text-xs text-gray-500 font-mono mt-1">{item.sku}</div>
-                    <div className="text-xs text-gray-400 mt-1">{item.color}</div>
+                <tr key={item.variantId} className="hover:bg-[#141414] transition-colors">
+                  <td className="px-4 sm:px-6 py-3.5">
+                    <div className="text-white font-heading font-bold text-xs sm:text-sm uppercase tracking-wide">{item.productName}</div>
+                    <div className="text-[11px] text-gray-500 font-mono mt-0.5">{item.sku}</div>
+                    <div className="text-[11px] text-gray-400 mt-0.5">{item.color}</div>
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-center text-sm text-gray-300 font-mono">
+                  <td className="px-4 sm:px-6 py-3.5 text-center text-xs text-gray-300 font-mono">
                     {item.sizeUs}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-center">
+                  <td className="px-4 sm:px-6 py-3.5 text-center">
                     {isEditing ? (
                       <input 
                         type="number" 
-                        className="w-20 bg-black text-white text-center border border-[#44c2cf] rounded py-1"
+                        className="w-16 bg-[#050505] text-white text-center border border-[#44c2cf] rounded-sm py-1 font-mono text-xs focus:outline-none"
                         value={editStock}
                         onChange={(e) => setEditStock(parseInt(e.target.value) || 0)}
                         min={item.reserved}
                       />
                     ) : (
-                      <span className="text-white font-mono">{item.onHand}</span>
+                      <span className="text-white font-mono text-xs sm:text-sm">{item.onHand}</span>
                     )}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-center text-sm font-mono text-yellow-500">
+                  <td className="px-4 sm:px-6 py-3.5 text-center text-xs font-mono text-amber-400">
                     {item.reserved}
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-center font-mono font-bold">
-                    <span className={available > 0 ? "text-green-400" : "text-red-400"}>
+                  <td className="px-4 sm:px-6 py-3.5 text-center font-mono text-xs sm:text-sm font-bold">
+                    <span className={available > 0 ? "text-emerald-400" : "text-red-400"}>
                       {available}
                     </span>
                   </td>
-                  <td className="px-4 sm:px-6 py-4 text-right">
+                  <td className="px-4 sm:px-6 py-3.5 text-right">
                     {isEditing ? (
-                      <div className="flex justify-end gap-2">
+                      <div className="flex justify-end gap-2 text-xs font-mono uppercase">
                         <button 
                           onClick={() => setEditingId(null)}
                           className="text-gray-400 hover:text-white px-2 py-1"
@@ -111,18 +111,19 @@ export default function InventoryTable({ items, locationId }: { items: any[], lo
                         <button 
                           onClick={() => saveEdit(item.variantId)}
                           disabled={loading}
-                          className="text-[#44c2cf] hover:text-[#5ce1ee] px-2 py-1 flex items-center"
+                          className="text-[#44c2cf] hover:text-[#5ce1ee] px-2 py-1 flex items-center font-bold"
                         >
-                          <Save className="w-4 h-4 mr-1" />
+                          <Save className="w-3.5 h-3.5 mr-1" />
                           {loading ? "..." : "Guardar"}
                         </button>
                       </div>
                     ) : (
                       <button 
                         onClick={() => startEdit(item.variantId, item.onHand)}
-                        className="text-gray-400 hover:text-white"
+                        className="text-gray-400 hover:text-[#44c2cf] transition-colors p-1"
+                        title="Editar stock"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </td>
@@ -132,8 +133,8 @@ export default function InventoryTable({ items, locationId }: { items: any[], lo
             
             {filteredItems.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-6 py-8 text-center text-gray-500">
-                  No se encontraron resultados
+                <td colSpan={6} className="px-6 py-8 text-center text-gray-500 font-mono text-xs">
+                  No se encontraron resultados en el inventario.
                 </td>
               </tr>
             )}

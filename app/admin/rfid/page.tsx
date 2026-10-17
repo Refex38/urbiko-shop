@@ -119,25 +119,25 @@ export default async function AdminRfidPage() {
   };
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
       {/* Page Title & Subtitle with Technical Context */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#222]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 sm:pb-6 border-b border-[#262626]">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#44c2cf]/10 text-[#44c2cf] border border-[#44c2cf]/20">
-            <Tag className="w-7 h-7" />
+          <div className="p-2 sm:p-2.5 rounded-sm bg-[#44c2cf]/10 text-[#44c2cf] border border-[#44c2cf]/20">
+            <Tag className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold uppercase tracking-wider text-white">
               Control RFID / NFC
             </h1>
-            <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
-              Gestión de UIDs de tarjetas RFID, auditoría interna y verificación antifraude.
+            <p className="text-xs font-mono text-gray-400 mt-1">
+              Gestión de UIDs de hardware, auditoría criptográfica y verificación antifraude.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-[#161616] border border-[#333] text-gray-300">
+          <span className="text-[11px] font-mono px-3 py-1 rounded-sm bg-[#0a0a0a] border border-[#262626] text-gray-300">
             Protocolo: ISO/IEC 14443A (NFC HF)
           </span>
         </div>
@@ -159,33 +159,33 @@ export default async function AdminRfidPage() {
 
           {/* Revoked & Blacklisted Tags History */}
           {revokedOrLostTags.length > 0 && (
-            <div className="bg-[#0a0a0a] border border-red-500/20 rounded-2xl overflow-hidden shadow-xl">
-              <div className="bg-[#140b0b] px-5 sm:px-6 py-4 border-b border-red-950/60 flex items-center justify-between">
+            <div className="card-urbiko rounded-sm border-red-500/30 overflow-hidden shadow-[0_0_20px_rgba(239,68,68,0.05)]">
+              <div className="bg-[#120606] px-4 sm:px-6 py-3.5 border-b border-red-950/60 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-red-500" />
-                  <h2 className="text-base font-bold text-white">
-                    Historial de Etiquetas Dadas de Baja & Lista Negra ({revokedOrLostTags.length})
+                  <ShieldAlert className="w-4 h-4 text-red-500" />
+                  <h2 className="text-xs sm:text-sm font-heading font-bold text-white uppercase tracking-wider">
+                    Historial de Bajas & Lista Negra ({revokedOrLostTags.length})
                   </h2>
                 </div>
-                <span className="text-[10px] uppercase font-bold text-red-400 tracking-wider bg-red-950/60 px-2 py-0.5 rounded border border-red-500/30">
+                <span className="text-[10px] uppercase font-mono font-bold text-red-400 tracking-wider bg-red-950/60 px-2 py-0.5 rounded-sm border border-red-500/30">
                   Antifraude
                 </span>
               </div>
 
               <div className="p-0 max-h-[35vh] overflow-y-auto divide-y divide-[#1e1414]">
                 {revokedOrLostTags.map((tag: any) => (
-                  <div key={tag.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div key={tag.id} className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-gray-400 font-mono line-through font-medium">
                           UID: {tag.epc}
                         </span>
                         {tag.status === 'deactivated' ? (
-                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-red-950 text-red-400 border border-red-800 font-semibold">
+                          <span className="px-1.5 py-0.5 text-[10px] rounded-sm bg-red-950 text-red-400 border border-red-800 font-semibold uppercase">
                             Revocada / Lista Negra
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-amber-950 text-amber-400 border border-amber-800 font-semibold">
+                          <span className="px-1.5 py-0.5 text-[10px] rounded-sm bg-amber-950 text-amber-400 border border-amber-800 font-semibold uppercase">
                             Baja / Reemplazada
                           </span>
                         )}

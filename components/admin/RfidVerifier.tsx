@@ -134,18 +134,18 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
   const fakeSampleTag = "FA999999B0B0C0C0D0D00000";
 
   return (
-    <div className="bg-[#0e0e0e] p-5 sm:p-6 rounded-2xl border border-[#222] shadow-xl relative overflow-hidden">
+    <div className="card-urbiko p-5 sm:p-6 rounded-sm relative overflow-hidden">
       {/* Decorative accent top bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-60" />
 
-      <div className="mb-5">
-        <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+      <div className="mb-5 border-b border-[#262626] pb-3">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white">Escáner Inverso de Autenticidad</h3>
-            <p className="text-xs text-gray-400">Módulo de Trade-In, Devoluciones y Auditoría Antifraude</p>
+            <h3 className="text-sm sm:text-base font-heading font-extrabold uppercase tracking-wider text-white">Escáner Inverso de Autenticidad</h3>
+            <p className="text-xs font-mono text-gray-400">Módulo de Trade-In, Devoluciones y Auditoría Antifraude</p>
           </div>
         </div>
       </div>
@@ -153,24 +153,24 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
       {/* STATE 1: Idle or Verifying */}
       {result.status === 'idle' && (
         <div className="space-y-4">
-          <div className="flex flex-col items-center justify-center p-8 bg-black/60 border border-dashed border-[#333] rounded-xl relative group">
+          <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-[#050505] border border-dashed border-[#262626] rounded-sm relative group">
             <div className="relative mb-4">
               <div className={`absolute inset-0 rounded-full blur-xl transition-all ${
                 verifying ? 'bg-emerald-500/30 animate-pulse' : 'bg-emerald-500/10 group-hover:bg-emerald-500/20'
               }`} />
-              <div className="p-4 bg-[#141414] rounded-full border border-[#2a2a2a] relative">
-                <SmartphoneNfc className={`w-12 h-12 ${verifying ? 'text-emerald-400 animate-spin' : 'text-emerald-500'}`} />
+              <div className="p-3.5 bg-[#111] rounded-sm border border-[#262626] relative">
+                <SmartphoneNfc className={`w-10 h-10 sm:w-12 sm:h-12 ${verifying ? 'text-emerald-400 animate-spin' : 'text-emerald-500'}`} />
               </div>
             </div>
 
             <p className="text-gray-300 font-mono text-xs sm:text-sm text-center max-w-xs font-medium mb-1">
               {verifying ? (
-                <span className="text-emerald-400 animate-pulse">Consultando pasaporte digital inmutable...</span>
+                <span className="text-emerald-400 animate-pulse">[ VERIFICANDO REGISTRO DIGITAL... ]</span>
               ) : (
                 "Acerca el calzado al sensor NFC o ingresa su UID"
               )}
             </p>
-            <span className="text-[10px] text-gray-500 uppercase tracking-widest">
+            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">
               Inspección de Hardware (13.56 MHz)
             </span>
           </div>
@@ -180,7 +180,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             type="button"
             onClick={startNfcScan}
             disabled={verifying}
-            className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl shadow-sm text-xs sm:text-sm font-bold text-black bg-emerald-400 hover:bg-emerald-300 transition-all disabled:opacity-40"
+            className="w-full btn-primary py-3 px-4 rounded-sm text-xs font-mono uppercase tracking-widest flex items-center justify-center gap-2"
           >
             <SmartphoneNfc className="w-4 h-4" />
             Escanear con Celular (NFC Inverso)
@@ -194,7 +194,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             <input
               type="text"
               placeholder="O ingresa / escanea UID de Hardware con lector USB..."
-              className="w-full bg-black border border-[#2a2a2a] rounded-xl py-2.5 pl-9 pr-3 text-white text-xs font-mono placeholder-gray-500 focus:border-emerald-500 focus:outline-none transition-colors"
+              className="w-full bg-[#050505] border border-[#262626] rounded-sm py-2.5 pl-9 pr-3 text-white text-xs font-mono placeholder-gray-500 focus:border-emerald-500 focus:outline-none transition-colors"
               value={manualInput}
               disabled={verifying}
               onChange={(e) => setManualInput(e.target.value)}
@@ -208,8 +208,8 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
           </div>
 
           {/* Quick Test Simulator for Testing & Evaluation */}
-          <div className="pt-3 border-t border-[#222]">
-            <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-2">
+          <div className="pt-3 border-t border-[#262626]">
+            <span className="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider block mb-2">
               Simulador de Pruebas Antifraude (Trade-In):
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -217,11 +217,11 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
                 type="button"
                 onClick={() => executeVerification(validSampleTag)}
                 disabled={verifying}
-                className="p-2 bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/30 rounded-lg text-left transition-all group"
+                className="p-2.5 bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/30 rounded-sm text-left transition-all group"
               >
-                <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-bold mb-0.5">
+                <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-mono font-bold mb-0.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Probar Tag Válido</span>
+                  <span>Tag Válido</span>
                 </div>
                 <p className="text-[10px] text-gray-400 truncate font-mono">Air Max Activo</p>
               </button>
@@ -230,11 +230,11 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
                 type="button"
                 onClick={() => executeVerification(fakeSampleTag)}
                 disabled={verifying}
-                className="p-2 bg-red-950/20 hover:bg-red-900/30 border border-red-500/30 rounded-lg text-left transition-all group"
+                className="p-2.5 bg-red-950/20 hover:bg-red-900/30 border border-red-500/30 rounded-sm text-left transition-all group"
               >
-                <div className="flex items-center gap-1.5 text-red-400 text-xs font-bold mb-0.5">
+                <div className="flex items-center gap-1.5 text-red-400 text-xs font-mono font-bold mb-0.5">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>Probar Tag Falso</span>
+                  <span>Tag Falso</span>
                 </div>
                 <p className="text-[10px] text-gray-400 truncate font-mono">No Registrado</p>
               </button>
@@ -243,11 +243,11 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
                 type="button"
                 onClick={() => executeVerification(revokedSampleTag)}
                 disabled={verifying}
-                className="p-2 bg-amber-950/20 hover:bg-amber-900/30 border border-amber-500/30 rounded-lg text-left transition-all group"
+                className="p-2.5 bg-amber-950/20 hover:bg-amber-900/30 border border-amber-500/30 rounded-sm text-left transition-all group"
               >
-                <div className="flex items-center gap-1.5 text-amber-400 text-xs font-bold mb-0.5">
+                <div className="flex items-center gap-1.5 text-amber-400 text-xs font-mono font-bold mb-0.5">
                   <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>Probar Tag Revocado</span>
+                  <span>Tag Revocado</span>
                 </div>
                 <p className="text-[10px] text-gray-400 truncate font-mono">Lista Negra</p>
               </button>
@@ -258,17 +258,17 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
       {/* STATE 2: VALID (Authentic Sneaker) */}
       {result.status === 'valid' && (
-        <div className="p-5 bg-gradient-to-b from-emerald-950/40 to-black/80 border-2 border-emerald-500 rounded-xl relative shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="p-4 sm:p-5 card-urbiko rounded-sm border-2 border-emerald-500 relative shadow-[0_0_20px_rgba(16,185,129,0.15)] animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-start justify-between gap-3 mb-4 border-b border-[#262626] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 rounded-xl bg-emerald-500 text-black">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="p-2 rounded-sm bg-emerald-500 text-black">
+                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-sm border border-emerald-500/30">
                   Certificado Válido
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-white mt-1">
+                <h4 className="text-base sm:text-lg font-heading font-extrabold uppercase tracking-wide text-white mt-1">
                   Producto 100% Auténtico
                 </h4>
               </div>
@@ -277,7 +277,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             <button
               type="button"
               onClick={resetVerification}
-              className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              className="text-gray-400 hover:text-white p-1.5 rounded-sm hover:bg-white/5 transition-colors"
               title="Nueva verificación"
             >
               <RotateCcw className="w-4 h-4" />
@@ -286,14 +286,14 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
           <div className="space-y-3 mb-5">
             {/* Sneaker Spec Box */}
-            <div className="bg-black/60 rounded-xl p-3.5 border border-emerald-500/30">
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+            <div className="bg-[#050505] rounded-sm p-3.5 border border-emerald-500/30">
+              <span className="text-[10px] font-mono uppercase font-bold text-gray-400 tracking-wider block mb-1">
                 Calzado Certificado:
               </span>
-              <p className="text-white font-bold text-sm sm:text-base">
+              <p className="text-white font-heading font-bold text-sm sm:text-base uppercase tracking-wide">
                 {result.data?.product?.name}
               </p>
-              <div className="flex flex-wrap gap-2 text-xs text-gray-300 mt-1">
+              <div className="flex flex-wrap gap-2 text-xs font-mono text-gray-300 mt-1">
                 <span>Color: <strong className="text-white">{result.data?.product?.colorName}</strong></span>
                 <span>•</span>
                 <span>Talla: <strong className="text-white">{result.data?.product?.sizeUs} US</strong></span>
@@ -303,24 +303,24 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             </div>
 
             {/* Traceability Meta */}
-            <div className="bg-black/40 rounded-xl p-3 border border-[#222] space-y-2 text-xs">
-              <div className="flex items-center justify-between text-gray-300">
+            <div className="bg-[#0a0a0a] rounded-sm p-3 border border-[#262626] space-y-2 text-xs font-mono">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between text-gray-300 gap-1">
                 <span className="text-gray-500 flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5 text-emerald-400" /> UID de Hardware:
                 </span>
-                <span className="font-mono text-emerald-400 font-semibold break-all text-[11px]">
+                <span className="font-mono text-emerald-400 font-bold break-all text-[11px]">
                   {result.data?.tag?.epc}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-gray-300">
+              <div className="flex justify-between text-gray-300">
                 <span className="text-gray-500 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-gray-400" /> Fecha de Vinculación:
+                  <Calendar className="w-3.5 h-3.5 text-gray-400" /> Vinculación:
                 </span>
                 <span>{formatDate(result.data?.tag?.assignedAt)}</span>
               </div>
 
-              <div className="flex items-center justify-between text-gray-300">
+              <div className="flex justify-between text-gray-300">
                 <span className="text-gray-500 flex items-center gap-1.5">
                   <UserCheck className="w-3.5 h-3.5 text-gray-400" /> Autorizado por:
                 </span>
@@ -329,16 +329,16 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             </div>
 
             {/* Trade-In Decision Banner */}
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-2.5 text-xs text-emerald-300">
+            <div className="p-3 bg-emerald-500/10 border-l-2 border-emerald-500 rounded-sm flex items-center gap-2.5 text-xs font-mono text-emerald-300">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-400" />
-              <span><strong>Apto para Trade-In:</strong> El pasaporte digital se encuentra vigente y no presenta reportes de siniestro.</span>
+              <span><strong>Apto para Trade-In:</strong> Pasaporte digital vigente sin reportes de siniestro.</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={resetVerification}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-black bg-emerald-400 hover:bg-emerald-300 transition-all shadow-md shadow-emerald-500/20"
+            className="w-full btn-primary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" />
             Escanear Otro Calzado
@@ -348,17 +348,17 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
       {/* STATE 3: COUNTERFEIT (UID Not in DB) */}
       {result.status === 'counterfeit' && (
-        <div className="p-5 bg-gradient-to-b from-red-950/50 to-black/90 border-2 border-red-500 rounded-xl relative shadow-lg shadow-red-500/10 animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="p-4 sm:p-5 card-urbiko rounded-sm border-2 border-red-500 relative shadow-[0_0_20px_rgba(239,68,68,0.15)] animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-start justify-between gap-3 mb-4 border-b border-[#262626] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 rounded-xl bg-red-600 text-white">
-                <AlertTriangle className="w-6 h-6 animate-pulse" />
+              <div className="p-2 rounded-sm bg-red-600 text-white">
+                <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" />
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full border border-red-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-red-400 bg-red-500/10 px-2 py-0.5 rounded-sm border border-red-500/30">
                   Alerta Antifraude
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-white mt-1">
+                <h4 className="text-base sm:text-lg font-heading font-extrabold uppercase tracking-wide text-white mt-1">
                   Posible Falsificación
                 </h4>
               </div>
@@ -367,7 +367,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             <button
               type="button"
               onClick={resetVerification}
-              className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              className="text-gray-400 hover:text-white p-1.5 rounded-sm hover:bg-white/5 transition-colors"
               title="Nueva verificación"
             >
               <RotateCcw className="w-4 h-4" />
@@ -375,16 +375,16 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
           </div>
 
           <div className="space-y-3 mb-5">
-            <div className="bg-black/80 rounded-xl p-3.5 border border-red-500/40">
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+            <div className="bg-[#050505] rounded-sm p-3.5 border border-red-500/40">
+              <span className="text-[10px] font-mono uppercase font-bold text-gray-400 tracking-wider block mb-1">
                 UID de Hardware Escaneado:
               </span>
-              <p className="font-mono text-sm text-red-400 font-bold break-all">
+              <p className="font-mono text-xs sm:text-sm text-red-400 font-bold break-all">
                 {scannedUid}
               </p>
             </div>
 
-            <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-xs text-red-200 space-y-1.5">
+            <div className="p-3 bg-red-950/40 border-l-2 border-red-500 rounded-sm text-xs font-mono text-red-200 space-y-1.5">
               <p className="font-semibold text-red-300">
                 El UID de hardware no coincide con ningún registro oficial emitido por Urbiko.
               </p>
@@ -393,16 +393,16 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
               </p>
             </div>
 
-            <div className="p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl flex items-start gap-2 text-xs text-amber-200">
+            <div className="p-3 bg-amber-950/30 border border-amber-500/30 rounded-sm flex items-start gap-2 text-xs font-mono text-amber-200">
               <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-              <span><strong>Recomendación Trade-In:</strong> Rechazar inmediatamente la recepción de este producto e iniciar protocolo de inspección física.</span>
+              <span><strong>Recomendación Trade-In:</strong> Rechazar inmediatamente la recepción de este producto.</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={resetVerification}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-red-600 hover:bg-red-500 transition-all shadow-md shadow-red-600/20"
+            className="w-full bg-red-600 hover:bg-red-500 text-white font-mono uppercase tracking-wider py-2.5 px-4 rounded-sm text-xs font-bold flex items-center justify-center gap-2 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Escanear Otro Calzado
@@ -412,17 +412,17 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
       {/* STATE 4: REVOKED / BLACKLIST */}
       {result.status === 'revoked' && (
-        <div className="p-5 bg-gradient-to-b from-amber-950/50 via-red-950/40 to-black border-2 border-amber-500 rounded-xl relative shadow-lg shadow-amber-500/10 animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="p-4 sm:p-5 card-urbiko rounded-sm border-2 border-amber-500 relative shadow-[0_0_20px_rgba(245,158,11,0.15)] animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-start justify-between gap-3 mb-4 border-b border-[#262626] pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2.5 rounded-xl bg-amber-500 text-black">
-                <ShieldAlert className="w-6 h-6" />
+              <div className="p-2 rounded-sm bg-amber-500 text-black">
+                <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-sm border border-amber-500/30">
                   Tag en Lista Negra
                 </span>
-                <h4 className="text-base sm:text-lg font-bold text-white mt-1">
+                <h4 className="text-base sm:text-lg font-heading font-extrabold uppercase tracking-wide text-white mt-1">
                   Tag Revocado por Siniestro
                 </h4>
               </div>
@@ -431,7 +431,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
             <button
               type="button"
               onClick={resetVerification}
-              className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+              className="text-gray-400 hover:text-white p-1.5 rounded-sm hover:bg-white/5 transition-colors"
               title="Nueva verificación"
             >
               <RotateCcw className="w-4 h-4" />
@@ -439,43 +439,43 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
           </div>
 
           <div className="space-y-3 mb-5">
-            <div className="bg-black/80 rounded-xl p-3.5 border border-amber-500/40">
-              <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider block mb-1">
+            <div className="bg-[#050505] rounded-sm p-3.5 border border-amber-500/40">
+              <span className="text-[10px] font-mono uppercase font-bold text-gray-400 tracking-wider block mb-1">
                 Calzado Original Asociado:
               </span>
-              <p className="text-white font-bold text-sm">
+              <p className="text-white font-heading font-bold text-sm uppercase">
                 {result.data?.product?.name}
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs font-mono text-gray-400 mt-0.5">
                 Talla: {result.data?.product?.sizeUs} US • Color: {result.data?.product?.colorName} • S/N: {result.data?.product?.serialNumber}
               </p>
             </div>
 
-            <div className="bg-black/40 rounded-xl p-3 border border-[#333] space-y-1.5 text-xs">
+            <div className="bg-[#0a0a0a] rounded-sm p-3 border border-[#262626] space-y-1.5 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-gray-500">UID de Hardware:</span>
+                <span className="text-gray-500">UID Hardware:</span>
                 <span className="font-mono text-amber-400 font-bold">{result.data?.tag?.epc}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Motivo de Revocación:</span>
+                <span className="text-gray-500">Motivo:</span>
                 <span className="text-red-400 font-semibold">{result.data?.tag?.reason}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Fecha de Baja:</span>
+                <span className="text-gray-500">Fecha Baja:</span>
                 <span className="text-gray-300">{formatDate(result.data?.tag?.deactivatedAt)}</span>
               </div>
             </div>
 
-            <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl flex items-start gap-2 text-xs text-red-200">
+            <div className="p-3 bg-red-950/40 border-l-2 border-red-500 rounded-sm flex items-start gap-2 text-xs font-mono text-red-200">
               <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-              <span><strong>ALERTA DE ROBO / RETORNO ILEGAL:</strong> Este par fue reportado como sustraído o extraviado. Está estrictamente prohibido emitir pago o recompra en Trade-In.</span>
+              <span><strong>ALERTA DE ROBO / EXTRAVÍO:</strong> Calzado reportado en lista negra. Rechazar pago o recompra en Trade-In.</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={resetVerification}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-black bg-amber-400 hover:bg-amber-300 transition-all shadow-md shadow-amber-500/20"
+            className="w-full bg-amber-400 hover:bg-amber-300 text-black font-mono uppercase tracking-wider py-2.5 px-4 rounded-sm text-xs font-bold flex items-center justify-center gap-2 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             Escanear Otro Calzado
@@ -485,13 +485,13 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
       {/* STATE 5: ERROR */}
       {result.status === 'error' && (
-        <div className="p-4 bg-red-950/30 border border-red-500/40 rounded-xl text-center space-y-3">
-          <XCircle className="w-8 h-8 text-red-400 mx-auto" />
-          <p className="text-xs text-red-300 font-mono">{result.message}</p>
+        <div className="p-4 bg-red-950/20 border-l-2 border-red-500 rounded-sm text-center space-y-3 font-mono">
+          <XCircle className="w-6 h-6 text-red-400 mx-auto" />
+          <p className="text-xs text-red-300">[ERROR]: {result.message}</p>
           <button
             type="button"
             onClick={resetVerification}
-            className="py-2 px-4 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-500 transition-colors"
+            className="btn-secondary py-2 px-4 rounded-sm text-xs font-mono uppercase tracking-wider"
           >
             Intentar de Nuevo
           </button>

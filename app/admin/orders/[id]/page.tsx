@@ -48,49 +48,54 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
     );
   }
 
+  const orderNumStr = String(order.orderNumber);
+
   return (
-    <div className="p-4 sm:p-8 max-w-6xl mx-auto">
-      <div className="mb-8">
-        <Link href="/admin" className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm mb-4">
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Volver al Dashboard
+    <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
+      <div className="mb-6 sm:mb-8 border-b border-[#262626] pb-6">
+        <Link href="/admin/orders" className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-xs font-mono uppercase tracking-wider mb-4">
+          <ArrowLeft className="w-3.5 h-3.5 mr-1.5" />
+          Volver a Pedidos
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight font-heading flex items-center">
-              Pedido #{order.orderNumber}
+            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-white tracking-tight uppercase flex items-center">
+              Pedido #{orderNumStr}
             </h1>
-            <p className="mt-2 text-gray-400">
-              Realizado el {new Date(String(order.placedAt)).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+            <p className="mt-1.5 text-xs font-mono text-gray-400">
+              Registrado: {new Date(String(order.placedAt)).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.paymentStatus === 'paid' ? 'bg-green-500/10 text-green-500 border-green-500/30' : 'bg-red-500/10 text-red-500 border-red-500/30'
-              }`}>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className={`inline-flex items-center px-3 py-1 rounded-sm text-xs font-mono tracking-wider uppercase border ${
+              order.paymentStatus === 'paid' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'
+            }`}>
               Pago: {order.paymentStatus === 'paid' ? 'Completado' : 'Pendiente'}
             </span>
-            <span className={`inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold border ${order.status === 'delivered' ? 'bg-green-500/10 text-green-500 border-green-500/30' :
-              order.status === 'cancelled' ? 'bg-red-500/10 text-red-500 border-red-500/30' :
-                order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
-                  'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'
-              }`}>
+            <span className={`inline-flex items-center px-3 py-1 rounded-sm text-xs font-mono tracking-wider uppercase border ${
+              order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
+              order.status === 'cancelled' ? 'bg-red-500/10 text-red-400 border-red-500/30' :
+              order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+              'bg-amber-500/10 text-amber-400 border-amber-500/30'
+            }`}>
               Estado: {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Aprobado' : 'Procesando'}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-            <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-              <h2 className="text-lg font-bold text-white flex items-center">
-                <Package className="w-5 h-5 mr-2 text-[#44c2cf]" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="lg:col-span-2 space-y-6 sm:space-y-8">
+          <div className="card-urbiko rounded-sm overflow-hidden">
+            <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626] flex items-center justify-between">
+              <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+                <Package className="w-4 h-4 mr-2 text-[#44c2cf]" />
                 Artículos ({((order as any).orderItems || []).length})
               </h2>
+              <span className="font-mono text-[11px] text-[#44c2cf] tracking-widest uppercase">DISPATCH // INVENTORY</span>
             </div>
             <div className="p-0">
-              <ul className="divide-y divide-[#222]">
+              <ul className="divide-y divide-[#262626]">
                 {(order as any).orderItems?.map((item: any) => {
                   const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
                   const imageUrl = imgPath
@@ -98,33 +103,33 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
                     : "/images/shoe-placeholder.png";
 
                   return (
-                    <li key={item.id} className="p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#111] transition-colors">
-                      <div className="flex items-center gap-6 mb-4 sm:mb-0">
+                    <li key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#141414] transition-colors gap-4">
+                      <div className="flex items-center gap-4 sm:gap-6">
                         <img
                           src={imageUrl}
                           alt={item.productName}
-                          className="w-20 h-20 object-cover rounded bg-[#111] border border-[#222] shrink-0"
+                          className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-sm bg-[#050505] border border-[#262626] shrink-0"
                         />
                         <div className="flex flex-col">
-                          <span className="text-white font-bold text-lg mb-1">{item.productName}</span>
-                          <div className="flex items-center text-sm text-gray-500 gap-4">
-                            <span>Talla: <strong className="text-gray-300">{item.sizeUs}</strong></span>
-                            <span>Color: <strong className="text-gray-300">{item.colorName || 'Default'}</strong></span>
-                            <span>Cant: <strong className="text-gray-300">{item.quantity}</strong></span>
+                          <span className="text-white font-heading font-bold text-base sm:text-lg uppercase tracking-wide mb-1">{item.productName}</span>
+                          <div className="flex flex-wrap items-center text-xs font-mono text-gray-400 gap-x-4 gap-y-1">
+                            <span>Talla: <strong className="text-white">{item.sizeUs}</strong></span>
+                            <span>Color: <strong className="text-white">{item.colorName || 'Default'}</strong></span>
+                            <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                           </div>
                           {item.orderItemUnits?.[0]?.unit?.rfidTags?.[0] && (
-                            <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#141414] border border-[#2a2a2a] text-xs font-mono text-[#44c2cf] max-w-fit">
+                            <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-sm bg-[#0a0a0a] border border-[#262626] text-xs font-mono text-[#44c2cf] max-w-fit">
                               <Tag className="w-3.5 h-3.5" />
-                              <span>UID de Hardware: {item.orderItemUnits[0].unit.rfidTags[0].epc}</span>
+                              <span>UID: {item.orderItemUnits[0].unit.rfidTags[0].epc}</span>
                               <span className="text-gray-600">•</span>
                               <span className="text-gray-400">S/N: {item.orderItemUnits[0].unit.serialNumber}</span>
                             </div>
                           )}
                         </div>
                       </div>
-                      <div className="text-left sm:text-right sm:ml-4">
-                        <span className="text-[#44c2cf] font-mono font-bold text-xl">${(item.totalCents / 100).toFixed(2)}</span>
-                        <p className="text-xs text-gray-500 mt-1">Unitario: ${(item.unitPriceCents / 100).toFixed(2)}</p>
+                      <div className="text-left sm:text-right">
+                        <span className="text-[#44c2cf] font-mono font-bold text-lg sm:text-xl">${(item.totalCents / 100).toFixed(2)}</span>
+                        <p className="text-[11px] font-mono text-gray-500 mt-0.5">Unit: ${(item.unitPriceCents / 100).toFixed(2)}</p>
                       </div>
                     </li>
                   );
@@ -133,15 +138,15 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
             </div>
           </div>
 
-          <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-            <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-              <h2 className="text-lg font-bold text-white flex items-center">
-                <CheckCircle className="w-5 h-5 mr-2 text-[#44c2cf]" />
+          <div className="card-urbiko rounded-sm overflow-hidden">
+            <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626]">
+              <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+                <CheckCircle className="w-4 h-4 mr-2 text-[#44c2cf]" />
                 Gestión de Estado
               </h2>
             </div>
-            <div className="p-6">
-              <p className="text-gray-400 mb-4 text-sm">Cambia el estado de este pedido para notificar al cliente o marcarlo como entregado.</p>
+            <div className="p-5 sm:p-6">
+              <p className="text-xs font-mono text-gray-400 mb-4">Actualiza el estado para habilitar el QR del cliente o certificar la recolección presencial.</p>
               <div className="max-w-md">
                 <AssignDateForm orderId={order.id} status={order.status} />
               </div>
@@ -149,35 +154,35 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
           </div>
         </div>
 
-        <div className="space-y-8">
-          <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-            <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-              <h2 className="text-lg font-bold text-white flex items-center">
-                <User className="w-5 h-5 mr-2 text-[#44c2cf]" />
+        <div className="space-y-6 sm:space-y-8">
+          <div className="card-urbiko rounded-sm overflow-hidden">
+            <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626]">
+              <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+                <User className="w-4 h-4 mr-2 text-[#44c2cf]" />
                 Cliente
               </h2>
             </div>
-            <div className="p-6">
-              <p className="text-white font-medium mb-1 text-lg">{order.customerEmail}</p>
-              <p className="text-sm text-gray-400">ID: <span className="font-mono text-xs">{order.userId}</span></p>
+            <div className="p-5 sm:p-6">
+              <p className="text-white font-medium mb-1 text-sm sm:text-base">{order.customerEmail}</p>
+              <p className="text-xs font-mono text-gray-500">ID: <span className="text-gray-400">{order.userId}</span></p>
             </div>
           </div>
 
-          <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl overflow-hidden shadow-[0_0_15px_rgba(68,194,207,0.05)]">
-            <div className="bg-[#111] px-6 py-4 border-b border-[#222]">
-              <h2 className="text-lg font-bold text-white flex items-center">
-                <CreditCard className="w-5 h-5 mr-2 text-[#44c2cf]" />
+          <div className="card-urbiko rounded-sm overflow-hidden">
+            <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626]">
+              <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">
+                <CreditCard className="w-4 h-4 mr-2 text-[#44c2cf]" />
                 Resumen de Cobro
               </h2>
             </div>
-            <div className="p-6">
-              <div className="space-y-3 text-sm">
+            <div className="p-5 sm:p-6">
+              <div className="space-y-3 text-xs font-mono">
                 <div className="flex justify-between text-gray-400">
-                  <span>Subtotal</span>
+                  <span className="uppercase">Subtotal</span>
                   <span>${(order.subtotalCents / 100).toFixed(2)}</span>
                 </div>
-                <div className="pt-4 mt-4 border-t border-[#222] flex justify-between items-center">
-                  <span className="text-white font-bold text-lg">Total</span>
+                <div className="pt-3 mt-3 border-t border-[#262626] flex justify-between items-center">
+                  <span className="text-white font-heading font-bold text-base sm:text-lg uppercase tracking-wider">Total</span>
                   <span className="text-[#44c2cf] text-2xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>
                 </div>
               </div>
@@ -185,14 +190,14 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
           </div>
 
           {order.status === 'ready_for_pickup' && (
-            <div className="bg-[#44c2cf]/10 border border-[#44c2cf]/30 rounded-2xl overflow-hidden p-6 text-center">
-              <h3 className="text-[#44c2cf] font-bold mb-2">Código QR del Pedido</h3>
-              <p className="text-xs text-gray-400 mb-4">El cliente debe presentar este código para recolectar.</p>
-              <div className="bg-white p-4 inline-block rounded-xl">
+            <div className="card-urbiko rounded-sm overflow-hidden p-5 sm:p-6 text-center border-[#44c2cf]/40 shadow-[0_0_20px_rgba(68,194,207,0.1)]">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[#44c2cf] mb-1">Código QR del Pedido</h3>
+              <p className="text-[11px] font-mono text-gray-400 mb-4">El cliente debe presentar este código en sucursal.</p>
+              <div className="bg-white p-3 inline-block rounded-sm border-2 border-[#44c2cf]">
                 <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.orderNumber}`}
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${orderNumStr}`}
                   alt="QR"
-                  className="w-32 h-32"
+                  className="w-28 h-28 sm:w-32 sm:h-32"
                 />
               </div>
             </div>

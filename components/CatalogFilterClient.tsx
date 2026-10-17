@@ -43,17 +43,17 @@ export default function CatalogFilterClient({
       <div className="flex justify-between items-center lg:hidden">
         <button
           onClick={() => setIsOpen(true)}
-          className="flex items-center space-x-2 bg-[#111] text-white border border-[#222] px-4 py-2 rounded-lg font-medium hover:border-[#44c2cf] hover:text-[#44c2cf] transition-colors shadow-lg"
+          className="flex items-center space-x-2 bg-[#121212] text-white border border-[#262626] px-4 py-2.5 rounded-sm font-heading uppercase text-xs tracking-wider hover:border-[#44c2cf] hover:text-[#44c2cf] transition-colors"
         >
-          <Filter className="w-5 h-5" />
+          <Filter className="w-4 h-4" />
           <span>Filtros {activeFiltersCount > 0 && `(${activeFiltersCount})`}</span>
         </button>
       </div>
 
       <div className="hidden lg:block w-64 flex-shrink-0">
-        <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6 shadow-xl sticky top-24">
-          <h2 className="text-xl font-bold text-white mb-6 flex items-center font-heading">
-            <Filter className="w-5 h-5 mr-2 text-[#44c2cf]" />
+        <div className="card-urbiko rounded-sm p-6 sticky top-24">
+          <h2 className="text-lg font-bold text-white mb-6 flex items-center font-heading uppercase tracking-wider">
+            <Filter className="w-4 h-4 mr-2 text-[#44c2cf]" />
             Filtros
           </h2>
 
@@ -137,23 +137,23 @@ export default function CatalogFilterClient({
               transition={{ type: "spring", bounce: 0, duration: 0.4 }}
               className="fixed inset-y-0 left-0 w-4/5 max-w-sm bg-[#0a0a0a] border-r border-[#222] z-50 flex flex-col lg:hidden overflow-hidden"
             >
-              <div className="flex items-center justify-between p-4 border-b border-[#222] bg-[#111]">
-                <h2 className="text-xl font-bold text-white flex items-center font-heading">
-                  <Filter className="w-5 h-5 mr-2 text-[#44c2cf]" />
+              <div className="flex items-center justify-between p-4 border-b border-[#262626] bg-[#0a0a0a]">
+                <h2 className="text-lg font-bold text-white flex items-center font-heading uppercase tracking-wider">
+                  <Filter className="w-4 h-4 mr-2 text-[#44c2cf]" />
                   Filtros
                 </h2>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-2 text-gray-400 hover:text-white hover:bg-[#222] rounded-full transition-colors"
+                  className="p-1.5 text-gray-400 hover:text-white rounded-sm transition-colors"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="flex-1 overflow-y-auto p-6 space-y-8">
                 <div>
-                  <h3 className="text-white font-bold mb-4 flex items-center text-lg">
-                    <span className="w-2 h-2 bg-[#44c2cf] rounded-full mr-2" />
+                  <h3 className="text-white font-bold mb-4 flex items-center text-sm font-heading uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 bg-[#44c2cf] rounded-full mr-2" />
                     Categorías
                   </h3>
                   <div className="space-y-2">
@@ -163,13 +163,13 @@ export default function CatalogFilterClient({
                         <button
                           key={c.id}
                           onClick={() => applyFilter('category', c.slug)}
-                          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left transition-all ${isActive
-                              ? 'bg-[#44c2cf]/10 border border-[#44c2cf]/50 text-[#44c2cf] font-bold'
-                              : 'bg-[#111] border border-[#222] text-gray-400 hover:border-[#44c2cf]/30 hover:text-gray-200'
+                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-sm text-left transition-all text-xs font-mono uppercase tracking-wider ${isActive
+                              ? 'bg-[#44c2cf]/10 border border-[#44c2cf] text-[#44c2cf] font-bold'
+                              : 'bg-[#121212] border border-[#262626] text-gray-400 hover:border-[#44c2cf]/40 hover:text-gray-200'
                             }`}
                         >
                           <span>{c.name}</span>
-                          {isActive && <Check className="w-5 h-5" />}
+                          {isActive && <Check className="w-4 h-4" />}
                         </button>
                       );
                     })}
@@ -177,8 +177,8 @@ export default function CatalogFilterClient({
                 </div>
 
                 <div>
-                  <h3 className="text-white font-bold mb-4 flex items-center text-lg">
-                    <span className="w-2 h-2 bg-purple-500 rounded-full mr-2" />
+                  <h3 className="text-white font-bold mb-4 flex items-center text-sm font-heading uppercase tracking-wider">
+                    <span className="w-1.5 h-1.5 bg-purple-500 rounded-full mr-2" />
                     Marcas
                   </h3>
                   <div className="space-y-2">
@@ -188,13 +188,13 @@ export default function CatalogFilterClient({
                         <button
                           key={b.id}
                           onClick={() => applyFilter('brand', b.slug)}
-                          className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left transition-all ${isActive
-                              ? 'bg-purple-500/10 border border-purple-500/50 text-purple-400 font-bold'
-                              : 'bg-[#111] border border-[#222] text-gray-400 hover:border-purple-500/30 hover:text-gray-200'
+                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-sm text-left transition-all text-xs font-mono uppercase tracking-wider ${isActive
+                              ? 'bg-purple-500/10 border border-purple-500 text-purple-400 font-bold'
+                              : 'bg-[#121212] border border-[#262626] text-gray-400 hover:border-purple-500/40 hover:text-gray-200'
                             }`}
                         >
                           <span>{b.name}</span>
-                          {isActive && <Check className="w-5 h-5" />}
+                          {isActive && <Check className="w-4 h-4" />}
                         </button>
                       );
                     })}
@@ -202,10 +202,10 @@ export default function CatalogFilterClient({
                 </div>
               </div>
 
-              <div className="p-4 border-t border-[#222] bg-[#111] space-y-3">
+              <div className="p-4 border-t border-[#262626] bg-[#0a0a0a] space-y-2">
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="w-full bg-[#44c2cf] text-black font-bold py-3 px-4 rounded-xl shadow-[0_0_15px_rgba(68,194,207,0.3)] hover:bg-[#5ce1ee] transition-colors"
+                  className="btn-primary w-full text-xs font-heading uppercase tracking-wider py-3"
                 >
                   Ver Resultados
                 </button>
@@ -215,7 +215,7 @@ export default function CatalogFilterClient({
                       router.push('/catalog');
                       setIsOpen(false);
                     }}
-                    className="w-full bg-transparent text-gray-400 font-medium py-3 px-4 rounded-xl border border-[#333] hover:text-white hover:border-red-500 transition-colors"
+                    className="btn-secondary w-full text-xs font-heading uppercase tracking-wider py-3"
                   >
                     Limpiar todo
                   </button>

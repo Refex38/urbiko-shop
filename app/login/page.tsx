@@ -7,49 +7,56 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const resetSuccess = params.reset_success === 'true';
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8 bg-[#0a0a0a] p-10 rounded-2xl border border-[#1a1a1a] shadow-[0_0_20px_rgba(68,194,207,0.05)]">
-        <div>
-          <h2 className="mt-2 text-center text-3xl font-extrabold text-white font-heading tracking-tight">
-            Iniciar sesión
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-400">
+    <div className="flex min-h-screen items-center justify-center bg-[#050505] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="w-full max-w-md space-y-6 card-urbiko p-8 sm:p-10 rounded-sm">
+        <div className="text-center space-y-2">
+          <h1 className="text-2xl sm:text-3xl font-black text-white font-heading uppercase tracking-wider">
+            Iniciar Sesión
+          </h1>
+          <p className="text-xs text-gray-400">
             O{' '}
-            <Link href="/register" className="font-medium text-[#44c2cf] hover:text-[#5ce1ee] transition-colors">
+            <Link href="/register" className="font-mono text-[#44c2cf] hover:underline uppercase tracking-wider">
               crea una cuenta nueva
             </Link>
           </p>
         </div>
 
         {hasError && (
-          <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm text-center">
+          <div className="bg-red-950/30 border border-red-900/50 text-red-400 p-3 rounded-sm text-xs font-mono text-center">
             Correo o contraseña incorrectos. Por favor, verifica tus datos.
           </div>
         )}
         
         {resetSuccess && (
-          <div className="bg-green-500/10 border border-green-500/50 text-green-500 p-3 rounded-md text-sm text-center">
+          <div className="bg-emerald-950/30 border border-emerald-800/50 text-emerald-400 p-3 rounded-sm text-xs font-mono text-center">
             Contraseña actualizada correctamente. Ahora puedes iniciar sesión.
           </div>
         )}
 
-        <form className="mt-8 space-y-6" action={login}>
+        <form className="space-y-5" action={login}>
           <div className="space-y-4">
             <div>
-              <label htmlFor="email" className="sr-only">Correo electrónico</label>
+              <label htmlFor="email" className="block text-[11px] font-mono text-gray-400 uppercase tracking-wider mb-1">
+                Correo electrónico
+              </label>
               <input
                 id="email"
                 name="email"
                 type="email"
                 autoComplete="email"
                 required
-                className="relative block w-full appearance-none rounded-md border border-[#333] bg-[#111] px-3 py-3 text-white placeholder-gray-500 focus:z-10 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                placeholder="Correo electrónico"
+                className="w-full bg-[#0a0a0a] border border-[#262626] rounded-sm px-3.5 py-3 text-white placeholder-gray-600 focus:border-[#44c2cf] text-xs font-mono outline-none transition-colors"
+                placeholder="usuario@ejemplo.com"
               />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="password" className="sr-only">Contraseña</label>
+                <label htmlFor="password" className="block text-[11px] font-mono text-gray-400 uppercase tracking-wider">
+                  Contraseña
+                </label>
+                <Link href="/forgot-password" className="text-[11px] font-mono text-[#44c2cf] hover:underline">
+                  ¿Olvidaste tu contraseña?
+                </Link>
               </div>
               <input
                 id="password"
@@ -57,24 +64,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 type="password"
                 autoComplete="current-password"
                 required
-                className="relative block w-full appearance-none rounded-md border border-[#333] bg-[#111] px-3 py-3 text-white placeholder-gray-500 focus:z-10 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                placeholder="Contraseña"
+                className="w-full bg-[#0a0a0a] border border-[#262626] rounded-sm px-3.5 py-3 text-white placeholder-gray-600 focus:border-[#44c2cf] text-xs font-mono outline-none transition-colors"
+                placeholder="••••••••"
               />
             </div>
-          </div>
-          
-          <div className="flex items-center justify-end">
-            <Link href="/forgot-password" className="text-sm font-medium text-[#44c2cf] hover:text-[#5ce1ee] transition-colors">
-              ¿Olvidaste tu contraseña?
-            </Link>
           </div>
 
           <div>
             <button
               type="submit"
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-[#44c2cf] py-3 px-4 text-sm font-bold text-black hover:bg-[#5ce1ee] focus:outline-none focus:ring-2 focus:ring-[#44c2cf] focus:ring-offset-2 focus:ring-offset-black transition-all shadow-[0_0_15px_rgba(68,194,207,0.2)] hover:shadow-[0_0_25px_rgba(68,194,207,0.4)]"
+              className="btn-primary w-full py-3.5 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center"
             >
-              Entrar
+              Acceder a mi cuenta
             </button>
           </div>
         </form>

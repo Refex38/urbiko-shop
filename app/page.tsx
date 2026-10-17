@@ -97,9 +97,9 @@ export default async function Home() {
                   Descubre nuestra colección premium de sneakers. Calidad inigualable, confort y la seguridad que necesitas gracias a nuestra tecnología RFID.
                 </p>
                 <div className="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                  <div className="rounded-md shadow">
-                    <Link href="/catalog" className="btn-primary w-full flex items-center justify-center md:text-lg px-8 py-3 hover:scale-105 transition-transform">
-                      Ver Catálogo <ArrowRight className="ml-2 w-5 h-5" />
+                  <div>
+                    <Link href="/catalog" className="btn-primary w-full sm:w-auto flex items-center justify-center text-sm uppercase tracking-wider font-heading px-8 py-3.5">
+                      Ver Catálogo <ArrowRight className="ml-2 w-4 h-4" />
                     </Link>
                   </div>
                 </div>
@@ -118,10 +118,10 @@ export default async function Home() {
       </div>
 
       {featured.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-[#1a1a1a]">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-b border-[#262626]">
           <div className="flex items-center mb-8">
-            <Star className="w-8 h-8 text-[#44c2cf] mr-3" />
-            <h2 className="text-3xl font-bold font-heading uppercase text-white tracking-wider">Destacados</h2>
+            <Star className="w-6 h-6 sm:w-7 sm:h-7 text-[#44c2cf] mr-3" />
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading uppercase text-white tracking-wider">Destacados</h2>
           </div>
           <CarouselClient>
             {featured.map((p, idx) => (
@@ -134,21 +134,21 @@ export default async function Home() {
       )}
 
       {categoriesRaw.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-b border-[#1a1a1a]">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-b border-[#262626]">
           <div className="flex items-center mb-8">
-            <Layers className="w-8 h-8 text-[#44c2cf] mr-3" />
-            <h2 className="text-3xl font-bold font-heading uppercase text-white tracking-wider">Categorías</h2>
+            <Layers className="w-6 h-6 sm:w-7 sm:h-7 text-[#44c2cf] mr-3" />
+            <h2 className="text-2xl sm:text-3xl font-bold font-heading uppercase text-white tracking-wider">Categorías</h2>
           </div>
           <CarouselClient>
             {categoriesRaw.map((cat: any) => (
-              <Link key={cat.id} href={`/catalog?category=${cat.slug}`} className="w-[70vw] sm:w-64 shrink-0 snap-start group relative rounded-2xl overflow-hidden aspect-[4/3] border border-[#222]">
+              <Link key={cat.id} href={`/catalog?category=${cat.slug}`} className="w-[70vw] sm:w-64 shrink-0 snap-start group relative rounded-sm overflow-hidden aspect-[4/3] border border-[#262626] bg-[#121212] hover:border-[#44c2cf] transition-all">
                 <img
                   src={cat.imagePath && cat.imagePath.startsWith('/') ? cat.imagePath : (cat.imagePath ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${cat.imagePath}` : "/images/tech-pattern.png")}
                   alt={cat.name}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 opacity-60 mix-blend-luminosity pointer-events-none"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex items-end p-6 pointer-events-none">
-                  <h3 className="text-2xl font-bold text-white group-hover:text-[#44c2cf] transition-colors">{cat.name}</h3>
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex items-end p-5 pointer-events-none">
+                  <h3 className="text-xl font-bold text-white font-heading uppercase tracking-wider group-hover:text-[#44c2cf] transition-colors">{cat.name}</h3>
                 </div>
               </Link>
             ))}

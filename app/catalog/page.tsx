@@ -66,8 +66,9 @@ export default async function Catalog({
 
         <div className="flex-1">
           {products.length === 0 ? (
-            <div className="text-center py-20 bg-[#0a0a0a] rounded-3xl border border-[#1a1a1a] shadow-lg">
-              <p className="text-gray-400 text-lg mb-4">No encontramos tenis que coincidan con estos filtros.</p>
+            <div className="text-center py-16 card-urbiko rounded-sm">
+              <p className="text-gray-400 text-sm font-mono uppercase tracking-wider mb-2">Sin coincidencias</p>
+              <p className="text-white text-base">No encontramos sneakers que coincidan con estos filtros.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">

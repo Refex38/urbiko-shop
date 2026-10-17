@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle, Package, Calendar, Tag } from "lucide-react";
+import { CheckCircle, Package, Calendar, Tag, ArrowRight } from "lucide-react";
 import { db } from "@/src/prisma/db";
 
 export const dynamic = 'force-dynamic';
@@ -7,9 +7,9 @@ export const dynamic = 'force-dynamic';
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: { session_id?: string };
+  searchParams: Promise<{ session_id?: string }>;
 }) {
-  const sessionId = searchParams.session_id;
+  const { session_id: sessionId } = await searchParams;
   let order = null;
 
   if (sessionId) {
@@ -25,102 +25,111 @@ export default async function CheckoutSuccessPage({
   const pickupDate = order ? (order as any).pickupDate : null;
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl w-full space-y-8 bg-[#0a0a0a] p-10 rounded-2xl border border-[#1a1a1a] text-center shadow-[0_0_20px_rgba(68,194,207,0.1)]">
-        <div className="flex justify-center">
-          <CheckCircle className="h-16 w-16 text-[#44c2cf]" />
+    <div className="flex min-h-[75vh] flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#050505]">
+      <div className="max-w-3xl w-full space-y-6 card-urbiko p-6 sm:p-10 rounded-sm text-center">
+        <div className="w-16 h-16 rounded-sm bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto">
+          <CheckCircle className="h-8 w-8 text-emerald-400" />
         </div>
-        <h2 className="mt-6 text-3xl font-extrabold text-white tracking-tight">
-          ¡Pago Exitoso!
-        </h2>
+
+        <div className="space-y-2">
+          <div className="inline-block px-3 py-1 bg-emerald-950/30 border border-emerald-800/50 text-emerald-400 font-mono text-xs uppercase tracking-wider rounded-sm">
+            Transacción Confirmada
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-black text-white font-heading uppercase tracking-wider">
+            ¡Pago Exitoso!
+          </h1>
+          <p className="text-xs sm:text-sm text-gray-400 max-w-md mx-auto">
+            Hemos recibido tu orden y estamos asignando el calzado con su respectiva tarjeta inteligente NFC en almacén.
+          </p>
+        </div>
 
         {order ? (
-          <div className="mt-8 text-left space-y-6">
-            <div className="bg-[#111] border border-[#222] p-6 rounded-xl">
-              <h3 className="text-xl font-bold text-white mb-4 border-b border-[#222] pb-4 flex items-center">
-                <Tag className="w-5 h-5 mr-2 text-[#44c2cf]" />
+          <div className="mt-8 text-left space-y-5">
+            <div className="bg-[#0a0a0a] border border-[#262626] p-5 sm:p-6 rounded-sm space-y-4">
+              <h2 className="text-sm font-bold text-white font-heading uppercase tracking-wider border-b border-[#262626] pb-3 flex items-center">
+                <Tag className="w-4 h-4 mr-2 text-[#44c2cf]" />
                 Detalles del Pedido
-              </h3>
+              </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-400 uppercase tracking-wider">Folio de Seguimiento</p>
-                  <p className="text-2xl font-mono text-white mt-1">#{order.orderNumber}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+                <div className="bg-[#121212] p-3 rounded-sm border border-[#262626]">
+                  <p className="text-gray-500 uppercase tracking-wider text-[10px]">Folio de Seguimiento</p>
+                  <p className="text-base sm:text-lg font-bold text-white mt-0.5">#{String(order.orderNumber)}</p>
                 </div>
 
-                <div>
-                  <p className="text-sm text-gray-400 uppercase tracking-wider">Estado Actual</p>
-                  <p className="text-lg text-[#44c2cf] font-bold mt-1 capitalize">
-                    {order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'Procesando / Preparando'}
+                <div className="bg-[#121212] p-3 rounded-sm border border-[#262626]">
+                  <p className="text-gray-500 uppercase tracking-wider text-[10px]">Estado Actual</p>
+                  <p className="text-base sm:text-lg font-bold text-[#44c2cf] mt-0.5 capitalize">
+                    {order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'En Preparación'}
                   </p>
                 </div>
               </div>
 
               {pickupDate ? (
-                <div className="mt-6 bg-[#44c2cf]/10 border border-[#44c2cf]/20 p-4 rounded-lg flex items-start">
-                  <Calendar className="w-6 h-6 text-[#44c2cf] mr-3 shrink-0" />
+                <div className="bg-[#121212] border border-[#44c2cf]/30 p-4 rounded-sm flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-[#44c2cf] shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm text-[#44c2cf] font-bold uppercase tracking-wider">Fecha de Recolección Asignada</p>
-                    <p className="text-lg text-white font-medium mt-1">
-                      {new Date(String(pickupDate)).toLocaleDateString()}
+                    <p className="text-xs text-[#44c2cf] font-mono font-bold uppercase tracking-wider">Fecha de Recolección Asignada</p>
+                    <p className="text-sm text-white font-bold mt-1 font-mono">
+                      {new Date(String(pickupDate)).toLocaleDateString("es-MX", { day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
-                    <p className="text-sm text-gray-400 mt-1">
-                      Por favor, presenta tu Folio de Seguimiento (#{order.orderNumber}) al llegar a la tienda.
+                    <p className="text-xs text-gray-400 mt-1">
+                      Presenta tu Folio (#{String(order.orderNumber)}) al acudir a la Smart Store.
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="mt-6 bg-[#222] border border-[#333] p-4 rounded-lg flex items-start">
-                  <Calendar className="w-6 h-6 text-gray-400 mr-3 shrink-0" />
+                <div className="bg-[#121212] border border-[#262626] p-4 rounded-sm flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-300 font-bold uppercase tracking-wider">Fecha de Recolección</p>
-                    <p className="text-sm text-gray-400 mt-1">
-                      Nuestros administradores están preparando tu pedido. Pronto se te asignará una fecha de recolección (puedes revisarlo en tu Perfil).
+                    <p className="text-xs text-gray-300 font-mono font-bold uppercase tracking-wider">Fecha de Recolección</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      El personal del almacén está inspeccionando y etiquetando tu par. Recibirás notificación cuando esté listo.
                     </p>
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="bg-[#111] border border-[#222] p-6 rounded-xl mt-6">
-              <h3 className="text-xl font-bold text-white mb-4 border-b border-[#222] pb-4 flex items-center">
-                <Package className="w-5 h-5 mr-2 text-[#44c2cf]" />
-                Artículos Comprados
-              </h3>
-              <ul className="space-y-4">
+            <div className="bg-[#0a0a0a] border border-[#262626] p-5 sm:p-6 rounded-sm">
+              <h2 className="text-sm font-bold text-white font-heading uppercase tracking-wider mb-4 border-b border-[#262626] pb-3 flex items-center">
+                <Package className="w-4 h-4 mr-2 text-[#44c2cf]" />
+                Artículos en la Orden
+              </h2>
+              <ul className="space-y-2.5">
                 {(order as any).orderItems?.map((item: any) => (
-                  <li key={item.id} className="flex justify-between items-center text-sm bg-black p-4 rounded border border-[#222]">
+                  <li key={item.id} className="flex justify-between items-center text-xs bg-[#121212] p-3 rounded-sm border border-[#262626]">
                     <div className="flex flex-col">
-                      <span className="text-white font-medium text-base mb-1">{item.productName}</span>
-                      <span className="text-gray-500">Talla: {item.sizeUs} | Color: {item.colorName} | Cant. {item.quantity}</span>
+                      <span className="text-white font-bold font-heading text-sm mb-0.5">{item.productName}</span>
+                      <span className="text-gray-400 font-mono text-[11px]">Talla: {item.sizeUs} | Color: {item.colorName} | Cant: {item.quantity}</span>
                     </div>
-                    <span className="text-[#44c2cf] font-mono font-bold text-lg">${(item.totalCents / 100).toFixed(2)}</span>
+                    <span className="text-[#44c2cf] font-mono font-bold text-sm">${(item.totalCents / 100).toFixed(2)}</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 pt-4 border-t border-[#222] flex justify-between items-center">
-                <span className="text-gray-400 font-bold uppercase">Total Pagado</span>
-                <span className="text-[#44c2cf] text-2xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>
+              <div className="mt-4 pt-3 border-t border-[#262626] flex justify-between items-center font-mono">
+                <span className="text-gray-400 text-xs font-bold uppercase">Total Pagado</span>
+                <span className="text-[#44c2cf] text-xl font-bold">${(order.totalCents / 100).toFixed(2)}</span>
               </div>
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-sm text-gray-400">
+          <p className="text-xs text-gray-400 font-mono">
             Tu orden ha sido confirmada y la estamos preparando.
-            {sessionId && <span className="block mt-2 font-mono text-xs text-gray-500">Sesión: {sessionId}</span>}
+            {sessionId && <span className="block mt-2 font-mono text-[11px] text-gray-500">Sesión: {sessionId}</span>}
           </p>
         )}
 
-        <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+        <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/profile"
-            className="w-full sm:w-auto flex justify-center py-3 px-6 border border-[#44c2cf] rounded-sm shadow-sm text-sm font-bold text-[#44c2cf] bg-transparent hover:bg-[#44c2cf]/10 focus:outline-none transition-all uppercase"
+            className="btn-secondary w-full sm:w-auto text-xs font-heading uppercase tracking-wider py-3 px-6 text-center"
           >
             Ver mis pedidos
           </Link>
           <Link
             href="/catalog"
-            className="w-full sm:w-auto flex justify-center py-3 px-6 border border-transparent rounded-sm shadow-sm text-sm font-bold text-black bg-[#44c2cf] hover:bg-[#5ce1ee] focus:outline-none transition-all uppercase"
+            className="btn-primary w-full sm:w-auto text-xs font-heading uppercase tracking-wider py-3 px-6 text-center"
           >
             Seguir comprando
           </Link>

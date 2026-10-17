@@ -36,86 +36,81 @@ export default async function ProfileSettingsPage({ searchParams }: { searchPara
         </p>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-8">
         {/* Información Personal */}
-        <section className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6 sm:p-8 shadow-[0_0_20px_rgba(68,194,207,0.05)]">
-          <h2 className="text-xl font-bold text-white mb-6 border-b border-[#222] pb-2">
-            Información Personal
-          </h2>
+        <section className="card-urbiko rounded-sm p-5 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[#262626] pb-3 mb-6">
+            <h2 className="text-lg sm:text-xl font-heading uppercase tracking-wider text-white">
+              Información Personal
+            </h2>
+            <span className="font-mono text-[11px] text-[#44c2cf] tracking-widest uppercase">DATOS // 01</span>
+          </div>
 
           {hasError && (
-            <div className="mb-6 bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm">
-              {decodeURIComponent(params.error!)}
+            <div className="mb-6 bg-red-500/10 border-l-2 border-red-500 text-red-400 p-3 rounded-sm text-xs font-mono">
+              [ERROR]: {decodeURIComponent(params.error!)}
             </div>
           )}
 
           {hasSuccess && (
-            <div className="mb-6 bg-green-500/10 border border-green-500/50 text-green-500 p-3 rounded-md text-sm">
-              Perfil actualizado correctamente.
+            <div className="mb-6 bg-green-500/10 border-l-2 border-emerald-500 text-emerald-400 p-3 rounded-sm text-xs font-mono">
+              [OK]: Perfil actualizado correctamente.
             </div>
           )}
 
           <form action={updateProfile} className="space-y-6">
-            <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-y-5 gap-x-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="firstName" className="block text-sm font-medium text-gray-300">Nombre(s)</label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    name="firstName"
-                    id="firstName"
-                    defaultValue={profile?.firstName || ''}
-                    className="block w-full rounded-md border border-[#333] bg-[#111] px-3 py-2 text-white placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                  />
-                </div>
+                <label htmlFor="firstName" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Nombre(s)</label>
+                <input
+                  type="text"
+                  name="firstName"
+                  id="firstName"
+                  defaultValue={profile?.firstName || ''}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#050505] px-3.5 py-2.5 text-white placeholder-gray-600 focus:border-[#44c2cf] focus:outline-none text-sm transition-colors"
+                />
               </div>
               
               <div>
-                <label htmlFor="lastName" className="block text-sm font-medium text-gray-300">Apellidos</label>
-                <div className="mt-1">
-                  <input
-                    type="text"
-                    name="lastName"
-                    id="lastName"
-                    defaultValue={profile?.lastName || ''}
-                    className="block w-full rounded-md border border-[#333] bg-[#111] px-3 py-2 text-white placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                  />
-                </div>
+                <label htmlFor="lastName" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Apellidos</label>
+                <input
+                  type="text"
+                  name="lastName"
+                  id="lastName"
+                  defaultValue={profile?.lastName || ''}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#050505] px-3.5 py-2.5 text-white placeholder-gray-600 focus:border-[#44c2cf] focus:outline-none text-sm transition-colors"
+                />
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-gray-300">Teléfono</label>
-                <div className="mt-1">
-                  <input
-                    type="tel"
-                    name="phone"
-                    id="phone"
-                    defaultValue={profile?.phone || ''}
-                    className="block w-full rounded-md border border-[#333] bg-[#111] px-3 py-2 text-white placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                  />
-                </div>
+                <label htmlFor="phone" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Teléfono</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  id="phone"
+                  defaultValue={profile?.phone || ''}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#050505] px-3.5 py-2.5 text-white placeholder-gray-600 focus:border-[#44c2cf] focus:outline-none text-sm transition-colors"
+                />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-300">Correo Electrónico</label>
-                <div className="mt-1">
-                  <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    disabled
-                    value={user.email || ''}
-                    className="block w-full rounded-md border border-[#222] bg-[#111] px-3 py-2 text-gray-500 cursor-not-allowed sm:text-sm"
-                  />
-                  <p className="mt-1 text-xs text-gray-500">El correo no puede ser modificado por seguridad.</p>
-                </div>
+                <label htmlFor="email" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Correo Electrónico</label>
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  disabled
+                  value={user.email || ''}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#0d0d0d] px-3.5 py-2.5 text-gray-500 cursor-not-allowed text-sm"
+                />
+                <p className="mt-1 text-[11px] font-mono text-gray-500">Inmutable por seguridad de cuenta.</p>
               </div>
             </div>
             
-            <div className="flex justify-end pt-4">
+            <div className="flex justify-end pt-4 border-t border-[#1f1f1f]">
               <button
                 type="submit"
-                className="inline-flex justify-center rounded-md border border-transparent bg-[#44c2cf] py-2 px-6 text-sm font-bold text-black hover:bg-[#5ce1ee] focus:outline-none focus:ring-2 focus:ring-[#44c2cf] focus:ring-offset-2 focus:ring-offset-black transition-all"
+                className="btn-primary w-full sm:w-auto px-6 py-2.5 text-xs font-mono tracking-widest uppercase rounded-sm"
               >
                 Guardar Cambios
               </button>
@@ -124,58 +119,57 @@ export default async function ProfileSettingsPage({ searchParams }: { searchPara
         </section>
 
         {/* Cambiar Contraseña */}
-        <section className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6 sm:p-8 shadow-[0_0_20px_rgba(68,194,207,0.05)]">
-          <h2 className="text-xl font-bold text-white mb-6 border-b border-[#222] pb-2">
-            Cambiar Contraseña
-          </h2>
+        <section className="card-urbiko rounded-sm p-5 sm:p-8">
+          <div className="flex items-center justify-between border-b border-[#262626] pb-3 mb-6">
+            <h2 className="text-lg sm:text-xl font-heading uppercase tracking-wider text-white">
+              Cambiar Contraseña
+            </h2>
+            <span className="font-mono text-[11px] text-gray-500 tracking-widest uppercase">SEGURIDAD // 02</span>
+          </div>
 
           {hasPwdError && (
-            <div className="mb-6 bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-md text-sm">
-              {decodeURIComponent(params.pwd_error!)}
+            <div className="mb-6 bg-red-500/10 border-l-2 border-red-500 text-red-400 p-3 rounded-sm text-xs font-mono">
+              [ERROR]: {decodeURIComponent(params.pwd_error!)}
             </div>
           )}
 
           {hasPwdSuccess && (
-            <div className="mb-6 bg-green-500/10 border border-green-500/50 text-green-500 p-3 rounded-md text-sm">
-              Tu contraseña ha sido actualizada correctamente.
+            <div className="mb-6 bg-green-500/10 border-l-2 border-emerald-500 text-emerald-400 p-3 rounded-sm text-xs font-mono">
+              [OK]: Contraseña actualizada exitosamente.
             </div>
           )}
 
           <form action={updatePasswordFromProfile} className="space-y-6">
-            <div className="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-4">
+            <div className="grid grid-cols-1 gap-y-5 sm:grid-cols-2 sm:gap-x-4">
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-300">Nueva Contraseña</label>
-                <div className="mt-1">
-                  <input
-                    type="password"
-                    name="password"
-                    id="password"
-                    required
-                    minLength={6}
-                    className="block w-full rounded-md border border-[#333] bg-[#111] px-3 py-2 text-white placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                  />
-                </div>
+                <label htmlFor="password" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Nueva Contraseña</label>
+                <input
+                  type="password"
+                  name="password"
+                  id="password"
+                  required
+                  minLength={6}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#050505] px-3.5 py-2.5 text-white placeholder-gray-600 focus:border-[#44c2cf] focus:outline-none text-sm transition-colors"
+                />
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300">Confirmar Nueva Contraseña</label>
-                <div className="mt-1">
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    id="confirmPassword"
-                    required
-                    minLength={6}
-                    className="block w-full rounded-md border border-[#333] bg-[#111] px-3 py-2 text-white placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none focus:ring-[#44c2cf] sm:text-sm"
-                  />
-                </div>
+                <label htmlFor="confirmPassword" className="block text-xs font-mono uppercase tracking-wider text-gray-400 mb-1.5">Confirmar Contraseña</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  id="confirmPassword"
+                  required
+                  minLength={6}
+                  className="block w-full rounded-sm border border-[#262626] bg-[#050505] px-3.5 py-2.5 text-white placeholder-gray-600 focus:border-[#44c2cf] focus:outline-none text-sm transition-colors"
+                />
               </div>
             </div>
 
-            <div className="flex justify-end pt-4">
+            <div className="flex justify-end pt-4 border-t border-[#1f1f1f]">
               <button
                 type="submit"
-                className="inline-flex justify-center rounded-md border border-transparent bg-white py-2 px-6 text-sm font-bold text-black hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-black transition-all"
+                className="btn-secondary w-full sm:w-auto px-6 py-2.5 text-xs font-mono tracking-widest uppercase rounded-sm"
               >
                 Actualizar Contraseña
               </button>
