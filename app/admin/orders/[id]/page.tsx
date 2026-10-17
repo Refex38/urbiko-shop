@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Package, Calendar, MapPin, User, CheckCircle, Clock, XCircle, CreditCard, Tag } from "lucide-react";
 import AssignDateForm from "@/components/admin/AssignDateForm";
+import OrderPreparationClient from "@/components/admin/OrderPreparationClient";
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +51,51 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
 
   const orderNumStr = String(order.orderNumber);
 
+  // Fetch available units in stock with active tags for preparation
+  const preparationItems: any[] = [];
+  for (const item of (order as any).orderItems || []) {
+    const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
+    const imageUrl = imgPath
+      ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
+      : "/images/shoe-placeholder.png";
+
+    const unit = item.orderItemUnits?.[0]?.unit;
+    const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+
+    let availableUnits: any[] = [];
+    if (item.variantId) {
+      const dbUnits = await db.orm.public.InventoryUnits
+        .where({ variantId: item.variantId, status: 'in_stock' })
+        .include('rfidTags')
+        .all();
+
+      availableUnits = dbUnits.map((u: any) => {
+        const tag = u.rfidTags?.find((t: any) => t.status === 'active');
+        return {
+          id: u.id,
+          serialNumber: u.serialNumber,
+          tagEpc: tag?.epc || null,
+          hasActiveTag: Boolean(tag)
+        };
+      });
+    }
+
+    preparationItems.push({
+      id: item.id,
+      productName: item.productName,
+      sizeUs: String(item.sizeUs || 'N/A'),
+      colorName: item.colorName || '',
+      quantity: item.quantity,
+      imageUrl,
+      assignedUnit: unit && activeTag ? {
+        id: unit.id,
+        serialNumber: unit.serialNumber,
+        tagEpc: activeTag.epc
+      } : null,
+      availableUnits
+    });
+  }
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto">
       <div className="mb-6 sm:mb-8 border-b border-[#262626] pb-6">
@@ -86,6 +132,13 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         <div className="lg:col-span-2 space-y-6 sm:space-y-8">
+          <OrderPreparationClient
+            orderId={order.id}
+            orderNumber={orderNumStr}
+            orderStatus={order.status}
+            items={preparationItems}
+          />
+
           <div className="card-urbiko rounded-sm overflow-hidden">
             <div className="bg-[#0c0c0c] px-5 sm:px-6 py-3.5 border-b border-[#262626] flex items-center justify-between">
               <h2 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center">

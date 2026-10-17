@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/server";
 import { db } from "@/src/prisma/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Package, Calendar, Tag, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Package, Calendar, Tag, MapPin } from "lucide-react";
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +20,10 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   try {
     order = await db.orm.public.Orders
       .where({ id, userId: user.id })
-      .include('orderItems', q => q.include('variant', v => v.include('product', p => p.include('productImages'))))
+      .include('orderItems', q => q
+        .include('variant', v => v.include('product', p => p.include('productImages')))
+        .include('orderItemUnits', u => u.include('unit', un => un.include('rfidTags')))
+      )
       .first();
   } catch (err) {
     console.error("Error fetching order details:", err);
@@ -156,6 +159,9 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                   ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
                   : "/images/shoe-placeholder.png";
 
+                const unit = item.orderItemUnits?.[0]?.unit;
+                const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+
                 return (
                   <li key={item.id} className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between sm:items-center hover:bg-[#141414] transition-colors gap-4">
                     <div className="flex items-center gap-4 sm:gap-6">
@@ -171,6 +177,22 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                           <span>Color: <strong className="text-white">{item.colorName || 'Default'}</strong></span>
                           <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                         </div>
+
+                        {activeTag && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#101920] border border-[#44c2cf]/40 text-xs font-mono text-[#44c2cf]">
+                              <Tag className="w-3.5 h-3.5 shrink-0" />
+                              <span>Chip NFC Oficial: {activeTag.epc.slice(0, 16)}...</span>
+                            </div>
+                            <Link
+                              href={`/passport/${activeTag.epc}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#44c2cf]/10 hover:bg-[#44c2cf] text-[#44c2cf] hover:text-black border border-[#44c2cf]/40 font-mono text-xs uppercase tracking-wider font-semibold transition-colors"
+                            >
+                              <span>Ver Pasaporte Digital</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="text-left sm:text-right">
