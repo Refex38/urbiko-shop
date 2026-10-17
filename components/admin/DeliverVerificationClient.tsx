@@ -95,14 +95,14 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
       const cleanPadded = cleanUid.padEnd(24, "0");
 
       const isMatch = expectedClean === cleanUid ||
-                      expectedPadded === cleanPadded ||
-                      expectedClean.startsWith(cleanUid) ||
-                      cleanUid.startsWith(expectedClean);
+        expectedPadded === cleanPadded ||
+        expectedClean.startsWith(cleanUid) ||
+        cleanUid.startsWith(expectedClean);
 
       if (!isMatch) {
         setValidationErrors(prev => ({
           ...prev,
-          [orderItemId]: `❌ DISCREPANCIA: La tarjeta [${cleanUid}] NO coincide con el par asignado en bodega [${expectedClean} - S/N: ${item.assignedUnit?.serialNumber}]. Verifica la caja física antes de entregar.`
+          [orderItemId]: `DISCREPANCIA: La tarjeta [${cleanUid}] NO coincide con el par asignado en bodega [${expectedClean} - S/N: ${item.assignedUnit?.serialNumber}]. Verifica la caja física antes de entregar.`
         }));
         return;
       }
@@ -180,15 +180,14 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
           </p>
         </div>
 
-        <span className={`inline-flex items-center px-3 py-1 rounded-sm text-xs font-mono uppercase tracking-wider border ${
-          isDelivered ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
+        <span className={`inline-flex items-center px-3 py-1 rounded-sm text-xs font-mono uppercase tracking-wider border ${isDelivered ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
           isCancelled ? 'bg-red-500/10 text-red-400 border-red-500/30' :
-          order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
-          'bg-amber-500/10 text-amber-400 border-amber-500/30'
-        }`}>
-          {isDelivered ? '[ ENTREGADO Y VERIFICADO ]' :
-           isCancelled ? '[ PEDIDO CANCELADO ]' :
-           '[ LISTO PARA ENTREGA EN MOSTRADOR ]'}
+            order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
+              'bg-amber-500/10 text-amber-400 border-amber-500/30'
+          }`}>
+          {isDelivered ? 'ENTREGADO Y VERIFICADO' :
+            isCancelled ? 'PEDIDO CANCELADO' :
+              'LISTO PARA ENTREGA EN MOSTRADOR'}
         </span>
       </div>
 
@@ -242,13 +241,12 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
             return (
               <div
                 key={item.id}
-                className={`p-4 rounded-sm border transition-all ${
-                  isVerified
-                    ? 'bg-emerald-950/20 border-emerald-500/40'
-                    : error
+                className={`p-4 rounded-sm border transition-all ${isVerified
+                  ? 'bg-emerald-950/20 border-emerald-500/40'
+                  : error
                     ? 'bg-red-950/20 border-red-500/40'
                     : 'bg-[#050505] border-[#262626]'
-                }`}
+                  }`}
               >
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   {/* Foto y Datos del Calzado */}
@@ -276,7 +274,7 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
                         </div>
                       ) : (
                         <span className="mt-1.5 inline-block text-[10px] font-mono uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-sm border border-amber-500/30">
-                          ⚠️ Pendiente de asignación (Se validará al escanear)
+                          Pendiente de asignación (Se validará al escanear)
                         </span>
                       )}
                     </div>
@@ -332,11 +330,10 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
                         type="button"
                         onClick={() => handleStartWebNfcScan(item.id)}
                         disabled={isScanningThis}
-                        className={`px-4 py-2 text-xs font-mono uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${
-                          isScanningThis
-                            ? 'bg-[#44c2cf]/20 text-[#44c2cf] border border-[#44c2cf] animate-pulse'
-                            : 'bg-[#121212] hover:bg-[#1a1a1a] border border-[#333] text-[#44c2cf]'
-                        }`}
+                        className={`px-4 py-2 text-xs font-mono uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${isScanningThis
+                          ? 'bg-[#44c2cf]/20 text-[#44c2cf] border border-[#44c2cf] animate-pulse'
+                          : 'bg-[#121212] hover:bg-[#1a1a1a] border border-[#333] text-[#44c2cf]'
+                          }`}
                       >
                         <Smartphone className="w-3.5 h-3.5" />
                         {isScanningThis ? 'Acerca la Tarjeta...' : 'Escanear NFC'}
@@ -391,11 +388,10 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
               type="button"
               onClick={handleConfirmDelivery}
               disabled={!allItemsVerified || isPending}
-              className={`w-full font-mono uppercase tracking-wider font-bold py-4 rounded-sm flex items-center justify-center text-sm sm:text-base transition-all shadow-lg ${
-                allItemsVerified && !isPending
-                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.3)]'
-                  : 'bg-[#1a1a1a] text-gray-500 border border-[#262626] cursor-not-allowed'
-              }`}
+              className={`w-full font-mono uppercase tracking-wider font-bold py-4 rounded-sm flex items-center justify-center text-sm sm:text-base transition-all shadow-lg ${allItemsVerified && !isPending
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+                : 'bg-[#1a1a1a] text-gray-500 border border-[#262626] cursor-not-allowed'
+                }`}
             >
               {isPending ? (
                 <>

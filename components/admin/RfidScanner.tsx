@@ -162,19 +162,19 @@ export default function RfidScanner({
   };
 
   return (
-    <div className="card-urbiko p-5 sm:p-6 rounded-sm relative overflow-hidden">
+    <div className="card-urbiko p-3.5 sm:p-6 rounded-sm relative overflow-hidden w-full max-w-full min-w-0">
       {/* Decorative accent top bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#44c2cf] to-transparent opacity-60" />
 
       {/* Model Selection (Assign Mode) */}
       {mode === 'assign' && variants && (
-        <div className="mb-5 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-mono uppercase tracking-wider text-gray-400">
+        <div className="mb-5 space-y-2.5 w-full max-w-full min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-mono uppercase tracking-wider text-gray-400 truncate">
               1. Seleccionar Sneaker a Vincular
             </label>
             {selectedVariant && (
-              <span className="text-[11px] font-mono text-[#44c2cf] flex items-center gap-1 uppercase tracking-wider">
+              <span className="text-[11px] font-mono text-[#44c2cf] flex items-center gap-1 uppercase tracking-wider shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5" /> [ LISTO ]
               </span>
             )}
@@ -183,13 +183,13 @@ export default function RfidScanner({
           <input
             type="text"
             placeholder="Filtrar por modelo o color..."
-            className="w-full bg-[#050505] border border-[#262626] rounded-sm px-3.5 py-2 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors"
+            className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm px-3 py-2 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors box-border"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
 
           <select
-            className="w-full bg-[#050505] border border-[#262626] rounded-sm p-2.5 text-white text-xs font-mono focus:border-[#44c2cf] focus:outline-none transition-all cursor-pointer"
+            className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm p-2.5 text-white text-xs font-mono focus:border-[#44c2cf] focus:outline-none transition-all cursor-pointer truncate box-border"
             value={selectedVariant}
             onChange={(e) => {
               setSelectedVariant(e.target.value);
@@ -198,7 +198,7 @@ export default function RfidScanner({
           >
             <option value="">-- {filteredVariants.length === 0 ? 'Sin resultados' : 'Elige un Sneaker'} --</option>
             {filteredVariants.map(v => (
-              <option key={v.id} value={v.id} className="bg-[#111] py-1">
+              <option key={v.id} value={v.id} className="bg-[#111] py-1 text-xs">
                 {v.product.name} — Color: {v.colorName} — Talla: {v.sizeUs} US
               </option>
             ))}
@@ -207,7 +207,7 @@ export default function RfidScanner({
       )}
 
       {/* Two-Step Dynamic Registration Display */}
-      <div className="space-y-4">
+      <div className="space-y-4 w-full max-w-full min-w-0">
         {mode === 'assign' && (
           <div className="text-xs font-mono uppercase tracking-wider text-gray-400">
             2. Lectura y Confirmación Antifraude
@@ -217,24 +217,24 @@ export default function RfidScanner({
         {/* Dynamic Card State: Idle / Detected */}
         {detectedUid ? (
           /* Step 2: Tag Detected - Pending Confirmation */
-          <div className="p-4 sm:p-5 card-urbiko rounded-sm border-2 border-[#44c2cf]/60 relative shadow-[0_0_20px_rgba(68,194,207,0.15)] animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-sm bg-[#44c2cf]/20 text-[#44c2cf]">
+          <div className="p-3.5 sm:p-5 card-urbiko rounded-sm border-2 border-[#44c2cf]/60 relative shadow-[0_0_20px_rgba(68,194,207,0.15)] animate-in fade-in zoom-in-95 duration-200 w-full max-w-full min-w-0 overflow-hidden">
+            <div className="flex items-start justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="p-2 rounded-sm bg-[#44c2cf]/20 text-[#44c2cf] shrink-0">
                   <Cpu className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm border border-[#44c2cf]/30">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm border border-[#44c2cf]/30 inline-block truncate">
                     Tag NFC Detectado
                   </span>
-                  <p className="text-xs font-mono text-gray-300 mt-1">Pendiente de confirmación</p>
+                  <p className="text-xs font-mono text-gray-300 mt-0.5 truncate">Pendiente de confirmación</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={handleDiscard}
-                className="text-gray-400 hover:text-red-400 p-1.5 rounded-sm hover:bg-white/5 transition-colors"
+                className="text-gray-400 hover:text-red-400 p-1.5 rounded-sm hover:bg-white/5 transition-colors shrink-0"
                 title="Descartar lectura"
               >
                 <XCircle className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -242,47 +242,47 @@ export default function RfidScanner({
             </div>
 
             {/* Display Detected UID */}
-            <div className="bg-[#050505] rounded-sm p-3 border border-[#262626] mb-3">
+            <div className="bg-[#050505] rounded-sm p-3 border border-[#262626] mb-3 w-full max-w-full overflow-hidden">
               <span className="text-[10px] font-mono uppercase font-bold text-gray-400 tracking-wider block mb-1">
                 UID de Hardware (Inmutable 13.56 MHz):
               </span>
-              <div className="font-mono text-xs sm:text-sm font-bold text-[#44c2cf] tracking-wider break-all select-all flex items-center justify-between">
-                <span>{detectedUid}</span>
-                <span className="text-[10px] text-gray-500 font-mono ml-2">[ NFC ]</span>
+              <div className="font-mono text-xs sm:text-sm font-bold text-[#44c2cf] tracking-wider break-all select-all flex flex-col sm:flex-row sm:items-center justify-between gap-1 w-full max-w-full">
+                <span className="break-all">{detectedUid}</span>
+                <span className="text-[10px] text-gray-500 font-mono self-start sm:self-auto shrink-0">[ NFC ]</span>
               </div>
             </div>
 
             {/* Target Product Summary */}
             {selectedVariantObj && (
-              <div className="bg-[#0a0a0a] rounded-sm p-3 border border-[#262626] mb-3 text-xs font-mono">
+              <div className="bg-[#0a0a0a] rounded-sm p-3 border border-[#262626] mb-3 text-xs font-mono w-full max-w-full overflow-hidden">
                 <span className="text-gray-500 block text-[10px] uppercase tracking-wider mb-0.5">Asignar a:</span>
-                <p className="text-white font-heading font-bold uppercase tracking-wide">{selectedVariantObj.product.name}</p>
-                <p className="text-gray-400 text-[11px] mt-0.5">Color: {selectedVariantObj.colorName} • Talla: {selectedVariantObj.sizeUs} US</p>
+                <p className="text-white font-heading font-bold uppercase tracking-wide break-words">{selectedVariantObj.product.name}</p>
+                <p className="text-gray-400 text-[11px] mt-0.5 break-words">Color: {selectedVariantObj.colorName} • Talla: {selectedVariantObj.sizeUs} US</p>
               </div>
             )}
 
             {/* Antifraud Alert */}
-            <div className="flex items-start gap-2 text-[11px] font-mono text-amber-300/90 bg-amber-950/20 border-l-2 border-amber-500 rounded-sm p-2.5 mb-4">
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-400" />
-              <span>Verifica que el UID corresponda al calzado físico antes de autorizar. Evita registrar tarjetas bancarias o tags ajenos.</span>
+            <div className="flex items-start gap-2 text-[11px] font-mono text-amber-300/90 bg-amber-950/20 border-l-2 border-amber-500 rounded-sm p-2.5 mb-4 w-full max-w-full break-words">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+              <span className="break-words">Verifica que el UID corresponda al calzado físico antes de autorizar. Evita registrar tarjetas bancarias o tags ajenos.</span>
             </div>
 
             {/* Confirmation Buttons */}
-            <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-full">
               <button
                 type="button"
                 onClick={handleConfirmBinding}
                 disabled={loading}
-                className="btn-primary flex-1 py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
+                className="btn-primary flex-1 py-2.5 px-3 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 truncate"
               >
                 {loading ? (
                   <>
-                    <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Guardando en Pasaporte...</span>
+                    <RefreshCcw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <span>Guardando...</span>
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     <span>Confirmar Vinculación</span>
                   </>
                 )}
@@ -292,7 +292,7 @@ export default function RfidScanner({
                 type="button"
                 onClick={handleDiscard}
                 disabled={loading}
-                className="btn-secondary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider"
+                className="btn-secondary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider shrink-0"
               >
                 Descartar
               </button>
@@ -300,7 +300,7 @@ export default function RfidScanner({
           </div>
         ) : (
           /* Step 1: Idle - Waiting for NFC Tag */
-          <div className="flex flex-col items-center justify-center p-6 bg-[#050505] border border-dashed border-[#262626] rounded-sm relative group">
+          <div className="flex flex-col items-center justify-center p-6 bg-[#050505] border border-dashed border-[#262626] rounded-sm relative group w-full max-w-full overflow-hidden">
             <div className="relative mb-3">
               <div className="absolute inset-0 bg-[#44c2cf]/10 rounded-full blur-xl group-hover:bg-[#44c2cf]/20 transition-all" />
               <div className="p-3 bg-[#111] rounded-sm border border-[#262626] relative">
@@ -308,12 +308,12 @@ export default function RfidScanner({
               </div>
             </div>
 
-            <p className="text-gray-300 font-mono text-xs text-center max-w-xs mb-1 font-medium">
+            <p className="text-gray-300 font-mono text-xs text-center max-w-xs mb-1 font-medium break-words">
               {feedback.type === 'error' ? (
                 <span className="text-red-400">[ERROR]: {feedback.message}</span>
               ) : feedback.type === 'success' ? (
                 <span className="text-emerald-400 flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {feedback.message}
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {feedback.message}
                 </span>
               ) : (
                 <span>{feedback.message}</span>
@@ -332,22 +332,22 @@ export default function RfidScanner({
             type="button"
             onClick={startNfcScan}
             disabled={loading || (mode === 'assign' && !selectedVariant)}
-            className="btn-primary w-full py-3 px-4 rounded-sm text-xs font-mono uppercase tracking-widest flex items-center justify-center gap-2"
+            className="btn-primary w-full py-3 px-4 rounded-sm text-xs font-mono uppercase tracking-widest flex items-center justify-center gap-2 truncate"
           >
-            <SmartphoneNfc className="w-4 h-4" />
-            {mode === 'assign' ? 'Escanear con Celular (NFC)' : 'Escanear Nuevo Tag NFC'}
+            <SmartphoneNfc className="w-4 h-4 shrink-0" />
+            <span className="truncate">{mode === 'assign' ? 'Escanear con Celular (NFC)' : 'Escanear Nuevo Tag NFC'}</span>
           </button>
         )}
 
         {/* Hardware Reader / Manual Fallback Input */}
-        <div className="relative">
+        <div className="relative w-full max-w-full min-w-0">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <RefreshCcw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#44c2cf]' : 'text-gray-500'}`} />
           </div>
           <input
             type="text"
             placeholder="O ingresa / escanea UID de Hardware aquí..."
-            className="w-full bg-[#050505] border border-[#262626] rounded-sm py-2.5 pl-9 pr-3 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors disabled:opacity-40"
+            className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm py-2.5 pl-9 pr-3 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors disabled:opacity-40 box-border truncate"
             disabled={loading || (mode === 'assign' && !selectedVariant)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && e.currentTarget.value) {

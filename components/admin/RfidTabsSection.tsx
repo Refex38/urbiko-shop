@@ -17,29 +17,29 @@ export default function RfidTabsSection({
   return (
     <div className="space-y-6">
       {/* Brutalist Tab Selector Buttons */}
-      <div className="flex p-1 card-urbiko rounded-sm gap-1">
+      <div className="flex p-1 card-urbiko rounded-sm gap-1 w-full max-w-full min-w-0">
         <button
           type="button"
           onClick={() => setActiveTab('register')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-sm text-xs font-mono uppercase tracking-wider transition-all ${activeTab === 'register'
+          className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-2 sm:px-3 rounded-sm text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all min-w-0 ${activeTab === 'register'
             ? 'bg-[#44c2cf] text-black font-bold shadow-[0_0_15px_rgba(68,194,207,0.3)]'
             : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
         >
-          <Tag className="w-3.5 h-3.5" />
-          <span className="truncate">Registrar Nuevo Par</span>
+          <Tag className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Registrar Par</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('verify')}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-sm text-xs font-mono uppercase tracking-wider transition-all ${activeTab === 'verify'
+          className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-2 sm:px-3 rounded-sm text-[11px] sm:text-xs font-mono uppercase tracking-wider transition-all min-w-0 ${activeTab === 'verify'
             ? 'bg-emerald-400 text-black font-bold shadow-[0_0_15px_rgba(52,211,153,0.3)]'
             : 'text-gray-400 hover:text-white hover:bg-white/5'
             }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span className="truncate">Verificar Autenticidad</span>
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Verificar Tag</span>
         </button>
       </div>
 

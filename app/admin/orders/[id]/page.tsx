@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Package, Calendar, MapPin, User, CheckCircle, Clock, XCircle, CreditCard, Tag } from "lucide-react";
 import AssignDateForm from "@/components/admin/AssignDateForm";
 import OrderPreparationClient from "@/components/admin/OrderPreparationClient";
+import { Temporal } from "temporal-polyfill";
 
 export const dynamic = 'force-dynamic';
 
@@ -59,8 +60,8 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
       ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
       : "/images/shoe-placeholder.png";
 
-    const unit = item.orderItemUnits?.[0]?.unit;
-    const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+    let unit = item.orderItemUnits?.[0]?.unit;
+    let activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
 
     let availableUnits: any[] = [];
     if (item.variantId) {
@@ -81,6 +82,30 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
             hasActiveTag: Boolean(tag)
           };
         });
+
+      // Auto-reserve if item has no unit assigned yet and an in-stock tagged unit exists
+      if (!unit && (order as any).status !== 'cancelled' && (order as any).status !== 'delivered') {
+        const firstTagged = availableUnits.find(u => u.hasActiveTag);
+        if (firstTagged) {
+          try {
+            await (db.orm.public.OrderItemUnits as any).create({
+              orderItemId: String(item.id),
+              unitId: String(firstTagged.id),
+              assignedAt: Temporal.Now.instant()
+            });
+            await db.orm.public.InventoryUnits.where({ id: firstTagged.id }).update({ status: 'reserved' });
+            unit = {
+              id: firstTagged.id,
+              serialNumber: firstTagged.serialNumber,
+              rfidTags: [{ epc: firstTagged.tagEpc, status: 'active' }]
+            };
+            activeTag = unit.rfidTags[0];
+            availableUnits = availableUnits.filter(u => u.id !== firstTagged.id);
+          } catch (reserveErr) {
+            console.warn("Could not auto-link in order details:", reserveErr);
+          }
+        }
+      }
     }
 
     preparationItems.push({
