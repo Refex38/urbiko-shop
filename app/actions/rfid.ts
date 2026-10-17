@@ -4,6 +4,7 @@ import { db } from "@/src/prisma/db";
 import { verifyAdmin } from "./admin";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
+import { Temporal } from "temporal-polyfill";
 
 async function getAdminProfile() {
   const supabase = await createClient();
@@ -77,7 +78,7 @@ export async function assignNewRfidTag(variantId: string, epcCode: string) {
       protocol: 'NFC_HF',
       unitId: unit.id,
       status: 'active',
-      assignedAt: new Date()
+      assignedAt: Temporal.Now.instant()
     });
 
     const adminName = adminData?.profile
@@ -123,7 +124,7 @@ export async function revokeRfidTag(tagId: string, reason: string = "Robo de mer
 
     await db.orm.public.RfidTags.where({ id: tagId }).update({
       status: 'deactivated',
-      deactivatedAt: new Date(),
+      deactivatedAt: Temporal.Now.instant(),
       unitId: null
     });
 
@@ -175,7 +176,7 @@ export async function replaceRfidTag(oldTagId: string, newEpcCode: string, reaso
     // Invalidate old tag
     await db.orm.public.RfidTags.where({ id: oldTagId }).update({
       status: 'lost',
-      deactivatedAt: new Date(),
+      deactivatedAt: Temporal.Now.instant(),
       unitId: null
     });
 
@@ -185,7 +186,7 @@ export async function replaceRfidTag(oldTagId: string, newEpcCode: string, reaso
       protocol: 'NFC_HF',
       unitId: oldTag.unitId,
       status: 'active',
-      assignedAt: new Date()
+      assignedAt: Temporal.Now.instant()
     });
 
     const adminName = adminData?.profile

@@ -15,7 +15,7 @@ function toIsoString(val: any): string | null {
     if (typeof val.toISOString === 'function') {
       try {
         return val.toISOString();
-      } catch {}
+      } catch { }
     }
     if (typeof val.toString === 'function') {
       const str = val.toString();
@@ -120,7 +120,7 @@ export default async function AdminRfidPage() {
               Control RFID / NFC
             </h1>
             <p className="text-xs sm:text-sm text-gray-400 mt-0.5">
-              Gestión de UIDs de Hardware inmutables (13.56 MHz), auditoría interna y verificación antifraude.
+              Gestión de UIDs de tarjetas RFID, auditoría interna y verificación antifraude.
             </p>
           </div>
         </div>
@@ -135,9 +135,9 @@ export default async function AdminRfidPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         {/* Left Column (5 cols): Dynamic Operations (Register & Verify Tabs) */}
         <div className="lg:col-span-5">
-          <RfidTabsSection 
-            variants={variants} 
-            sampleTags={tags} 
+          <RfidTabsSection
+            variants={variants}
+            sampleTags={tags}
           />
         </div>
 
@@ -179,7 +179,7 @@ export default async function AdminRfidPage() {
                           </span>
                         )}
                       </div>
-                      
+
                       {tag.reason && (
                         <p className="text-gray-400 text-[11px]">
                           Motivo: <span className="text-gray-300 font-medium">{tag.reason}</span>
