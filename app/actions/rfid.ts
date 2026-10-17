@@ -14,6 +14,29 @@ async function getAdminProfile() {
   return { user, profile };
 }
 
+function toIsoString(val: any): string | null {
+  if (!val) return null;
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') {
+    if ('epochMilliseconds' in val) {
+      return new Date(Number(val.epochMilliseconds)).toISOString();
+    }
+    if (typeof val.toISOString === 'function') {
+      try {
+        return val.toISOString();
+      } catch {}
+    }
+    if (typeof val.toString === 'function') {
+      const str = val.toString();
+      if (str && str !== '[object Object]') return str;
+    }
+  }
+  if (typeof val === 'number') {
+    return new Date(val).toISOString();
+  }
+  return String(val);
+}
+
 export async function assignNewRfidTag(variantId: string, epcCode: string) {
   const adminData = await getAdminProfile();
   if (!adminData) {
@@ -257,7 +280,7 @@ export async function verifyRfidTag(scannedUid: string) {
           id: tag.id,
           epc: tag.epc,
           status: tag.status,
-          deactivatedAt: tag.deactivatedAt ? new Date(tag.deactivatedAt).toISOString() : null,
+          deactivatedAt: toIsoString(tag.deactivatedAt),
           reason: reason
         },
         product: {
@@ -280,7 +303,7 @@ export async function verifyRfidTag(scannedUid: string) {
         epc: tag.epc,
         status: tag.status,
         protocol: tag.protocol,
-        assignedAt: bindingDate ? new Date(bindingDate).toISOString() : null,
+        assignedAt: toIsoString(bindingDate),
         adminName: adminName
       },
       product: {

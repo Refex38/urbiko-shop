@@ -107,9 +107,17 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
     setManualInput("");
   };
 
-  const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "Fecha no disponible";
-    const date = new Date(dateStr);
+  const formatDate = (dateVal?: any) => {
+    if (!dateVal) return "Fecha no disponible";
+    let str = typeof dateVal === 'object' && dateVal !== null && 'epochMilliseconds' in dateVal
+      ? new Date(Number(dateVal.epochMilliseconds)).toISOString()
+      : typeof dateVal?.toISOString === 'function'
+      ? dateVal.toISOString()
+      : typeof dateVal?.toString === 'function' && dateVal.toString() !== '[object Object]'
+      ? dateVal.toString()
+      : String(dateVal);
+    const date = new Date(str);
+    if (isNaN(date.getTime())) return "Fecha no disponible";
     return date.toLocaleDateString("es-MX", {
       year: "numeric",
       month: "short",

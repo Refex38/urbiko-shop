@@ -5,6 +5,29 @@ import { Tag, ShieldAlert, Cpu, AlertOctagon } from "lucide-react";
 
 export const dynamic = 'force-dynamic';
 
+function toIsoString(val: any): string | null {
+  if (!val) return null;
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') {
+    if ('epochMilliseconds' in val) {
+      return new Date(Number(val.epochMilliseconds)).toISOString();
+    }
+    if (typeof val.toISOString === 'function') {
+      try {
+        return val.toISOString();
+      } catch {}
+    }
+    if (typeof val.toString === 'function') {
+      const str = val.toString();
+      if (str && str !== '[object Object]') return str;
+    }
+  }
+  if (typeof val === 'number') {
+    return new Date(val).toISOString();
+  }
+  return String(val);
+}
+
 export default async function AdminRfidPage() {
   const rawVariants = await db.orm.public.ProductVariants.include('product').all();
 
@@ -50,8 +73,8 @@ export default async function AdminRfidPage() {
       id: t.id,
       epc: t.epc,
       status: t.status,
-      assignedAt: assignedDate ? new Date(assignedDate).toISOString() : null,
-      deactivatedAt: t.deactivatedAt ? new Date(t.deactivatedAt).toISOString() : null,
+      assignedAt: toIsoString(assignedDate),
+      deactivatedAt: toIsoString(t.deactivatedAt),
       adminName: adminName,
       reason: (auditLog?.newData as any)?.reason || null,
       unit: t.unit ? {
@@ -71,10 +94,11 @@ export default async function AdminRfidPage() {
   const activeTags = tags.filter(t => t.status === 'active');
   const revokedOrLostTags = tags.filter(t => t.status === 'lost' || t.status === 'deactivated' || t.status === 'damaged');
 
-  const formatShortDate = (dateStr?: string | null) => {
-    if (!dateStr) return "N/D";
-    const d = new Date(dateStr);
-    return d.toLocaleDateString("es-MX", {
+  const formatShortDate = (dateVal?: any) => {
+    const iso = toIsoString(dateVal);
+    if (!iso) return "N/D";
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? "N/D" : d.toLocaleDateString("es-MX", {
       year: "numeric",
       month: "short",
       day: "numeric",
