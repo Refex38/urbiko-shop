@@ -39,7 +39,10 @@ export default async function AdminRfidPage() {
   }));
 
   const rawTags = await db.orm.public.RfidTags
-    .include('unit', q => q.include('variant', v => v.include('product')))
+    .include('unit', q => q
+      .include('variant', v => v.include('product'))
+      .include('orderItemUnits', u => u.include('orderItem', oi => oi.include('order')))
+    )
     .all();
 
   // Fetch audit logs for traceability
@@ -69,6 +72,13 @@ export default async function AdminRfidPage() {
       : (auditLog?.newData as any)?.adminName || "Administrador del Sistema";
     const assignedDate = t.assignedAt || auditLog?.createdAt || t.createdAt;
 
+    const latestOrderItemUnit = t.unit?.orderItemUnits?.[0];
+    const associatedOrder = latestOrderItemUnit?.orderItem?.order ? {
+      orderNumber: String(latestOrderItemUnit.orderItem.order.orderNumber),
+      status: latestOrderItemUnit.orderItem.order.status,
+      purchaseDate: toIsoString(latestOrderItemUnit.orderItem.order.createdAt)
+    } : null;
+
     return {
       id: t.id,
       epc: t.epc,
@@ -76,6 +86,7 @@ export default async function AdminRfidPage() {
       assignedAt: toIsoString(assignedDate),
       deactivatedAt: toIsoString(t.deactivatedAt),
       adminName: adminName,
+      orderInfo: associatedOrder,
       reason: (auditLog?.newData as any)?.reason || null,
       unit: t.unit ? {
         id: t.unit.id,

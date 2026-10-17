@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Menu, X, User, Heart } from "lucide-react";
+import { ShoppingCart, Menu, X, User, Heart, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { logout } from "@/app/actions/auth";
@@ -45,6 +45,10 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
             </Link>
             <Link href="/categories" className="text-gray-200 hover:text-[#44c2cf] font-medium transition-colors">
               Categorías
+            </Link>
+            <Link href="/passport" className="text-[#44c2cf] hover:text-cyan-300 font-semibold transition-colors flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Pasaporte Digital</span>
             </Link>
             <Link href="/about" className="text-gray-200 hover:text-[#44c2cf] font-medium transition-colors">
               Nosotros
@@ -104,6 +108,10 @@ export default function Navbar({ cartCount = 0, user, isAdmin = false }: { cartC
               </Link>
               <Link href="/categories" onClick={closeMenu} className="block px-3 py-3 text-white hover:text-[#44c2cf] hover:bg-[#111] rounded-md text-base font-medium transition-colors">
                 Categorías
+              </Link>
+              <Link href="/passport" onClick={closeMenu} className="block px-3 py-3 text-[#44c2cf] hover:bg-[#111] rounded-md text-base font-medium transition-colors flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#44c2cf]" />
+                <span>Pasaporte Digital NFC</span>
               </Link>
               <Link href="/about" onClick={closeMenu} className="block px-3 py-3 text-white hover:text-[#44c2cf] hover:bg-[#111] rounded-md text-base font-medium transition-colors">
                 Nosotros

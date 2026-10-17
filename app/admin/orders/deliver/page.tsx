@@ -1,5 +1,5 @@
 import { db } from "@/src/prisma/db";
-import { Package, Search, CheckCircle2, QrCode } from "lucide-react";
+import { Package, Search, CheckCircle2, QrCode, Tag } from "lucide-react";
 import { redirect } from "next/navigation";
 import { markAsFulfilled } from "@/app/actions/admin";
 import Link from "next/link";
@@ -20,7 +20,10 @@ export default async function DeliverOrderPage({
     try {
       order = await db.orm.public.Orders
         .where({ orderNumber: BigInt(folio) })
-        .include('orderItems', q => q.include('variant', v => v.include('product', p => p.include('productImages'))))
+        .include('orderItems', q => q
+          .include('variant', v => v.include('product', p => p.include('productImages')))
+          .include('orderItemUnits', u => u.include('unit', un => un.include('rfidTags')))
+        )
         .first();
 
       if (!order) {
@@ -102,7 +105,13 @@ export default async function DeliverOrderPage({
                       />
                       <div className="flex-1">
                         <span className="text-white font-medium block">{item.productName}</span>
-                        <span className="text-xs text-gray-500">Talla: {item.sizeUs} | Color: {item.colorName || 'N/A'}</span>
+                        <span className="text-xs text-gray-500 block">Talla: {item.sizeUs} | Color: {item.colorName || 'N/A'}</span>
+                        {item.orderItemUnits?.[0]?.unit?.rfidTags?.[0] && (
+                          <span className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-mono text-[#44c2cf] bg-[#161616] px-2 py-0.5 rounded border border-[#2a2a2a]">
+                            <Tag className="w-3 h-3" />
+                            UID: {item.orderItemUnits[0].unit.rfidTags[0].epc.slice(0, 16)}... • S/N: {item.orderItemUnits[0].unit.serialNumber}
+                          </span>
+                        )}
                       </div>
                       <span className="text-gray-300 font-bold text-xl">x{item.quantity}</span>
                     </div>

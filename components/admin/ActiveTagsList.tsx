@@ -14,7 +14,8 @@ import {
   Cpu, 
   ChevronDown, 
   Hash,
-  Clock
+  Clock,
+  Package
 } from "lucide-react";
 import RfidScanner from "./RfidScanner";
 import { revokeRfidTag } from "@/app/actions/rfid";
@@ -27,6 +28,11 @@ export interface ActiveTag {
   deactivatedAt?: string | null;
   adminName?: string | null;
   reason?: string | null;
+  orderInfo?: {
+    orderNumber?: string | null;
+    status?: string | null;
+    purchaseDate?: string | null;
+  } | null;
   unit?: {
     id?: string | null;
     serialNumber?: string | null;
@@ -182,6 +188,26 @@ export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[]
                     <span className="text-gray-500">Autorizado por:</span>
                     <span className="font-medium text-white">{tag.adminName || "Administrador Autorizado"}</span>
                   </div>
+
+                  {tag.orderInfo ? (
+                    <div className="flex items-center gap-1.5 text-gray-300">
+                      <Package className="w-3.5 h-3.5 text-purple-400" />
+                      <span className="text-gray-500">Pedido:</span>
+                      <span className="font-semibold text-white">Folio #{tag.orderInfo.orderNumber}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                        tag.orderInfo.status === 'delivered' 
+                          ? 'bg-green-500/20 text-green-400 border-green-500/30' 
+                          : 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+                      }`}>
+                        {tag.orderInfo.status === 'delivered' ? 'Entregado' : 'Listo p/ entrega'}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1.5 text-gray-400">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                      <span className="text-[11px] text-gray-400">En Almacén (Listo para venta)</span>
+                    </div>
+                  )}
                 </div>
               </div>
 

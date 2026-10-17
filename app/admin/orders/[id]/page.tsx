@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/server";
 import { db } from "@/src/prisma/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Package, Calendar, MapPin, User, CheckCircle, Clock, XCircle, CreditCard } from "lucide-react";
+import { ArrowLeft, Package, Calendar, MapPin, User, CheckCircle, Clock, XCircle, CreditCard, Tag } from "lucide-react";
 import AssignDateForm from "@/components/admin/AssignDateForm";
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +26,10 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
   try {
     order = await db.orm.public.Orders
       .where({ id })
-      .include('orderItems', q => q.include('variant', v => v.include('product', p => p.include('productImages'))))
+      .include('orderItems', q => q
+        .include('variant', v => v.include('product', p => p.include('productImages')))
+        .include('orderItemUnits', u => u.include('unit', un => un.include('rfidTags')))
+      )
       .first();
   } catch (err) {
     console.error("Error fetching order details:", err);
@@ -109,6 +112,14 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
                             <span>Color: <strong className="text-gray-300">{item.colorName || 'Default'}</strong></span>
                             <span>Cant: <strong className="text-gray-300">{item.quantity}</strong></span>
                           </div>
+                          {item.orderItemUnits?.[0]?.unit?.rfidTags?.[0] && (
+                            <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#141414] border border-[#2a2a2a] text-xs font-mono text-[#44c2cf] max-w-fit">
+                              <Tag className="w-3.5 h-3.5" />
+                              <span>UID de Hardware: {item.orderItemUnits[0].unit.rfidTags[0].epc}</span>
+                              <span className="text-gray-600">•</span>
+                              <span className="text-gray-400">S/N: {item.orderItemUnits[0].unit.serialNumber}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="text-left sm:text-right sm:ml-4">

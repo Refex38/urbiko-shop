@@ -32,6 +32,8 @@ export async function assignPickupDate(orderId: string, dateStr: string) {
   }
 }
 
+import { Temporal } from "temporal-polyfill";
+
 export async function markAsFulfilled(orderId: string) {
   const isAdmin = await verifyAdmin();
   if (!isAdmin) throw new Error("Unauthorized");
@@ -42,7 +44,39 @@ export async function markAsFulfilled(orderId: string) {
       fulfillmentStatus: 'fulfilled'
     });
 
+    // Auto-link tagged inventory units for traceability if not already linked
+    try {
+      const orderItems = await db.orm.public.OrderItems
+        .where({ orderId })
+        .include('orderItemUnits')
+        .all();
+
+      for (const item of orderItems) {
+        if (item.orderItemUnits.length === 0 && item.variantId) {
+          const availableUnit = await db.orm.public.InventoryUnits
+            .where({ variantId: item.variantId, status: 'in_stock' })
+            .include('rfidTags')
+            .first();
+
+          if (availableUnit) {
+            await db.orm.public.OrderItemUnits.create({
+              orderItemId: item.id,
+              unitId: availableUnit.id,
+              assignedAt: Temporal.Now.instant()
+            });
+
+            await db.orm.public.InventoryUnits
+              .where({ id: availableUnit.id })
+              .update({ status: 'delivered' });
+          }
+        }
+      }
+    } catch (linkError) {
+      console.warn("Could not auto-link order item units:", linkError);
+    }
+
     revalidatePath('/admin/orders');
+    revalidatePath('/admin/rfid');
     return { success: true };
   } catch (error: any) {
     console.error("Error marcando entregado:", error);
