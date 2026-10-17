@@ -55,18 +55,21 @@ export async function getAvailableUnitsForVariant(variantId: string) {
   const units = await db.orm.public.InventoryUnits
     .where({ variantId, status: 'in_stock' })
     .include('rfidTags')
+    .include('orderItemUnits')
     .all();
 
-  return units.map((u: any) => {
-    const activeTag = u.rfidTags?.find((t: any) => t.status === 'active');
-    return {
-      id: u.id,
-      serialNumber: u.serialNumber,
-      status: u.status,
-      tagEpc: activeTag?.epc || null,
-      hasActiveTag: Boolean(activeTag)
-    };
-  });
+  return units
+    .filter((u: any) => !u.orderItemUnits || u.orderItemUnits.length === 0)
+    .map((u: any) => {
+      const activeTag = u.rfidTags?.find((t: any) => t.status === 'active');
+      return {
+        id: u.id,
+        serialNumber: u.serialNumber,
+        status: u.status,
+        tagEpc: activeTag?.epc || null,
+        hasActiveTag: Boolean(activeTag)
+      };
+    });
 }
 
 export async function assignUnitToOrderItem(orderItemId: string, unitId: string) {
@@ -79,6 +82,22 @@ export async function assignUnitToOrderItem(orderItemId: string, unitId: string)
 
     const unit = await db.orm.public.InventoryUnits.where({ id: unitId }).include('rfidTags').first();
     if (!unit) throw new Error("Unidad física de inventario no encontrada");
+
+    // Guard: La unidad debe estar disponible en bodega ('in_stock')
+    if (unit.status !== 'in_stock') {
+      throw new Error(`Esta unidad física (S/N: ${unit.serialNumber}) ya no está disponible en bodega (estatus actual: ${unit.status}). Es posible que otro administrador la haya apartado hace unos instantes.`);
+    }
+
+    // Guard: Concurrencia contra doble asignación
+    const alreadyLinked = await db.orm.public.OrderItemUnits
+      .where({ unitId })
+      .include('orderItem', q => q.include('order'))
+      .first();
+
+    if (alreadyLinked && alreadyLinked.orderItemId !== orderItemId) {
+      const otherFolio = (alreadyLinked.orderItem as any)?.order?.orderNumber;
+      throw new Error(`Esta unidad física (S/N: ${unit.serialNumber}) ya fue apartada para el Pedido #${otherFolio || 'otro'}.`);
+    }
 
     if (orderItem.variantId && unit.variantId !== orderItem.variantId) {
       throw new Error("La unidad seleccionada no coincide con la variante (modelo/talla) del pedido");
@@ -208,6 +227,22 @@ export async function verifyAndDeliverOrderWithNfc(
         }
         if (item.variantId && tag.unit.variantId !== item.variantId) {
           throw new Error(`INCONSISTENCIA EN MOSTRADOR: La tarjeta escaneada corresponde a otro modelo o talla, no a ${item.productName} (Talla: ${item.sizeUs})`);
+        }
+
+        // Guard: Verificar si este par físico ya fue entregado o vendido previamente
+        if (tag.unit.status === 'delivered' || tag.unit.status === 'sold') {
+          throw new Error(`¡ALERTA DE SEGURIDAD! Este par físico (S/N: ${tag.unit.serialNumber}) ya fue entregado o vendido previamente a otro cliente.`);
+        }
+
+        // Guard: Verificar si este par físico está reservado para otro pedido diferente
+        const alreadyReserved = await db.orm.public.OrderItemUnits
+          .where({ unitId: String((tag.unit as any).id) })
+          .include('orderItem', q => q.include('order'))
+          .first();
+
+        if (alreadyReserved && alreadyReserved.orderItemId !== item.id) {
+          const otherFolio = (alreadyReserved.orderItem as any)?.order?.orderNumber;
+          throw new Error(`¡CONFLICTO DE CUSTODIA! Este par físico (S/N: ${tag.unit.serialNumber}) ya se encuentra reservado para el Pedido Folio #${otherFolio || 'otro'}. No puedes entregarlo para este cliente.`);
         }
 
         // Link this scanned unit to the order item

@@ -67,17 +67,20 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
       const dbUnits = await db.orm.public.InventoryUnits
         .where({ variantId: item.variantId, status: 'in_stock' })
         .include('rfidTags')
+        .include('orderItemUnits')
         .all();
 
-      availableUnits = dbUnits.map((u: any) => {
-        const tag = u.rfidTags?.find((t: any) => t.status === 'active');
-        return {
-          id: u.id,
-          serialNumber: u.serialNumber,
-          tagEpc: tag?.epc || null,
-          hasActiveTag: Boolean(tag)
-        };
-      });
+      availableUnits = dbUnits
+        .filter((u: any) => !u.orderItemUnits || u.orderItemUnits.length === 0)
+        .map((u: any) => {
+          const tag = u.rfidTags?.find((t: any) => t.status === 'active');
+          return {
+            id: u.id,
+            serialNumber: u.serialNumber,
+            tagEpc: tag?.epc || null,
+            hasActiveTag: Boolean(tag)
+          };
+        });
     }
 
     preparationItems.push({
