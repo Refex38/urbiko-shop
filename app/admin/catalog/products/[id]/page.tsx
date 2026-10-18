@@ -42,6 +42,7 @@ export default async function AdminProductPage({ params }: { params: { id: strin
   const uiImages = productImages.map(img => ({
     id: img.id,
     storagePath: img.storagePath,
+    colorName: img.colorName || "",
     isPrimary: img.isPrimary,
     sortOrder: img.sortOrder
   }));

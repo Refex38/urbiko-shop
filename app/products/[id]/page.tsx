@@ -38,7 +38,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
 
   const images = (p.productImages || []).sort((a: any, b: any) => a.sortOrder - b.sortOrder).map((img: any) => ({
     url: img.storagePath,
-    isPrimary: img.isPrimary
+    isPrimary: img.isPrimary,
+    colorName: img.colorName || null
   }));
 
   const product = {

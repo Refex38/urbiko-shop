@@ -5,6 +5,37 @@ import { revalidatePath } from "next/cache";
 
 export async function saveProduct(data: any) {
   try {
+    // Validar variantes antes de tocar la base de datos
+    const variants = data.variants || [];
+    const seenCombos = new Set<string>();
+    const seenSkus = new Set<string>();
+
+    for (let i = 0; i < variants.length; i++) {
+      const v = variants[i];
+      const colorClean = (v.colorName || '').trim().toLowerCase();
+      const sizeClean = String(v.sizeUs || '').trim();
+      const skuClean = (v.sku || '').trim().toUpperCase();
+
+      if (!colorClean || !sizeClean) {
+        return { error: `La variante #${i + 1} debe tener una talla y un color válidos.` };
+      }
+
+      if (!skuClean) {
+        return { error: `La variante #${i + 1} debe tener un SKU válido.` };
+      }
+
+      const comboKey = `${colorClean}___${sizeClean}`;
+      if (seenCombos.has(comboKey)) {
+        return { error: `Ya existe una variante con la talla ${v.sizeUs} US y el color "${v.colorName}". Cada combinación de talla y color debe ser única.` };
+      }
+      seenCombos.add(comboKey);
+
+      if (seenSkus.has(skuClean)) {
+        return { error: `El SKU "${v.sku}" está repetido en más de una variante. Cada variante debe tener un SKU único.` };
+      }
+      seenSkus.add(skuClean);
+    }
+
     let productId = data.id;
     const basePriceCents = Math.round(parseFloat(data.basePrice) * 100);
 
@@ -40,13 +71,19 @@ export async function saveProduct(data: any) {
       await db.orm.public.ProductImages.where({ id: img.id }).delete();
     }
 
-    const imagesToSave = (data.images || []).slice(0, 5);
+    const imagesToSave = (data.images || []).slice(0, 20);
+    // Ensure only one global primary image to respect product_images_one_primary unique index
+    let hasPrimary = false;
     for (let i = 0; i < imagesToSave.length; i++) {
       const img = imagesToSave[i];
+      const isPrimary = !hasPrimary && (img.isPrimary || i === 0);
+      if (isPrimary) hasPrimary = true;
+
       await db.orm.public.ProductImages.create({
         productId,
         storagePath: img.url,
-        isPrimary: img.isPrimary,
+        colorName: img.colorName?.trim() || null,
+        isPrimary,
         sortOrder: i
       });
     }
@@ -91,9 +128,13 @@ export async function saveProduct(data: any) {
       }
     }
 
-    revalidatePath("/admin/catalog");
-    revalidatePath("/catalog");
-    revalidatePath(`/products/${data.slug}`);
+    try {
+      revalidatePath("/admin/catalog");
+      revalidatePath("/catalog");
+      revalidatePath(`/products/${data.slug}`);
+    } catch {
+      // Ignore static generation store missing in test/CLI contexts
+    }
 
     return { success: true };
   } catch (error: any) {
