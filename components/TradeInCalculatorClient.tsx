@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   RefreshCw, 
   Sparkles, 
@@ -13,10 +12,6 @@ import {
   SmartphoneNfc, 
   Box, 
   Info,
-  Calendar,
-  X,
-  Copy,
-  Check,
   MapPin,
   AlertTriangle
 } from "lucide-react";
@@ -45,19 +40,10 @@ const POPULAR_MODELS: PopularModel[] = [
 export default function TradeInCalculatorClient() {
   const [selectedBrand, setSelectedBrand] = useState<string>("Nike");
   const [selectedModel, setSelectedModel] = useState<string>(POPULAR_MODELS[0].name);
-  const [customModel, setCustomModel] = useState<string>("");
   const [sizeUs, setSizeUs] = useState<string>("8.5");
   const [condition, setCondition] = useState<string>("9.5");
   const [boxState, setBoxState] = useState<string>("original");
   const [hasUrbikoNfc, setHasUrbikoNfc] = useState<boolean>(true);
-
-  // Form states for submitting trade-in
-  const [clientName, setClientName] = useState("");
-  const [clientPhone, setClientPhone] = useState("");
-  const [clientEmail, setClientEmail] = useState("");
-  const [notes, setNotes] = useState("");
-  const [generatedFolio, setGeneratedFolio] = useState<string | null>(null);
-  const [copiedFolio, setCopiedFolio] = useState(false);
 
   // Filter models by selected brand
   const filteredModels = useMemo(() => {
@@ -102,24 +88,6 @@ export default function TradeInCalculatorClient() {
       bonusAmount: storeCredit - cashPayout
     };
   }, [estimatedMarketPrice, condition, boxState, hasUrbikoNfc]);
-
-  const handleGenerateFolio = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!clientName || !clientPhone || !clientEmail) {
-      alert("Por favor completa los datos de contacto.");
-      return;
-    }
-    const randomHex = Math.floor(1000 + Math.random() * 9000);
-    const folio = `TRD-${new Date().getFullYear()}-${randomHex}`;
-    setGeneratedFolio(folio);
-  };
-
-  const handleCopyFolio = () => {
-    if (!generatedFolio) return;
-    navigator.clipboard.writeText(generatedFolio);
-    setCopiedFolio(true);
-    setTimeout(() => setCopiedFolio(false), 2000);
-  };
 
   return (
     <div id="calculator" className="scroll-mt-24 space-y-8">
@@ -358,179 +326,62 @@ export default function TradeInCalculatorClient() {
         </div>
       </div>
 
-      {/* Formulario de Cita / Generación de Folio */}
+      {/* Información de Presentación Presencial en Tienda */}
       <div className="card-urbiko rounded-sm p-6 sm:p-8 border border-[#262626] bg-[#0c0c0c]">
-        <div className="border-b border-[#222] pb-4 mb-6">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-[#44c2cf]" />
+        <div className="border-b border-[#222] pb-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Store className="w-5 h-5 text-[#44c2cf]" />
             <h3 className="text-lg font-bold font-heading uppercase tracking-wider text-white">
-              Paso Final: Genera tu Folio de Presentación en Tienda
+              Presentación Directa en Tienda Física
             </h3>
           </div>
-          <p className="text-xs font-mono text-gray-400 mt-1">
-            El Trade-In se realiza únicamente de forma presencial. Es indispensable presentar el par físico en nuestra tienda de San Luis Potosí.
-          </p>
+          <span className="text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-sm w-fit font-bold uppercase tracking-wider">
+            Sin cita previa requerida
+          </span>
         </div>
 
-        <form onSubmit={handleGenerateFolio} className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          <div className="md:col-span-3 p-4 bg-[#141414] border border-[#262626] rounded-sm flex items-start gap-3">
-            <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-            <div className="text-xs font-mono">
-              <span className="text-white font-bold block uppercase tracking-wider">
-                Única Tienda Física Autorizada — San Luis Potosí, S.L.P.
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="p-5 bg-[#141414] border border-[#262626] rounded-sm flex items-start gap-4">
+            <div className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-sm shrink-0">
+              <MapPin className="w-6 h-6" />
+            </div>
+            <div className="text-xs font-mono space-y-2">
+              <span className="text-white font-bold block uppercase tracking-wider text-sm">
+                Única Tienda Oficial — San Luis Potosí, S.L.P.
               </span>
-              <span className="text-gray-300 block mt-0.5">
-                Av. Venustiano Carranza #777, Col. Tequisquiapan, CP 78250, San Luis Potosí, S.L.P.
-              </span>
-              <span className="text-amber-400/90 text-[11px] block mt-1 font-semibold">
-                * Importante: El proceso de Trade-In no se realiza por paquetería ni en otras ciudades. Debes presentar el calzado físicamente en mostrador para la autenticación NFC y tasación definitiva.
-              </span>
+              <p className="text-gray-300 leading-relaxed">
+                Av. Venustiano Carranza #777, Col. Tequisquiapan, CP 78250<br />
+                San Luis Potosí, S.L.P., México
+              </p>
+              <div className="pt-1 text-gray-400 text-[11px] flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Lunes a Sábado: 11:00 AM – 8:00 PM | Domingo: 12:00 PM – 6:00 PM</span>
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Nombre Completo</label>
-            <input
-              required
-              type="text"
-              value={clientName}
-              onChange={e => setClientName(e.target.value)}
-              placeholder="Ej: Rafael García"
-              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
-            />
+          <div className="p-5 bg-[#141414] border border-[#262626] rounded-sm space-y-3">
+            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-white flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#44c2cf]" />
+              <span>¿Qué necesitas presentar en mostrador?</span>
+            </h4>
+            <ul className="text-xs font-mono text-gray-400 space-y-2.5">
+              <li className="flex items-start gap-2">
+                <span className="text-[#44c2cf] font-bold">1.</span>
+                <span>El par físico en buen estado y limpio (caja y accesorios originales si los conservas).</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-[#44c2cf] font-bold">2.</span>
+                <span>Identificación oficial si solicitas pago por transferencia electrónica SPEI o efectivo.</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-[#44c2cf] font-bold">3.</span>
+                <span>Si fue adquirido previamente en Urbiko, escaneamos su chip NFC para aplicar tu bono del 5%.</span>
+              </li>
+            </ul>
           </div>
-
-          <div>
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">WhatsApp / Teléfono</label>
-            <input
-              required
-              type="tel"
-              value={clientPhone}
-              onChange={e => setClientPhone(e.target.value)}
-              placeholder="Ej: 444 123 4567"
-              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Correo Electrónico</label>
-            <input
-              required
-              type="email"
-              value={clientEmail}
-              onChange={e => setClientEmail(e.target.value)}
-              placeholder="tu@correo.com"
-              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
-            />
-          </div>
-
-          <div className="md:col-span-3">
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Notas adicionales del calzado (Colorway, accesorios, detalles)</label>
-            <input
-              type="text"
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              placeholder="Ej: Incluye caja original y agujetas extras. Comprado originalmente en tienda."
-              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
-            />
-          </div>
-
-          <div className="md:col-span-3 pt-2">
-            <button
-              type="submit"
-              className="btn-primary w-full py-4 text-xs font-mono uppercase font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(68,194,207,0.2)]"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span>Generar Folio de Presentación en Tienda</span>
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
-
-      {/* Modal de Folio Generado */}
-      <AnimatePresence>
-        {generatedFolio && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="card-urbiko rounded-sm p-6 sm:p-8 max-w-lg w-full border-2 border-[#44c2cf] bg-[#0c0c0c] relative shadow-[0_0_30px_rgba(68,194,207,0.25)] space-y-6"
-            >
-              <button
-                type="button"
-                onClick={() => setGeneratedFolio(null)}
-                className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-sm"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="text-center space-y-2">
-                <div className="w-12 h-12 bg-[#44c2cf]/20 text-[#44c2cf] rounded-sm mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h3 className="text-xl font-heading font-extrabold uppercase text-white tracking-wider">
-                  ¡Folio de Trade-In Generado!
-                </h3>
-                <p className="text-xs font-mono text-gray-400">
-                  Presenta este folio en el mostrador de nuestra tienda para la lectura de chip y tasación física de tu calzado.
-                </p>
-              </div>
-
-              {/* Folio Box */}
-              <div className="p-4 bg-[#141414] border border-[#262626] rounded-sm text-center space-y-2">
-                <span className="text-[10px] font-mono uppercase text-gray-400 tracking-wider">Folio de Autorización</span>
-                <div className="flex items-center justify-center gap-3">
-                  <span className="text-2xl sm:text-3xl font-mono font-extrabold text-[#44c2cf] tracking-wider">
-                    {generatedFolio}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyFolio}
-                    className="p-2 bg-[#222] hover:bg-[#333] text-gray-300 rounded-sm text-xs font-mono transition-colors"
-                    title="Copiar folio"
-                  >
-                    {copiedFolio ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Resumen */}
-              <div className="space-y-2 text-xs font-mono bg-[#101010] p-4 rounded-sm border border-[#222]">
-                <div className="flex justify-between text-gray-400">
-                  <span>Par a cotizar:</span>
-                  <span className="text-white font-bold">{selectedModel} (Talla {sizeUs} US)</span>
-                </div>
-                <div className="flex justify-between text-gray-400">
-                  <span>Crédito Estimado en Tienda:</span>
-                  <span className="text-amber-400 font-bold">${valuation.storeCredit.toLocaleString()} MXN</span>
-                </div>
-                <div className="flex justify-between text-gray-400">
-                  <span>Pago en Efectivo Estimado:</span>
-                  <span className="text-emerald-400 font-bold">${valuation.cashPayout.toLocaleString()} MXN</span>
-                </div>
-                <div className="flex justify-between text-gray-400">
-                  <span>Punto de Recepción:</span>
-                  <span className="text-white font-bold">Única Tienda SLP (Av. Carranza #777)</span>
-                </div>
-                <p className="text-[10px] font-mono text-gray-500 border-t border-[#1f1f1f] pt-2 italic leading-relaxed">
-                  * Cláusula de tasación: El valor final puede variar tras la inspección física, comprobación de desgaste y escaneo NFC en el mostrador de nuestra tienda en San Luis Potosí.
-                </p>
-              </div>
-
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={() => setGeneratedFolio(null)}
-                  className="btn-primary flex-1 py-3 text-xs font-mono uppercase tracking-wider text-center"
-                >
-                  Entendido / Guardar
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
