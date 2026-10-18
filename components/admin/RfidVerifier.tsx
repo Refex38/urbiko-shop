@@ -130,10 +130,6 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
     });
   };
 
-  // Sample UIDs for demo/testing simulation
-  const validSampleTag = sampleTags.find(t => t.status === 'active')?.epc || "EA9E9F07A17AAFA77D57D7C8";
-  const revokedSampleTag = sampleTags.find(t => t.status === 'lost' || t.status === 'deactivated')?.epc || "43C8C9050000000000000000";
-  const fakeSampleTag = "FA999999B0B0C0C0D0D00000";
 
   return (
     <div className="card-urbiko p-5 sm:p-6 rounded-sm relative overflow-hidden">
@@ -207,53 +203,6 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
                 }
               }}
             />
-          </div>
-
-          {/* Quick Test Simulator for Testing & Evaluation */}
-          <div className="pt-3 border-t border-[#262626]">
-            <span className="text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider block mb-2">
-              Simulador de Pruebas Antifraude (Trade-In):
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => executeVerification(validSampleTag)}
-                disabled={verifying}
-                className="p-2.5 bg-emerald-950/20 hover:bg-emerald-900/30 border border-emerald-500/30 rounded-sm text-left transition-all group"
-              >
-                <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-mono font-bold mb-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Tag Válido</span>
-                </div>
-                <p className="text-[10px] text-gray-400 truncate font-mono">Air Max Activo</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => executeVerification(fakeSampleTag)}
-                disabled={verifying}
-                className="p-2.5 bg-red-950/20 hover:bg-red-900/30 border border-red-500/30 rounded-sm text-left transition-all group"
-              >
-                <div className="flex items-center gap-1.5 text-red-400 text-xs font-mono font-bold mb-0.5">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>Tag Falso</span>
-                </div>
-                <p className="text-[10px] text-gray-400 truncate font-mono">No Registrado</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => executeVerification(revokedSampleTag)}
-                disabled={verifying}
-                className="p-2.5 bg-amber-950/20 hover:bg-amber-900/30 border border-amber-500/30 rounded-sm text-left transition-all group"
-              >
-                <div className="flex items-center gap-1.5 text-amber-400 text-xs font-mono font-bold mb-0.5">
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>Tag Revocado</span>
-                </div>
-                <p className="text-[10px] text-gray-400 truncate font-mono">Lista Negra</p>
-              </button>
-            </div>
           </div>
         </div>
       )}

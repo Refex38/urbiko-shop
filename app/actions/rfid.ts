@@ -45,6 +45,85 @@ function toIsoString(val: any): string | null {
   return String(val);
 }
 
+export async function checkRfidTagAvailability(rawEpc: string) {
+  try {
+    const clean = rawEpc.trim().toUpperCase().replace(/[^0-9A-F]/g, "");
+    if (!clean) {
+      return { available: false, error: "El UID no puede estar vacío." };
+    }
+
+    let formattedEpc = clean;
+    if (formattedEpc.length < 24) {
+      formattedEpc = formattedEpc.padEnd(24, '0');
+    }
+
+    let existing = await db.orm.public.RfidTags
+      .where({ epc: formattedEpc })
+      .include('unit', u => u.include('variant', v => v.include('product')))
+      .first();
+
+    if (!existing && formattedEpc !== clean) {
+      existing = await db.orm.public.RfidTags
+        .where({ epc: clean })
+        .include('unit', u => u.include('variant', v => v.include('product')))
+        .first();
+    }
+
+    if (!existing) {
+      return {
+        available: true,
+        formattedEpc,
+        message: "Tag libre y disponible para vinculación."
+      };
+    }
+
+    if (existing.status === 'active') {
+      const prodName = String(existing.unit?.variant?.product?.name || "Calzado en inventario");
+      const serial = String(existing.unit?.serialNumber || "S/N");
+      const sizeUs = existing.unit?.variant?.sizeUs ? `Talla US ${String(existing.unit.variant.sizeUs)}` : '';
+      const color = String(existing.unit?.variant?.colorName || '');
+      return {
+        available: false,
+        reason: 'ALREADY_ACTIVE' as const,
+        formattedEpc: String(existing.epc),
+        error: `TARJETA RECHAZADA: Este tag NFC ya está registrado y activo en el par: "${prodName}" ${sizeUs ? `(${sizeUs}, ${color})` : ''} con número de serie [${serial}]. No se puede vincular a otro calzado mientras permanezca asignado.`,
+        boundItem: {
+          productName: prodName,
+          serialNumber: serial,
+          sizeUs: existing.unit?.variant?.sizeUs ? String(existing.unit.variant.sizeUs) : null,
+          colorName: color
+        }
+      };
+    }
+
+    if (existing.status === 'deactivated' || existing.status === 'lost' || existing.status === 'damaged') {
+      const statusLabel = existing.status === 'deactivated' 
+        ? 'Revocado / Dado de baja' 
+        : existing.status === 'lost' 
+        ? 'Reportado como Extraviado' 
+        : 'Marcado como Dañado';
+      return {
+        available: false,
+        reason: 'DECOMMISSIONED' as const,
+        formattedEpc: existing.epc,
+        error: `TARJETA RECHAZADA: Este tag NFC se encuentra en la Lista Negra / Baja permanente (${statusLabel}). Por protocolos antifraude, las tarjetas dadas de baja tienen prohibida su reutilización.`
+      };
+    }
+
+    return {
+      available: false,
+      reason: 'OTHER' as const,
+      formattedEpc: existing.epc,
+      error: `TARJETA RECHAZADA: El tag ya se encuentra en el sistema con estado: ${existing.status}.`
+    };
+  } catch (err: any) {
+    return {
+      available: false,
+      error: err.message || "Error al verificar la disponibilidad de la tarjeta"
+    };
+  }
+}
+
 export async function assignNewRfidTag(variantId: string, epcCode: string, targetOrderItemId?: string) {
   const adminData = await getAdminProfile();
   if (!adminData) {
@@ -59,13 +138,30 @@ export async function assignNewRfidTag(variantId: string, epcCode: string, targe
       formattedEpc = formattedEpc.padEnd(24, '0');
     }
 
-    // Check if tag already exists
-    const existing = await db.orm.public.RfidTags.where({ epc: formattedEpc }).first();
+    // Check if tag already exists and reject with detailed message if active or decommissioned
+    let existing = await db.orm.public.RfidTags
+      .where({ epc: formattedEpc })
+      .include('unit', u => u.include('variant', v => v.include('product')))
+      .first();
+
+    if (!existing && formattedEpc !== epcCode.trim().toUpperCase().replace(/:/g, "")) {
+      existing = await db.orm.public.RfidTags
+        .where({ epc: epcCode.trim().toUpperCase().replace(/:/g, "") })
+        .include('unit', u => u.include('variant', v => v.include('product')))
+        .first();
+    }
+
     if (existing) {
       if (existing.status === 'active') {
-        throw new Error("Este UID de Hardware ya está registrado y activo en el sistema.");
-      } else if (existing.status === 'deactivated' || existing.status === 'lost') {
-        throw new Error("Este UID de Hardware está revocado en la lista negra y no puede ser reutilizado.");
+        const prodName = existing.unit?.variant?.product?.name || "Calzado en inventario";
+        const serial = existing.unit?.serialNumber || "S/N";
+        const sizeUs = existing.unit?.variant?.sizeUs ? ` (Talla US ${existing.unit.variant.sizeUs})` : '';
+        throw new Error(`TARJETA RECHAZADA: Este tag NFC ya está registrado y activo en "${prodName}"${sizeUs} [Serie: ${serial}]. No puede ser reasignado a otro calzado.`);
+      } else if (existing.status === 'deactivated' || existing.status === 'lost' || existing.status === 'damaged') {
+        const statusLabel = existing.status === 'deactivated' ? 'Revocado / Dado de baja' : 'Extraviado o Dañado';
+        throw new Error(`TARJETA RECHAZADA: Este tag NFC se encuentra en la Lista Negra (${statusLabel}) y tiene prohibida su reutilización por seguridad antifraude.`);
+      } else {
+        throw new Error(`TARJETA RECHAZADA: Este tag ya existe en el sistema con estado "${existing.status}".`);
       }
     }
 
@@ -235,6 +331,28 @@ export async function replaceRfidTag(oldTagId: string, newEpcCode: string, reaso
     let formattedEpc = newEpcCode.trim().toUpperCase().replace(/:/g, "");
     if (formattedEpc.length < 24) {
       formattedEpc = formattedEpc.padEnd(24, '0');
+    }
+
+    // Verify new tag availability before touching old tag
+    let existingNew = await db.orm.public.RfidTags
+      .where({ epc: formattedEpc })
+      .include('unit', u => u.include('variant', v => v.include('product')))
+      .first();
+
+    if (!existingNew && formattedEpc !== newEpcCode.trim().toUpperCase().replace(/:/g, "")) {
+      existingNew = await db.orm.public.RfidTags
+        .where({ epc: newEpcCode.trim().toUpperCase().replace(/:/g, "") })
+        .include('unit', u => u.include('variant', v => v.include('product')))
+        .first();
+    }
+
+    if (existingNew) {
+      if (existingNew.status === 'active') {
+        const prodName = existingNew.unit?.variant?.product?.name || "Calzado en inventario";
+        throw new Error(`TARJETA RECHAZADA: El nuevo tag ingresado ya está activo en otro par ("${prodName}").`);
+      } else {
+        throw new Error("TARJETA RECHAZADA: El nuevo tag ingresado se encuentra revocado o en lista negra.");
+      }
     }
 
     // Invalidate old tag

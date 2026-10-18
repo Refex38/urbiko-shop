@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { assignNewRfidTag, replaceRfidTag } from "@/app/actions/rfid";
+import { assignNewRfidTag, replaceRfidTag, checkRfidTagAvailability } from "@/app/actions/rfid";
 import { 
   SmartphoneNfc, 
   RefreshCcw, 
@@ -9,13 +9,16 @@ import {
   AlertCircle, 
   XCircle, 
   ShieldCheck, 
+  ShieldAlert,
+  AlertTriangle,
   Cpu, 
   ArrowRight,
   ShoppingBag,
   Layers,
   Search,
   Tag,
-  Package
+  Package,
+  Ban
 } from "lucide-react";
 import TablePagination from "./TablePagination";
 
@@ -71,6 +74,18 @@ export default function RfidScanner({
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [detectedUid, setDetectedUid] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [checkingTag, setCheckingTag] = useState<boolean>(false);
+  const [tagValidation, setTagValidation] = useState<{
+    available: boolean;
+    reason?: 'ALREADY_ACTIVE' | 'DECOMMISSIONED' | 'OTHER';
+    error?: string;
+    boundItem?: {
+      productName: string;
+      serialNumber: string;
+      sizeUs: string | null;
+      colorName?: string;
+    };
+  } | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'idle' | 'success' | 'error'; message: string }>({
     type: 'idle',
     message: "Esperando aproximación de tag NFC..."
@@ -134,7 +149,7 @@ export default function RfidScanner({
     return clean;
   };
 
-  const handleTagDetected = (rawCode: string) => {
+  const handleTagDetected = async (rawCode: string) => {
     if (mode === 'assign' && !selectedVariant) {
       alert("Por favor selecciona primero el modelo y talla de sneaker a vincular.");
       return;
@@ -142,10 +157,48 @@ export default function RfidScanner({
 
     const cleanEpc = normalizeUid(rawCode);
     setDetectedUid(cleanEpc);
+    setCheckingTag(true);
+    setTagValidation(null);
     setFeedback({
       type: 'idle',
-      message: "UID detectado. Verifica los datos antes de confirmar la vinculación."
+      message: "Verificando disponibilidad de la tarjeta en el sistema..."
     });
+
+    try {
+      const res = await checkRfidTagAvailability(cleanEpc);
+      if (!res.available) {
+        setTagValidation({
+          available: false,
+          reason: res.reason,
+          error: res.error,
+          boundItem: res.boundItem ? {
+            productName: res.boundItem.productName,
+            serialNumber: String(res.boundItem.serialNumber || ''),
+            sizeUs: res.boundItem.sizeUs,
+            colorName: res.boundItem.colorName
+          } : undefined
+        });
+        setFeedback({
+          type: 'error',
+          message: res.error || "La tarjeta no puede ser utilizada."
+        });
+      } else {
+        setTagValidation({
+          available: true
+        });
+        setFeedback({
+          type: 'idle',
+          message: "UID válido y disponible. Confirma la vinculación para emitir el pasaporte digital."
+        });
+      }
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: `Error al validar tarjeta: ${err.message}`
+      });
+    } finally {
+      setCheckingTag(false);
+    }
   };
 
   const startNfcScan = async () => {
@@ -190,6 +243,7 @@ export default function RfidScanner({
 
   const handleConfirmBinding = async () => {
     if (!detectedUid) return;
+    if (tagValidation && !tagValidation.available) return;
 
     setLoading(true);
     let res;
@@ -213,6 +267,7 @@ export default function RfidScanner({
         message: successMsg
       });
       setDetectedUid(null);
+      setTagValidation(null);
       if (mode === 'assign') {
         setSelectedVariant("");
         setSelectedOrderItemId(null);
@@ -227,13 +282,15 @@ export default function RfidScanner({
     } else {
       setFeedback({
         type: 'error',
-        message: `Error al guardar: ${res.error}`
+        message: res.error || "Error al registrar la tarjeta."
       });
     }
   };
 
   const handleDiscard = () => {
     setDetectedUid(null);
+    setTagValidation(null);
+    setCheckingTag(false);
     setFeedback({
       type: 'idle',
       message: "Lectura descartada. Esperando nuevo tag NFC..."
@@ -546,20 +603,42 @@ export default function RfidScanner({
 
         {/* Dynamic Card State: Idle / Detected */}
         {detectedUid ? (
-          /* Step 2: Tag Detected - Pending Confirmation */
-          <div className="p-3.5 sm:p-5 card-urbiko rounded-sm border-2 border-[#44c2cf]/60 relative shadow-[0_0_20px_rgba(68,194,207,0.15)] animate-in fade-in zoom-in-95 duration-200 w-full max-w-full min-w-0 overflow-hidden">
+          /* Step 2: Tag Detected - Pending Confirmation or Rejected */
+          <div className={`p-3.5 sm:p-5 card-urbiko rounded-sm border-2 relative duration-200 w-full max-w-full min-w-0 overflow-hidden ${
+            tagValidation && !tagValidation.available
+              ? 'border-red-500 shadow-[0_0_25px_rgba(239,68,68,0.25)] bg-[#120606]'
+              : 'border-[#44c2cf]/60 shadow-[0_0_20px_rgba(68,194,207,0.15)]'
+          }`}>
             <div className="flex items-start justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="p-2 rounded-sm bg-[#44c2cf]/20 text-[#44c2cf] shrink-0">
-                  <Cpu className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
+              {tagValidation && !tagValidation.available ? (
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="p-2 rounded-sm bg-red-950 text-red-400 border border-red-500/50 shrink-0">
+                    <Ban className="w-4 h-4 sm:w-5 sm:h-5 text-red-400 animate-pulse" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-red-400 bg-red-950/80 px-2 py-0.5 rounded-sm border border-red-500/40 inline-block truncate">
+                      Tarjeta Rechazada
+                    </span>
+                    <p className="text-xs font-mono text-red-300 mt-0.5 truncate font-medium">
+                      {tagValidation.reason === 'ALREADY_ACTIVE' ? 'Ya vinculada a otro calzado' : 'Tarjeta en lista negra / baja'}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm border border-[#44c2cf]/30 inline-block truncate">
-                    Tag NFC Detectado
-                  </span>
-                  <p className="text-xs font-mono text-gray-300 mt-0.5 truncate">Pendiente de confirmación</p>
+              ) : (
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="p-2 rounded-sm bg-[#44c2cf]/20 text-[#44c2cf] shrink-0">
+                    <Cpu className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm border border-[#44c2cf]/30 inline-block truncate">
+                      Tag NFC Detectado
+                    </span>
+                    <p className="text-xs font-mono text-gray-300 mt-0.5 truncate">
+                      {checkingTag ? 'Verificando disponibilidad...' : 'Pendiente de confirmación'}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <button
                 type="button"
@@ -571,18 +650,93 @@ export default function RfidScanner({
               </button>
             </div>
 
+            {/* Checking Status Banner */}
+            {checkingTag && (
+              <div className="flex items-center gap-2 p-2.5 bg-[#0a0a0a] border border-[#262626] rounded-sm text-xs font-mono text-gray-300 mb-3 animate-pulse">
+                <RefreshCcw className="w-3.5 h-3.5 animate-spin text-[#44c2cf] shrink-0" />
+                <span className="truncate">Consultando estado criptográfico del tag en el sistema...</span>
+              </div>
+            )}
+
             {/* Display Detected UID */}
-            <div className="bg-[#050505] rounded-sm p-3 border border-[#262626] mb-3 w-full max-w-full overflow-hidden">
+            <div className={`rounded-sm p-3 border mb-3 w-full max-w-full overflow-hidden ${
+              tagValidation && !tagValidation.available
+                ? 'bg-[#0a0404] border-red-900/60'
+                : 'bg-[#050505] border-[#262626]'
+            }`}>
               <span className="text-[10px] font-mono uppercase font-bold text-gray-400 tracking-wider block mb-1">
                 UID de Hardware (Inmutable 13.56 MHz):
               </span>
-              <div className="font-mono text-xs sm:text-sm font-bold text-[#44c2cf] tracking-wider break-all select-all flex flex-col sm:flex-row sm:items-center justify-between gap-1 w-full max-w-full">
-                <span className="break-all">{detectedUid}</span>
-                <span className="text-[10px] text-[#44c2cf] font-mono self-start sm:self-auto shrink-0 px-1.5 py-0.5 rounded-sm bg-[#44c2cf]/10 border border-[#44c2cf]/20 font-bold">NFC</span>
+              <div className="font-mono text-xs sm:text-sm font-bold tracking-wider break-all select-all flex flex-col sm:flex-row sm:items-center justify-between gap-1 w-full max-w-full">
+                <span className={`break-all ${tagValidation && !tagValidation.available ? 'text-red-400 line-through' : 'text-[#44c2cf]'}`}>
+                  {detectedUid}
+                </span>
+                <span className={`text-[10px] font-mono self-start sm:self-auto shrink-0 px-1.5 py-0.5 rounded-sm font-bold border ${
+                  tagValidation && !tagValidation.available
+                    ? 'bg-red-950/60 text-red-400 border-red-500/40'
+                    : 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/20'
+                }`}>
+                  {tagValidation && !tagValidation.available ? 'RECHAZADO' : 'NFC'}
+                </span>
               </div>
             </div>
 
-            {/* Target Product Summary */}
+            {/* Prominent Visual Alert when Tag is Rejected */}
+            {tagValidation && !tagValidation.available && (
+              <div className="p-3.5 sm:p-4 bg-[#1e0707] border-2 border-red-500 rounded-sm mb-3 shadow-[0_0_20px_rgba(239,68,68,0.2)] animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="flex items-start gap-2.5">
+                  <div className="p-1.5 rounded-sm bg-red-950 text-red-400 border border-red-500/40 shrink-0 mt-0.5">
+                    <ShieldAlert className="w-5 h-5 text-red-400" />
+                  </div>
+                  <div className="space-y-2 text-xs font-mono w-full min-w-0">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <h4 className="text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider text-red-400">
+                        {tagValidation.reason === 'ALREADY_ACTIVE'
+                          ? '⛔ Tag No Disponible: Ya Asociado'
+                          : '🚫 Tag Inválido: Lista Negra / Baja'}
+                      </h4>
+                      <span className="px-1.5 py-0.5 text-[9px] uppercase font-bold tracking-wider bg-red-950 text-red-300 border border-red-800 rounded-sm">
+                        Bloqueo Antifraude
+                      </span>
+                    </div>
+
+                    <p className="text-gray-200 text-xs leading-relaxed font-medium break-words">
+                      {tagValidation.error}
+                    </p>
+
+                    {tagValidation.boundItem && (
+                      <div className="p-2.5 bg-[#0a0303] border border-red-900/60 rounded-sm text-[11px] text-gray-300 space-y-1">
+                        <span className="text-red-400 font-bold uppercase tracking-wider text-[10px] block">
+                          Calzado al que pertenece actualmente:
+                        </span>
+                        <p className="text-white font-bold text-xs">{tagValidation.boundItem.productName} {tagValidation.boundItem.sizeUs ? `(Talla US ${tagValidation.boundItem.sizeUs})` : ''}</p>
+                        <p className="text-gray-400">
+                          Número de Serie Físico: <span className="text-[#44c2cf] font-mono font-bold">{tagValidation.boundItem.serialNumber}</span>
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="pt-1 border-t border-red-900/40 text-[11px] text-red-300 flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-400" />
+                      <span>Por favor descarte esta tarjeta y acerque un tag nuevo que no esté en uso.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Error Message from Submit / Server Action */}
+            {feedback.type === 'error' && (!tagValidation || tagValidation.available) && (
+              <div className="p-3.5 bg-red-950/50 border-2 border-red-500 rounded-sm mb-3 text-xs font-mono flex items-start gap-2.5 shadow-[0_0_15px_rgba(239,68,68,0.2)] animate-in fade-in duration-200">
+                <XCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="space-y-0.5 min-w-0">
+                  <p className="font-heading font-bold uppercase tracking-wider text-red-400 text-xs">Error en la Vinculación:</p>
+                  <p className="text-gray-200 break-words">{feedback.message}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Target Product Summary (when not rejected or as reference) */}
             {selectedVariantObj && (
               <div className="bg-[#0a0a0a] rounded-sm p-3 border border-[#262626] mb-3 text-xs font-mono w-full max-w-full overflow-hidden">
                 <span className="text-gray-500 block text-[10px] uppercase tracking-wider mb-0.5">Asignar a:</span>
@@ -597,42 +751,66 @@ export default function RfidScanner({
               </div>
             )}
 
-            {/* Antifraud Alert */}
-            <div className="flex items-start gap-2 text-[11px] font-mono text-amber-300/90 bg-amber-950/20 border-l-2 border-amber-500 rounded-sm p-2.5 mb-4 w-full max-w-full break-words">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
-              <span className="break-words">Verifica que el UID corresponda al calzado físico antes de autorizar. Evita registrar tarjetas bancarias o tags ajenos.</span>
-            </div>
+            {/* Antifraud Alert (only if tag is valid/pending) */}
+            {(!tagValidation || tagValidation.available) && (
+              <div className="flex items-start gap-2 text-[11px] font-mono text-amber-300/90 bg-amber-950/20 border-l-2 border-amber-500 rounded-sm p-2.5 mb-4 w-full max-w-full break-words">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                <span className="break-words">Verifica que el UID corresponda al calzado físico antes de autorizar. Evita registrar tarjetas bancarias o tags ajenos.</span>
+              </div>
+            )}
 
-            {/* Confirmation Buttons */}
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-full">
-              <button
-                type="button"
-                onClick={handleConfirmBinding}
-                disabled={loading}
-                className="btn-primary flex-1 py-2.5 px-3 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 truncate"
-              >
-                {loading ? (
-                  <>
-                    <RefreshCcw className="w-3.5 h-3.5 animate-spin shrink-0" />
-                    <span>Guardando...</span>
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                    <span>Confirmar Vinculación</span>
-                  </>
-                )}
-              </button>
+            {/* Action Buttons: If rejected vs valid */}
+            {tagValidation && !tagValidation.available ? (
+              <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-full">
+                <button
+                  type="button"
+                  disabled={true}
+                  className="opacity-50 cursor-not-allowed bg-red-950/40 border border-red-500/30 text-red-400 flex-1 py-2.5 px-3 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2"
+                >
+                  <Ban className="w-3.5 h-3.5 shrink-0" />
+                  <span>Vinculación Bloqueada</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={handleDiscard}
-                disabled={loading}
-                className="btn-secondary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider shrink-0"
-              >
-                Descartar
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={handleDiscard}
+                  className="btn-primary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider shrink-0 bg-red-600 hover:bg-red-500 text-white border-red-500 flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  <span>Descartar y Escanear Otra</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-2.5 w-full max-w-full">
+                <button
+                  type="button"
+                  onClick={handleConfirmBinding}
+                  disabled={loading || checkingTag}
+                  className="btn-primary flex-1 py-2.5 px-3 rounded-sm text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 truncate"
+                >
+                  {loading ? (
+                    <>
+                      <RefreshCcw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                      <span>Guardando...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>Confirmar Vinculación</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDiscard}
+                  disabled={loading}
+                  className="btn-secondary py-2.5 px-4 rounded-sm text-xs font-mono uppercase tracking-wider shrink-0"
+                >
+                  Descartar
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           /* Step 1: Idle - Waiting for NFC Tag */
@@ -643,6 +821,16 @@ export default function RfidScanner({
                 <SmartphoneNfc className={`w-8 h-8 sm:w-10 sm:h-10 ${loading ? 'text-amber-400 animate-pulse' : 'text-[#44c2cf]'}`} />
               </div>
             </div>
+
+            {feedback.type === 'error' && (
+              <div className="w-full p-3 bg-red-950/40 border-2 border-red-500/60 rounded-sm flex items-start gap-2.5 text-xs font-mono text-red-300 mb-3 shadow-[0_0_15px_rgba(239,68,68,0.15)] animate-in fade-in duration-200">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="space-y-0.5 text-left">
+                  <p className="font-heading font-bold text-red-400 uppercase tracking-wider">Aviso de Tarjeta:</p>
+                  <p className="text-gray-200">{feedback.message}</p>
+                </div>
+              </div>
+            )}
 
             <p className="text-gray-300 font-mono text-xs text-center max-w-xs mb-1 font-medium break-words">
               {feedback.type === 'error' ? (
