@@ -154,7 +154,8 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           <div className="p-0">
             <ul className="divide-y divide-[#262626]">
               {(order as any).orderItems?.map((item: any) => {
-                const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
+                const primaryImg = item.variant?.product?.productImages?.find((img: any) => img.isPrimary) || item.variant?.product?.productImages?.[0];
+                const imgPath = item.imagePath || primaryImg?.storagePath;
                 const imageUrl = imgPath
                   ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
                   : "/images/shoe-placeholder.png";

@@ -81,7 +81,7 @@ export default async function DeliverOrderPage({
     status: order.status,
     orderItems: (order.orderItems || []).map((item: any) => {
       const primaryImg = item.variant?.product?.productImages?.find((img: any) => img.isPrimary) || item.variant?.product?.productImages?.[0];
-      const imgPath = primaryImg?.storagePath || item.imagePath;
+      const imgPath = item.imagePath || primaryImg?.storagePath;
       const imageUrl = imgPath
         ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
         : "/images/shoe-placeholder.png";

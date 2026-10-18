@@ -78,11 +78,12 @@ export async function POST(req: NextRequest) {
 
     if (checkoutSession.cartId) {
       const cart = await db.orm.public.Carts.where({ id: checkoutSession.cartId })
-        .include('cartItems', q => q.include('variant', v => v.include('product')))
+        .include('cartItems', q => q.include('variant', v => v.include('product', p => p.include('productImages'))))
         .first();
 
       if (cart && cart.cartItems) {
         for (const item of cart.cartItems as any[]) {
+          const primaryImg = item.variant?.product?.productImages?.find((img: any) => img.isPrimary) || item.variant?.product?.productImages?.[0];
           await db.orm.public.OrderItems.create({
             orderId: order.id,
             variantId: item.variantId,
@@ -90,6 +91,7 @@ export async function POST(req: NextRequest) {
             sku: item.variant.sku,
             colorName: item.variant.colorName,
             sizeUs: item.variant.sizeUs,
+            imagePath: primaryImg?.storagePath || null,
             unitPriceCents: item.unitPriceCents ?? item.variant.priceCents ?? item.variant.product.basePriceCents,
             quantity: item.quantity,
             totalCents: (item.unitPriceCents ?? item.variant.priceCents ?? item.variant.product.basePriceCents) * item.quantity,
