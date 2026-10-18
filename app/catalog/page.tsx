@@ -9,9 +9,9 @@ export const dynamic = 'force-dynamic';
 export default async function Catalog({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; brand?: string }>;
+  searchParams: Promise<{ category?: string; brand?: string; type?: string }>;
 }) {
-  const { category, brand } = await searchParams;
+  const { category, brand, type } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -36,19 +36,41 @@ export default async function Catalog({
     if (brandRecord) productsQuery = productsQuery.where({ brandId: brandRecord.id });
   }
 
+  if (type === 'tradein') {
+    productsQuery = productsQuery.where({ metaTitle: 'TRADE_IN' });
+  }
+
   const productsRaw = await productsQuery
     .include('category')
     .include('brand')
     .include('productImages')
     .all();
 
-  const products = productsRaw.map((p: any) => {
+  const filteredRaw = type === 'new' 
+    ? productsRaw.filter((p: any) => p.metaTitle !== 'TRADE_IN') 
+    : productsRaw;
+
+  const products = filteredRaw.map((p: any) => {
     const img = p.productImages?.find((i: any) => i.isPrimary) || p.productImages?.[0];
     const imageUrl = img ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` : '/images/sneaker-1.webp';
+    
+    let conditionGrade: string | null = null;
+    if (p.metaTitle === 'TRADE_IN' && p.metaDescription) {
+      try {
+        const parsed = JSON.parse(p.metaDescription);
+        conditionGrade = parsed.conditionGrade || null;
+      } catch {
+        conditionGrade = p.metaDescription;
+      }
+    }
+
     return {
       id: p.id,
       name: p.name,
       price: p.basePriceCents / 100,
+      compareAtPrice: p.compareAtPriceCents ? p.compareAtPriceCents / 100 : null,
+      isTradeIn: p.metaTitle === 'TRADE_IN',
+      conditionGrade,
       category: { name: p.category?.name },
       imageUrl
     };
@@ -79,6 +101,9 @@ export default async function Catalog({
                   id={product.id}
                   name={product.name}
                   price={product.price}
+                  compareAtPrice={product.compareAtPrice}
+                  isTradeIn={product.isTradeIn}
+                  conditionGrade={product.conditionGrade}
                   category={product.category.name}
                   imageUrl={product.imageUrl}
                   initialIsWished={wishlistIds.includes(product.id)}

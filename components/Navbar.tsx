@@ -26,6 +26,7 @@ export default function Navbar({
   const navLinks = [
     { href: "/catalog", label: "Catálogo" },
     { href: "/categories", label: "Categorías" },
+    { href: "/trade-in", label: "Trade-In" },
     { href: "/passport", label: "Pasaporte Digital" },
     { href: "/about", label: "Nosotros" },
     ...(isAdmin ? [{ href: "/admin", label: "Administración" }] : []),

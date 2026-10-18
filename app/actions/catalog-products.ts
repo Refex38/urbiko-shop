@@ -38,6 +38,15 @@ export async function saveProduct(data: any) {
 
     let productId = data.id;
     const basePriceCents = Math.round(parseFloat(data.basePrice) * 100);
+    const compareAtPriceCents = data.compareAtPrice && !isNaN(parseFloat(data.compareAtPrice))
+      ? Math.round(parseFloat(data.compareAtPrice) * 100)
+      : null;
+
+    const isTradeIn = Boolean(data.isTradeIn);
+    const metaTitle = isTradeIn ? "TRADE_IN" : null;
+    const metaDescription = isTradeIn && data.tradeInData 
+      ? JSON.stringify(data.tradeInData) 
+      : null;
 
     if (productId) {
       await db.orm.public.Products.where({ id: productId }).update({
@@ -46,10 +55,13 @@ export async function saveProduct(data: any) {
         styleCode: data.styleCode || null,
         description: data.description,
         basePriceCents,
+        compareAtPriceCents,
         categoryId: data.categoryId,
         brandId: data.brandId,
         status: data.status,
-        isFeatured: data.isFeatured || false
+        isFeatured: data.isFeatured || false,
+        metaTitle,
+        metaDescription
       });
     } else {
       const newProduct = await db.orm.public.Products.create({
@@ -58,10 +70,13 @@ export async function saveProduct(data: any) {
         styleCode: data.styleCode || null,
         description: data.description,
         basePriceCents,
+        compareAtPriceCents,
         categoryId: data.categoryId,
         brandId: data.brandId,
         status: data.status,
-        isFeatured: data.isFeatured || false
+        isFeatured: data.isFeatured || false,
+        metaTitle,
+        metaDescription
       });
       productId = newProduct.id;
     }

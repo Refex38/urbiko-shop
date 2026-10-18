@@ -42,12 +42,24 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
     colorName: img.colorName || null
   }));
 
+  let tradeInData: any = null;
+  if (p.metaTitle === 'TRADE_IN' && p.metaDescription) {
+    try {
+      tradeInData = JSON.parse(p.metaDescription);
+    } catch {
+      tradeInData = { conditionGrade: p.metaDescription };
+    }
+  }
+
   const product = {
     id: p.id,
     name: p.name,
     price: p.basePriceCents / 100,
+    compareAtPrice: p.compareAtPriceCents ? p.compareAtPriceCents / 100 : null,
     description: p.shortDescription || p.description || 'Sin descripción.',
     category: { name: p.category.name as string },
+    isTradeIn: p.metaTitle === 'TRADE_IN',
+    tradeInData,
     images,
     variants
   };

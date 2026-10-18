@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingCart, ArrowLeft, ChevronLeft, ChevronRight, Palette, Check } from "lucide-react";
+import { ShoppingCart, ArrowLeft, ChevronLeft, ChevronRight, Palette, Check, RefreshCw, ShieldCheck, Box, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { addToCart } from "@/app/actions/cart";
 
@@ -18,10 +18,13 @@ interface Product {
   id: string;
   name: string;
   price: number;
+  compareAtPrice?: number | null;
   description: string;
   category: { name: string };
   images: { url: string; isPrimary: boolean; colorName?: string | null }[];
   variants?: Variant[];
+  isTradeIn?: boolean;
+  tradeInData?: any;
 }
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -230,6 +233,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <span className="text-[#44c2cf] font-semibold tracking-wide uppercase text-xs bg-[#44c2cf]/10 px-3 py-1 rounded-sm border border-[#44c2cf]/20 font-mono">
               {product.category.name}
             </span>
+            {product.isTradeIn && (
+              <span className="text-amber-400 font-semibold tracking-wide uppercase text-xs bg-amber-500/10 px-3 py-1 rounded-sm border border-amber-500/30 font-mono inline-flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+                <RefreshCw className="w-3 h-3" />
+                Trade-In Certificado
+              </span>
+            )}
             {selectedColor && (
               <span className="text-gray-300 font-semibold tracking-wide text-xs bg-[#1a1a1a] px-3 py-1 rounded-sm border border-[#333] font-mono uppercase">
                 {selectedColor}
@@ -241,9 +250,68 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {product.name}
           </h1>
 
-          <div className="mt-4">
-            <p className="text-3xl sm:text-4xl text-white font-bold font-mono">${displayPrice.toFixed(2)}</p>
+          <div className="mt-4 flex items-baseline gap-3 flex-wrap">
+            <p className={`text-3xl sm:text-4xl font-bold font-mono ${product.isTradeIn ? 'text-amber-400' : 'text-white'}`}>
+              ${displayPrice.toFixed(2)}
+            </p>
+            {product.compareAtPrice && product.compareAtPrice > displayPrice && (
+              <div className="flex items-center gap-2">
+                <span className="line-through text-gray-500 text-lg sm:text-xl font-mono">
+                  ${product.compareAtPrice.toFixed(2)}
+                </span>
+                <span className="text-emerald-400 text-xs font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded-sm border border-emerald-500/30">
+                  Ahorras ${(product.compareAtPrice - displayPrice).toFixed(2)} MXN
+                </span>
+              </div>
+            )}
           </div>
+
+          {/* Card de Certificación Trade-In */}
+          {product.isTradeIn && (
+            <div className="mt-6 p-4 rounded-sm border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-[#0a0a0a] to-[#0a0a0a] space-y-3">
+              <div className="flex items-center justify-between border-b border-[#262626] pb-2.5">
+                <div className="flex items-center gap-2 text-amber-400 font-bold font-heading text-xs uppercase tracking-wider">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>Inspección & Certificación Trade-In</span>
+                </div>
+                <Link
+                  href="/passport"
+                  className="text-[11px] font-mono text-[#44c2cf] hover:underline inline-flex items-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  Pasaporte NFC
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
+                <div className="bg-[#121212] p-2.5 rounded-sm border border-[#222]">
+                  <span className="text-gray-400 block text-[10px] uppercase">Condición Estética</span>
+                  <span className="text-white font-bold text-xs">
+                    {product.tradeInData?.conditionGrade || '9.5/10 - Como Nuevo'}
+                  </span>
+                </div>
+                <div className="bg-[#121212] p-2.5 rounded-sm border border-[#222]">
+                  <span className="text-gray-400 block text-[10px] uppercase">Empaque</span>
+                  <span className="text-white font-bold text-xs">
+                    {product.tradeInData?.boxCondition === 'original_box' 
+                      ? 'Caja Original de Fábrica' 
+                      : (product.tradeInData?.boxCondition === 'replacement_box' ? 'Replacement Box Oficial Urbiko' : 'Sin Caja')}
+                  </span>
+                </div>
+              </div>
+
+              {product.tradeInData?.includedAccessories && (
+                <div className="text-[11px] font-mono text-gray-300">
+                  <span className="text-gray-500">Accesorios: </span>
+                  {product.tradeInData.includedAccessories}
+                </div>
+              )}
+
+              <p className="text-[11px] font-mono text-gray-400 leading-relaxed border-t border-[#1f1f1f] pt-2">
+                Este calzado pasó auditoría física y criptográfica con chip NFC en el laboratorio de Urbiko. Garantía 100% libre de réplicas.
+              </p>
+            </div>
+          )}
 
           {/* Selector de Colorway (si hay más de 1 color) */}
           {availableColors.length > 1 && (

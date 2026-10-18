@@ -4,8 +4,15 @@ import ProductFormClient from "@/components/admin/ProductFormClient";
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminProductPage({ params }: { params: { id: string } }) {
+export default async function AdminProductPage({ 
+  params,
+  searchParams 
+}: { 
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ [key: string]: string | undefined }>;
+}) {
   const { id } = await params;
+  const sParams = searchParams ? await searchParams : {};
   const isNew = id === 'new';
 
   let product = null;
@@ -26,6 +33,23 @@ export default async function AdminProductPage({ params }: { params: { id: strin
   const uiCategories = categories.map(c => ({ id: c.id, name: c.name }));
   const uiBrands = brands.map(b => ({ id: b.id, name: b.name }));
 
+  let tradeInData: any = null;
+  if (product?.metaTitle === 'TRADE_IN' && product?.metaDescription) {
+    try {
+      tradeInData = JSON.parse(product.metaDescription);
+    } catch {
+      tradeInData = { conditionGrade: product.metaDescription };
+    }
+  } else if (isNew && sParams.tradeIn === 'true') {
+    tradeInData = {
+      conditionGrade: sParams.grade || "9.5/10 - Excelente Estado",
+      boxCondition: "original_box",
+      includedAccessories: "Agujetas de fábrica, Pasaporte NFC Urbiko",
+      verifiedEpc: sParams.epc || "",
+      serialNumber: sParams.serial || ""
+    };
+  }
+
   const uiProduct = product ? {
     id: product.id,
     name: product.name,
@@ -33,11 +57,28 @@ export default async function AdminProductPage({ params }: { params: { id: strin
     styleCode: product.styleCode || "",
     description: product.description || "",
     basePriceCents: product.basePriceCents,
+    compareAtPriceCents: product.compareAtPriceCents,
     categoryId: product.categoryId,
     brandId: product.brandId,
     status: product.status,
     isFeatured: product.isFeatured || false,
-  } : null;
+    isTradeIn: product.metaTitle === 'TRADE_IN',
+    tradeInData
+  } : (isNew && sParams.tradeIn === 'true' ? {
+    id: undefined,
+    name: sParams.name ? `${sParams.name} (Trade-In)` : "",
+    slug: sParams.name ? `${sParams.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-tradein-${Date.now().toString().slice(-4)}` : "",
+    styleCode: sParams.serial || "",
+    description: `Par físico autenticado y verificado en mostrador Urbiko mediante protocolo NFC/RFID. Incluye pasaporte digital oficial.`,
+    basePriceCents: 0,
+    compareAtPriceCents: null,
+    categoryId: categories[0]?.id || "",
+    brandId: brands[0]?.id || "",
+    status: "draft",
+    isFeatured: false,
+    isTradeIn: true,
+    tradeInData
+  } : null);
 
   const uiImages = productImages.map(img => ({
     id: img.id,
@@ -47,13 +88,23 @@ export default async function AdminProductPage({ params }: { params: { id: strin
     sortOrder: img.sortOrder
   }));
 
-  const uiVariants = variants.map(v => ({
+  let uiVariants = variants.map(v => ({
     id: v.id,
     sku: v.sku,
     colorName: v.colorName,
     sizeUs: String(v.sizeUs),
     priceCents: v.priceCents
   }));
+
+  if (isNew && sParams.tradeIn === 'true' && uiVariants.length === 0) {
+    uiVariants = [{
+      id: undefined as any,
+      sku: sParams.serial ? `TRD-${sParams.serial}` : `TRD-${Date.now().toString().slice(-6)}`,
+      colorName: sParams.color || "Original",
+      sizeUs: sParams.size || "8.5",
+      priceCents: null
+    }];
+  }
 
   return (
     <div className="p-4 md:p-8 max-w-4xl mx-auto">

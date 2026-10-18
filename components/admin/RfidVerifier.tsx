@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { verifyRfidTag } from "@/app/actions/rfid";
 import { 
   ShieldCheck, 
@@ -17,7 +18,8 @@ import {
   Cpu, 
   Sparkles,
   Search,
-  RotateCcw
+  RotateCcw,
+  PackagePlus
 } from "lucide-react";
 
 export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }) {
@@ -328,10 +330,19 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
               </div>
             </div>
 
-            {/* Trade-In Decision Banner */}
-            <div className="p-3 bg-emerald-500/10 border-l-2 border-emerald-500 rounded-sm flex items-center gap-2.5 text-xs font-mono text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-400" />
-              <span><strong>Apto para Trade-In:</strong> Pasaporte digital vigente sin reportes de siniestro.</span>
+            {/* Trade-In Decision Banner & Action */}
+            <div className="p-3.5 bg-emerald-500/10 border-l-2 border-emerald-500 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-emerald-300">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-400" />
+                <span><strong>Apto para Trade-In:</strong> Pasaporte digital vigente sin reportes de siniestro.</span>
+              </div>
+              <Link
+                href={`/admin/catalog/products/new?tradeIn=true&epc=${result.data?.tag?.epc || ''}&name=${encodeURIComponent(result.data?.product?.name || '')}&color=${encodeURIComponent(result.data?.product?.colorName || '')}&size=${encodeURIComponent(result.data?.product?.sizeUs || '')}&serial=${encodeURIComponent(result.data?.product?.serialNumber || '')}`}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] rounded-sm transition-all uppercase tracking-wider font-mono shadow-[0_0_15px_rgba(245,158,11,0.2)] shrink-0"
+              >
+                <PackagePlus className="w-3.5 h-3.5" />
+                Catalogar como Trade-In
+              </Link>
             </div>
           </div>
 
