@@ -21,9 +21,13 @@ export default async function AdminCatalogPage() {
   const uiProducts = products.map((p: any) => ({
     id: p.id,
     name: p.name,
-    sku: p.sku,
+    sku: p.styleCode || p.sku || 'S/N',
     basePriceCents: p.basePriceCents,
     status: p.status,
+    categoryId: p.categoryId,
+    brandId: p.brandId,
+    metaTitle: p.metaTitle,
+    metaDescription: p.metaDescription,
     categoryName: p.category?.name || 'N/A',
     brandName: p.brand?.name || 'N/A',
   }));

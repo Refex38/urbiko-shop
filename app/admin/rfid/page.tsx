@@ -31,6 +31,7 @@ function toIsoString(val: any): string | null {
 export default async function AdminRfidPage() {
   const rawVariants = await db.orm.public.ProductVariants
     .include('product', p => p.include('productImages'))
+    .orderBy(v => v.createdAt.desc())
     .all();
 
   const variants = rawVariants.map((v: any) => {
@@ -55,6 +56,7 @@ export default async function AdminRfidPage() {
       .include('variant', v => v.include('product', p => p.include('productImages')))
       .include('orderItemUnits', u => u.include('unit', un => un.include('rfidTags')))
     )
+    .orderBy(o => o.createdAt.desc())
     .all();
 
   const pendingOrderItems: any[] = [];

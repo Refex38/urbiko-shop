@@ -42,6 +42,10 @@ export default function CatalogAdminClient({
   const [productPage, setProductPage] = useState(1);
   const [productPageSize, setProductPageSize] = useState(10);
 
+  const tradeInCount = useMemo(() => {
+    return products.filter((p) => p.metaTitle?.toUpperCase() === 'TRADE_IN' || (Boolean(p.metaDescription) && p.metaDescription.includes('conditionGrade'))).length;
+  }, [products]);
+
   // --- Categories filters & pagination state ---
   const [catSearch, setCatSearch] = useState("");
   const [catPage, setCatPage] = useState(1);
@@ -78,7 +82,9 @@ export default function CatalogAdminClient({
       let matchStatus = true;
       if (selectedStatus === "active") matchStatus = p.status === "active";
       else if (selectedStatus === "inactive") matchStatus = p.status === "inactive" || p.status === "archived";
-      else if (selectedStatus === "tradein") matchStatus = p.metaTitle === "TRADE_IN";
+      else if (selectedStatus === "tradein") {
+        matchStatus = p.metaTitle?.toUpperCase() === "TRADE_IN" || (Boolean(p.metaDescription) && p.metaDescription.includes("conditionGrade"));
+      }
 
       return matchSearch && matchCategory && matchBrand && matchStatus;
     });
@@ -342,7 +348,7 @@ export default function CatalogAdminClient({
                       <option value="all">Estado: Todos</option>
                       <option value="active">Solo Activos</option>
                       <option value="inactive">Inactivos / Archivados</option>
-                      <option value="tradein">Trade-In Recompra</option>
+                      <option value="tradein">Trade-In Recompra {tradeInCount > 0 ? `(${tradeInCount})` : ''}</option>
                     </select>
                   </div>
 
@@ -401,7 +407,7 @@ export default function CatalogAdminClient({
                   <tbody className="divide-y divide-[#1e1e1e] bg-[#050505]">
                     {paginatedProducts.map((p) => {
                       const isDeleting = deletingId === p.id;
-                      const isTradeIn = p.metaTitle === 'TRADE_IN';
+                      const isTradeIn = p.metaTitle?.toUpperCase() === 'TRADE_IN' || (Boolean(p.metaDescription) && p.metaDescription.includes('conditionGrade'));
 
                       return (
                         <tr key={p.id} className="hover:bg-[#141414] transition-colors">

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { db } from "@/src/prisma/db";
-import { 
-  RefreshCw, 
-  ShieldCheck, 
-  SmartphoneNfc, 
-  Sparkles, 
-  ArrowRight, 
-  CheckCircle2, 
-  CircleDollarSign, 
+import {
+  RefreshCw,
+  ShieldCheck,
+  SmartphoneNfc,
+  Sparkles,
+  ArrowRight,
+  CheckCircle2,
+  CircleDollarSign,
   HelpCircle,
   PackageCheck,
   Zap,
@@ -29,8 +29,8 @@ export default async function TradeInPage() {
 
   const tradeInProducts = tradeInProductsRaw.map((p: any) => {
     const img = p.productImages?.find((i: any) => i.isPrimary) || p.productImages?.[0];
-    const imageUrl = img 
-      ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` 
+    const imageUrl = img
+      ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}`
       : '/images/sneaker-1.webp';
 
     let conditionGrade = null;
@@ -134,7 +134,7 @@ export default async function TradeInPage() {
                 2. Oferta Inmediata
               </h3>
               <p className="text-xs font-mono text-gray-400 leading-relaxed">
-                Recibe saldo a favor en tienda (Store Credit) con hasta un +15% de bonus sobre el efectivo, o solicita transferencia bancaria SPEI directa en menos de 10 minutos.
+                Recibe saldo a favor en tienda (Store Credit) con hasta un +5% de bonus sobre el efectivo, o solicita transferencia bancaria SPEI directa en menos de 10 minutos.
               </p>
             </div>
 
