@@ -119,10 +119,10 @@ export default async function TradeInPage() {
                 <SmartphoneNfc className="w-6 h-6" />
               </div>
               <h3 className="text-lg font-heading font-extrabold uppercase text-white tracking-wider">
-                1. Inspección & NFC Scan
+                1. Inspección Presencial en Tienda & NFC Scan
               </h3>
               <p className="text-xs font-mono text-gray-400 leading-relaxed">
-                Trae tu calzado o envíalo por paquetería. Nuestros técnicos escanean el chip NFC o autentican la silueta en mostrador verificando que no tenga reportes de siniestro o falsificación.
+                Presenta tu calzado físico en nuestra única tienda en San Luis Potosí (Av. Venustiano Carranza #777). Nuestros técnicos escanean el chip NFC y autentican la silueta en mostrador verificando el estado y autenticidad del calzado en tiempo real.
               </p>
             </div>
 
@@ -206,7 +206,7 @@ export default async function TradeInPage() {
             Preguntas Frecuentes sobre Trade-In
           </h2>
           <p className="text-xs font-mono text-gray-400 mt-2">
-            Todo lo que necesitas saber antes de traer o enviar tus sneakers.
+            Todo lo que necesitas saber antes de traer tus sneakers a nuestra tienda.
           </p>
         </div>
 
@@ -222,15 +222,15 @@ export default async function TradeInPage() {
             },
             {
               q: "¿Cómo funciona el bono por Pasaporte NFC Urbiko?",
-              a: "Si el calzado fue comprado previamente en Urbiko y conserva su chip NFC original activo, el proceso de autenticación es instantáneo y te otorgamos un +10% extra en crédito de tienda sobre la valuación."
+              a: "Si el calzado fue comprado previamente en Urbiko y conserva su chip NFC original activo, el proceso de autenticación es instantáneo y te otorgamos un +5% extra en crédito de tienda sobre la valuación."
             },
             {
               q: "¿Puedo recibir dinero en efectivo en lugar de crédito en tienda?",
               a: "Sí. Ofrecemos pago directo en efectivo o transferencia interbancaria SPEI. Sin embargo, si eliges Crédito en Tienda Urbiko (Store Credit), recibes aproximadamente un 15% más de valor para comprar cualquier par del catálogo."
             },
             {
-              q: "¿Vivo fuera de la CDMX, cómo puedo hacer Trade-In?",
-              a: "Genera tu folio en el cotizador y selecciona 'Envío por Paquetería'. Te facilitamos una guía de envío asegurada. Una vez que el par llega a nuestro laboratorio y pasa la inspección física, liberamos tu pago o crédito el mismo día."
+              q: "¿Puedo enviar mis sneakers por paquetería o hacer Trade-In fuera de San Luis Potosí?",
+              a: "No. El programa de Trade-In de Urbiko opera exclusivamente de manera presencial en nuestra única tienda física en San Luis Potosí, S.L.P. (Av. Venustiano Carranza #777, Col. Tequisquiapan). Es obligatorio presentar el par físico en mostrador para llevar a cabo la autenticación de materiales, inspección de desgaste y lectura de chip NFC frente a ti. Recuerda que los valores arrojados por el cotizador son únicamente referencias estimadas sujetas a la tasación física final."
             }
           ].map((faq, i) => (
             <div key={i} className="card-urbiko rounded-sm p-5 border border-[#262626] bg-[#0c0c0c] space-y-2">

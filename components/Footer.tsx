@@ -49,6 +49,11 @@ export default function Footer() {
                 <Link href="/categories" className="text-gray-400 hover:text-[#44c2cf] transition-colors text-sm">Categorías</Link>
               </li>
               <li>
+                <Link href="/trade-in" className="text-amber-400 hover:text-amber-300 transition-colors text-sm font-semibold flex items-center gap-1.5">
+                  <span>Trade-In & Recompra</span>
+                </Link>
+              </li>
+              <li>
                 <Link href="/passport" className="text-[#44c2cf] hover:text-cyan-300 transition-colors text-sm font-semibold flex items-center gap-1.5">
                   <span>Pasaporte Digital NFC</span>
                 </Link>

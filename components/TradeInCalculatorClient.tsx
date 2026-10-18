@@ -16,7 +16,9 @@ import {
   Calendar,
   X,
   Copy,
-  Check
+  Check,
+  MapPin,
+  AlertTriangle
 } from "lucide-react";
 
 interface PopularModel {
@@ -53,7 +55,6 @@ export default function TradeInCalculatorClient() {
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
   const [clientEmail, setClientEmail] = useState("");
-  const [preferredBranch, setPreferredBranch] = useState("roma_norte");
   const [notes, setNotes] = useState("");
   const [generatedFolio, setGeneratedFolio] = useState<string | null>(null);
   const [copiedFolio, setCopiedFolio] = useState(false);
@@ -88,7 +89,7 @@ export default function TradeInCalculatorClient() {
   const valuation = useMemo(() => {
     const baseMult = conditionMultipliers[condition] || 0.50;
     const boxMult = boxMultipliers[boxState] || 1.0;
-    const nfcBonus = hasUrbikoNfc ? 1.10 : 1.0; // 10% extra credit for verified Urbiko pairs
+    const nfcBonus = hasUrbikoNfc ? 1.05 : 1.0; // 5% extra credit for verified Urbiko pairs
 
     const rawCash = estimatedMarketPrice * baseMult * boxMult;
     const storeCredit = Math.round(rawCash * 1.15 * nfcBonus); // Store credit has +15% base advantage
@@ -265,7 +266,7 @@ export default function TradeInCalculatorClient() {
                     ¿Comprado en Urbiko con Pasaporte NFC?
                   </h4>
                   <p className="text-[11px] font-mono text-gray-400">
-                    Ganas un +10% de bono adicional en Store Credit gracias a la verificación previa.
+                    Ganas un +5% de bono adicional en Store Credit gracias a la verificación previa.
                   </p>
                 </div>
               </div>
@@ -283,7 +284,7 @@ export default function TradeInCalculatorClient() {
           </div>
 
           {/* Columna Derecha: Tarjetas de Valuación */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
             <div className="space-y-4">
               <span className="text-xs font-mono uppercase text-gray-400 block tracking-wider">
                 Valuación Estimada
@@ -338,9 +339,20 @@ export default function TradeInCalculatorClient() {
               <div className="flex justify-between">
                 <span>Bonus NFC Urbiko:</span>
                 <span className={hasUrbikoNfc ? 'text-[#44c2cf]' : 'text-gray-500'}>
-                  {hasUrbikoNfc ? 'Activo (+10%)' : 'Inactivo'}
+                  {hasUrbikoNfc ? 'Activo (+5%)' : 'Inactivo'}
                 </span>
               </div>
+            </div>
+
+            {/* Cláusula de Valuación de Referencia */}
+            <div className="p-3.5 bg-[#121212] border-l-2 border-amber-500 rounded-sm space-y-1.5">
+              <div className="flex items-center gap-1.5 text-amber-400 font-bold uppercase tracking-wider text-[11px] font-mono">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>Cláusula de Valuación Informativa</span>
+              </div>
+              <p className="text-[11px] font-mono text-gray-400 leading-relaxed">
+                Los valores y cotizaciones generados en este simulador son únicamente estimaciones de referencia. El valor final y definitivo puede variar tras realizar la inspección física, verificación de autenticidad, nivel de desgaste y tasación en el mostrador de nuestra tienda en San Luis Potosí.
+              </p>
             </div>
           </div>
         </div>
@@ -352,15 +364,30 @@ export default function TradeInCalculatorClient() {
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-[#44c2cf]" />
             <h3 className="text-lg font-bold font-heading uppercase tracking-wider text-white">
-              Paso Final: Agenda tu Inspección de Trade-In
+              Paso Final: Genera tu Folio de Presentación en Tienda
             </h3>
           </div>
           <p className="text-xs font-mono text-gray-400 mt-1">
-            Genera tu folio oficial para acudir a sucursal o enviar tu calzado por paquetería asegurada.
+            El Trade-In se realiza únicamente de forma presencial. Es indispensable presentar el par físico en nuestra tienda de San Luis Potosí.
           </p>
         </div>
 
         <form onSubmit={handleGenerateFolio} className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          <div className="md:col-span-3 p-4 bg-[#141414] border border-[#262626] rounded-sm flex items-start gap-3">
+            <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs font-mono">
+              <span className="text-white font-bold block uppercase tracking-wider">
+                Única Tienda Física Autorizada — San Luis Potosí, S.L.P.
+              </span>
+              <span className="text-gray-300 block mt-0.5">
+                Av. Venustiano Carranza #777, Col. Tequisquiapan, CP 78250, San Luis Potosí, S.L.P.
+              </span>
+              <span className="text-amber-400/90 text-[11px] block mt-1 font-semibold">
+                * Importante: El proceso de Trade-In no se realiza por paquetería ni en otras ciudades. Debes presentar el calzado físicamente en mostrador para la autenticación NFC y tasación definitiva.
+              </span>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Nombre Completo</label>
             <input
@@ -380,7 +407,7 @@ export default function TradeInCalculatorClient() {
               type="tel"
               value={clientPhone}
               onChange={e => setClientPhone(e.target.value)}
-              placeholder="Ej: 55 1234 5678"
+              placeholder="Ej: 444 123 4567"
               className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
             />
           </div>
@@ -397,26 +424,13 @@ export default function TradeInCalculatorClient() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Método de Entrega</label>
-            <select
-              value={preferredBranch}
-              onChange={e => setPreferredBranch(e.target.value)}
-              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
-            >
-              <option value="roma_norte">Sucursal Matriz (Roma Norte, CDMX)</option>
-              <option value="polanco">Sucursal Boutique (Polanco, CDMX)</option>
-              <option value="shipping">Envío por Paquetería Asegurada (Resto del país)</option>
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Notas adicionales del par (Colorway, accesorios, etc.)</label>
+          <div className="md:col-span-3">
+            <label className="block text-xs font-mono uppercase text-gray-400 mb-1.5">Notas adicionales del calzado (Colorway, accesorios, detalles)</label>
             <input
               type="text"
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              placeholder="Ej: Incluye agujetas moradas extras, suela lavada."
+              placeholder="Ej: Incluye caja original y agujetas extras. Comprado originalmente en tienda."
               className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] rounded-sm p-3 text-white text-xs font-mono outline-none"
             />
           </div>
@@ -427,7 +441,7 @@ export default function TradeInCalculatorClient() {
               className="btn-primary w-full py-4 text-xs font-mono uppercase font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(68,194,207,0.2)]"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>Generar Folio de Trade-In Oficial</span>
+              <span>Generar Folio de Presentación en Tienda</span>
             </button>
           </div>
         </form>
@@ -459,7 +473,7 @@ export default function TradeInCalculatorClient() {
                   ¡Folio de Trade-In Generado!
                 </h3>
                 <p className="text-xs font-mono text-gray-400">
-                  Presenta este folio en mostrador para la lectura de chip y recepción de tu calzado.
+                  Presenta este folio en el mostrador de nuestra tienda para la lectura de chip y tasación física de tu calzado.
                 </p>
               </div>
 
@@ -496,11 +510,12 @@ export default function TradeInCalculatorClient() {
                   <span className="text-emerald-400 font-bold">${valuation.cashPayout.toLocaleString()} MXN</span>
                 </div>
                 <div className="flex justify-between text-gray-400">
-                  <span>Sucursal de Entrega:</span>
-                  <span className="text-gray-200">
-                    {preferredBranch === 'roma_norte' ? 'Roma Norte' : (preferredBranch === 'polanco' ? 'Polanco' : 'Paquetería')}
-                  </span>
+                  <span>Punto de Recepción:</span>
+                  <span className="text-white font-bold">Única Tienda SLP (Av. Carranza #777)</span>
                 </div>
+                <p className="text-[10px] font-mono text-gray-500 border-t border-[#1f1f1f] pt-2 italic leading-relaxed">
+                  * Cláusula de tasación: El valor final puede variar tras la inspección física, comprobación de desgaste y escaneo NFC en el mostrador de nuestra tienda en San Luis Potosí.
+                </p>
               </div>
 
               <div className="pt-2 flex flex-col sm:flex-row gap-3">
