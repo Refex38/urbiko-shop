@@ -111,14 +111,15 @@ graph TD
 ## 5. Database Design
 
 ### 5.1 Entity-Relationship Overview
-The database enforces strict transactional integrity across 30+ relational tables:
+The database enforces strict transactional integrity across 23 lean, fully active relational tables (after removing dead initial prototyping tables):
 
 ```mermaid
 erDiagram
   PROFILES ||--o{ ADDRESSES : owns
-  PROFILES ||--o{ CARDS : saves
   PROFILES ||--o{ ORDERS : places
-  PROFILES ||--o{ POINTS_LEDGER : accumulates
+  PROFILES ||--o{ LOYALTY_POINTS_LEDGER : accumulates
+  PROFILES ||--o{ CARTS : owns
+  PROFILES ||--o{ WISHLIST_ITEMS : saves
   
   BRANDS ||--o{ PRODUCTS : categorizes
   CATEGORIES ||--o{ PRODUCTS : categorizes
@@ -129,25 +130,45 @@ erDiagram
   PRODUCT_VARIANTS ||--o{ INVENTORY_UNITS : physical_pairs
   INVENTORY_UNITS ||--o| RFID_TAGS : bound_to_tag
   
+  CARTS ||--o{ CART_ITEMS : contains
+  CHECKOUT_SESSIONS ||--o{ INVENTORY_RESERVATIONS : holds_stock
+  
   ORDERS ||--o{ ORDER_ITEMS : contains
   ORDER_ITEMS ||--o{ ORDER_ITEM_UNITS : assigns_physical_unit
   INVENTORY_UNITS ||--o| ORDER_ITEM_UNITS : fulfilled_in
-  
+  ORDERS ||--o{ ORDER_STATUS_HISTORY : status_audited_by_trigger
   ORDERS ||--o{ PAYMENTS : paid_via
-  PAYMENTS ||--o{ PAYMENT_TRANSACTIONS : processes
+  PAYMENTS ||--o{ PAYMENT_WEBHOOK_EVENTS : verifies_events
   
   AUDIT_LOGS }o--|| PROFILES : audited_by
 ```
 
-### 5.2 Core Table Specifications
+### 5.2 Core Table Specifications (23 Active Tables)
 * **`profiles`:** 1:1 extension of `auth.users`, storing `role` (`'customer' | 'admin'`), name, email, phone, and loyalty points balance.
+* **`addresses`:** Customer shipping and delivery addresses.
+* **`brands` & `categories`:** Sneaker brands and classification taxonomy (Basketball, Lifestyle, Running, Skate, Classic).
 * **`products` & `product_variants`:** Multi-variant catalog where each product contains variants categorized by US shoe size (`sizeUs`), color, and barcode SKU.
+* **`product_images`:** Supabase CDN storage image paths with primary display flags.
+* **`locations`:** Warehouse locations (`ALM-01`).
 * **`inventory_levels` & `inventory_units`:** Dual-tier inventory. `inventory_levels` tracks aggregate on-hand and reserved counts per variant. `inventory_units` tracks each individual physical shoe with a unique serial number (`URB-XXXX-XXXX`).
+* **`inventory_reservations`:** Anti-overselling temporary stock holds released automatically by `release_expired_checkouts()`.
 * **`rfid_tags`:** Tracks factory NFC/RFID UIDs (24 hex characters), protocol (`NFC_HF`), status (`active`, `deactivated`, `lost`, `damaged`), binding timestamps, and audit links.
+* **`carts` & `cart_items`:** Persistent user shopping carts.
+* **`checkout_sessions`:** Stripe checkout session tracking, totals, and expiration timestamps.
 * **`orders`, `order_items`, `order_item_units`:** Tracks purchase orders and binds specific physical pairs (`order_item_units`) to the customer's line item during warehouse preparation.
-* **`points_ledger`:** Immutable double-entry ledger tracking all point credits and debits with transactional reasons (`PURCHASE_EARNED`, `CHECKOUT_REDEEMED`, `ADMIN_ADJUSTMENT`, `REFUND`).
+* **`order_status_history`:** Automated transition ledger maintained by PostgreSQL database trigger `trg_orders_status_history`.
+* **`payments` & `payment_webhook_events`:** Stripe payments and webhook idempotency replay protection.
+* **`loyalty_points_ledger`:** Immutable double-entry ledger tracking all point credits and debits with transactional reasons (`PURCHASE_EARNED`, `CHECKOUT_REDEEMED`, `ADMIN_ADJUSTMENT`, `REFUND`).
 * **`audit_logs`:** System-wide traceability recording actor ID, action type, entity type, entity ID, and previous/new JSON snapshots.
-* **`checkout_sessions` & `inventory_reservations`:** Anti-overselling tables holding temporary stock reservations during the Stripe checkout window.
+* **`wishlist_items`:** Customer sneaker favorites.
+
+### 5.3 Deprecated & Dropped Tables (Database Cleanup)
+The initial prototyping schema contained 19 unused tables which were audited and safely dropped after verifying zero dependencies:
+* **Procurement:** `suppliers`, `purchase_orders`, `purchase_order_items`.
+* **Shipment & Carrier:** `shipments`, `shipment_items`, `shipping_methods`.
+* **Returns & Refunds:** `returns`, `return_items`, `refunds`.
+* **Unused RFID Overhead Batching:** `rfid_readers`, `rfid_read_events`, `rfid_inventory_counts`, `rfid_inventory_count_items`.
+* **Deprecated Promos & Legacy Payment:** `coupons`, `coupon_redemptions`, `idempotency_keys`, `saved_payment_methods`, `payment_transactions`, `inventory_movements`, `reviews`.
 
 ---
 
