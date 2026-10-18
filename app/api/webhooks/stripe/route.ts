@@ -1,6 +1,7 @@
 import { db } from "@/src/prisma/db";
 import { stripe } from "@/utils/stripe";
 import { NextRequest, NextResponse } from "next/server";
+import { getPgPool } from "@/utils/pg-pool";
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -60,11 +61,60 @@ export async function POST(req: NextRequest) {
       shippingCents: checkoutSession.shippingCents,
       taxCents: 0,
       discountCents: checkoutSession.discountCents ?? 0,
+      pointsRedeemed: (checkoutSession as any).pointsRedeemed ?? 0,
+      pointsDiscountCents: (checkoutSession as any).pointsDiscountCents ?? 0,
       totalCents: checkoutSession.totalCents,
       status: 'ready_for_pickup',
       paymentStatus: 'paid',
       fulfillmentStatus: 'unfulfilled',
     });
+
+    // If points were redeemed, deduct them atomically from the user's balance and record in ledger
+    const pointsToDeduct = (checkoutSession as any).pointsRedeemed ?? 0;
+    if (pointsToDeduct > 0 && checkoutSession.userId) {
+      const pool = getPgPool();
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const userRes = await client.query(
+          `SELECT points_balance FROM public.profiles WHERE id = $1 FOR UPDATE`,
+          [checkoutSession.userId]
+        );
+        const currentBal = Number(userRes.rows[0]?.points_balance) || 0;
+        const newBal = Math.max(0, currentBal - pointsToDeduct);
+
+        await client.query(
+          `UPDATE public.profiles SET points_balance = $1, updated_at = now() WHERE id = $2`,
+          [newBal, checkoutSession.userId]
+        );
+
+        await client.query(
+          `INSERT INTO public.loyalty_points_ledger 
+            (user_id, amount, balance_after, transaction_type, order_id, reason, metadata)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [
+            checkoutSession.userId,
+            -pointsToDeduct,
+            newBal,
+            'PURCHASE_REDEEM',
+            order.id,
+            `Redención de puntos en Pedido #${String(order.orderNumber)}`,
+            JSON.stringify({
+              orderId: order.id,
+              orderNumber: String(order.orderNumber),
+              discountCents: (checkoutSession as any).pointsDiscountCents ?? 0,
+              checkoutSessionId
+            })
+          ]
+        );
+        await client.query("COMMIT");
+      } catch (ptsErr) {
+        await client.query("ROLLBACK");
+        console.error("Error al deducir puntos en webhook de Stripe:", ptsErr);
+      } finally {
+        client.release();
+      }
+    }
 
     await db.orm.public.Payments.create({
       orderId: order.id,

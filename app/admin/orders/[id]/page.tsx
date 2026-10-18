@@ -272,6 +272,12 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
                   <span className="uppercase">Subtotal</span>
                   <span>${(order.subtotalCents / 100).toFixed(2)}</span>
                 </div>
+                {((order as any).pointsRedeemed || 0) > 0 && (
+                  <div className="flex justify-between text-[#44c2cf]">
+                    <span className="uppercase">Descuento Puntos Urbiko ({(order as any).pointsRedeemed} pts)</span>
+                    <span className="font-bold">-${(((order as any).pointsDiscountCents || 0) / 100).toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="pt-3 mt-3 border-t border-[#262626] flex justify-between items-center">
                   <span className="text-white font-heading font-bold text-base sm:text-lg uppercase tracking-wider">Total</span>
                   <span className="text-[#44c2cf] text-2xl font-bold font-mono">${(order.totalCents / 100).toFixed(2)}</span>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
-import { UserX, UserCheck, Search, Filter, ArrowUpDown } from "lucide-react";
+import { UserX, UserCheck, Search, Filter, ArrowUpDown, Coins } from "lucide-react";
+import Link from "next/link";
 import { toggleUserBan } from "@/app/actions/admin";
 import TablePagination from "@/components/admin/TablePagination";
 
@@ -11,6 +12,7 @@ export type UserData = {
   firstName: string | null;
   lastName: string | null;
   role: string;
+  pointsBalance?: number;
   createdAt: Date;
   isBanned: boolean;
 };
@@ -179,6 +181,7 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserData[]
             <tr>
               <th className="px-4 sm:px-6 py-3 font-medium">Usuario</th>
               <th className="px-4 sm:px-6 py-3 font-medium">Rol</th>
+              <th className="px-4 sm:px-6 py-3 font-medium text-right">Puntos</th>
               <th className="px-4 sm:px-6 py-3 font-medium">Estado</th>
               <th className="px-4 sm:px-6 py-3 font-medium hidden sm:table-cell">Registro</th>
               <th className="px-4 sm:px-6 py-3 font-medium text-right">Acciones</th>
@@ -202,6 +205,11 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserData[]
                   </span>
                 </td>
 
+                <td className="px-4 sm:px-6 py-3.5 text-right whitespace-nowrap font-mono text-xs">
+                  <span className="text-[#44c2cf] font-bold">{user.pointsBalance ?? 0}</span>
+                  <span className="text-[10px] text-gray-500 ml-1">pts</span>
+                </td>
+
                 <td className="px-4 sm:px-6 py-3.5 whitespace-nowrap">
                   {user.isBanned ? (
                     <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-mono tracking-wider uppercase bg-red-500/10 text-red-400 border border-red-500/30">
@@ -219,6 +227,15 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserData[]
                 </td>
 
                 <td className="px-4 sm:px-6 py-3.5 text-right whitespace-nowrap">
+                  <Link
+                    href="/admin/points"
+                    className="inline-flex items-center px-2.5 py-1 rounded-sm text-xs font-mono uppercase tracking-wider bg-[#111] hover:bg-[#44c2cf]/10 text-gray-300 hover:text-[#44c2cf] border border-[#262626] hover:border-[#44c2cf]/40 transition-colors mr-2"
+                    title="Asignar o Ajustar Puntos"
+                  >
+                    <Coins className="w-3.5 h-3.5 mr-1 text-[#44c2cf]" />
+                    <span>Puntos</span>
+                  </Link>
+
                   {user.role !== 'admin' && (
                     <button
                       type="button"
@@ -249,7 +266,7 @@ export default function UsersClient({ initialUsers }: { initialUsers: UserData[]
             
             {filteredUsers.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-mono text-xs">
+                <td colSpan={6} className="px-6 py-12 text-center text-gray-500 font-mono text-xs">
                   No se encontraron usuarios con los criterios de búsqueda.
                 </td>
               </tr>

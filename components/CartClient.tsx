@@ -1,8 +1,7 @@
 "use client";
-
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
-import { Trash2, ShoppingBag } from "lucide-react";
+import { Trash2, ShoppingBag, Coins, Sparkles, Check } from "lucide-react";
 import Link from "next/link";
 import { updateCartQuantity, removeFromCart } from "@/app/actions/cart";
 import { createCheckoutSession } from "@/app/actions/checkout";
@@ -20,10 +19,20 @@ type CartItemWithProduct = {
   };
 };
 
-export default function CartClient({ initialItems, error }: { initialItems: CartItemWithProduct[], error?: string }) {
+export default function CartClient({ 
+  initialItems, 
+  error,
+  userPointsBalance = 0
+}: { 
+  initialItems: CartItemWithProduct[]; 
+  error?: string;
+  userPointsBalance?: number;
+}) {
   const [items, setItems] = useState(initialItems);
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [usePoints, setUsePoints] = useState(false);
+  const [pointsToRedeem, setPointsToRedeem] = useState<number>(0);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -56,7 +65,11 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
     return acc + item.product.price * item.quantity;
   }, 0);
   const tax = 0;
-  const total = subtotal + tax;
+
+  const maxRedeemablePoints = Math.min(userPointsBalance, Math.floor(subtotal));
+  const effectivePointsToRedeem = usePoints ? Math.min(Math.max(0, pointsToRedeem), maxRedeemablePoints) : 0;
+  const pointsDiscount = effectivePointsToRedeem;
+  const total = Math.max(0, subtotal + tax - pointsDiscount);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative">
@@ -189,11 +202,97 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
             Resumen de tu pedido
           </h2>
 
-          <dl className="mt-6 space-y-4 text-xs font-mono uppercase tracking-wider text-gray-400 relative z-10">
+          {/* Loyalty Points Redemption Box */}
+          <div className="mt-5 relative z-10 p-4 rounded-sm bg-[#0e0e0e] border border-[#262626]">
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <div className="flex items-center gap-2">
+                <Coins className="w-4 h-4 text-[#44c2cf]" />
+                <span className="text-xs font-bold font-heading text-white uppercase tracking-wider">Puntos Urbiko</span>
+              </div>
+              <span className="text-[11px] font-mono text-[#44c2cf] font-bold">
+                {userPointsBalance} pts disponibles
+              </span>
+            </div>
+
+            {userPointsBalance > 0 ? (
+              <div className="space-y-3 mt-3 pt-3 border-t border-[#1f1f1f]">
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={usePoints}
+                    onChange={(e) => {
+                      const willUse = e.target.checked;
+                      setUsePoints(willUse);
+                      if (willUse && pointsToRedeem === 0) {
+                        setPointsToRedeem(maxRedeemablePoints);
+                      }
+                    }}
+                    className="w-4 h-4 rounded-sm bg-[#161616] border-[#333] text-[#44c2cf] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#44c2cf]"
+                  />
+                  <span className="text-xs font-mono text-gray-300">
+                    Aplicar puntos a esta compra (1 pt = $1.00 MXN)
+                  </span>
+                </label>
+
+                {usePoints && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="space-y-2 pt-1"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type="number"
+                          min={1}
+                          max={maxRedeemablePoints}
+                          value={pointsToRedeem || ''}
+                          onChange={(e) => {
+                            const val = parseInt(e.target.value) || 0;
+                            setPointsToRedeem(Math.min(Math.max(0, val), maxRedeemablePoints));
+                          }}
+                          placeholder={`Máx: ${maxRedeemablePoints}`}
+                          className="w-full bg-[#141414] border border-[#333] focus:border-[#44c2cf] text-white px-3 py-1.5 text-xs font-mono rounded-sm outline-none transition-colors"
+                        />
+                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gray-500">
+                          PTS
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPointsToRedeem(maxRedeemablePoints)}
+                        className="px-2.5 py-1.5 bg-[#1f1f1f] hover:bg-[#292929] border border-[#333] hover:border-[#44c2cf] text-[10px] font-mono uppercase text-gray-300 hover:text-white rounded-sm transition-colors whitespace-nowrap"
+                      >
+                        Máximo
+                      </button>
+                    </div>
+                    <p className="text-[10px] font-mono text-gray-500">
+                      Máximo aplicable en este pedido: <span className="text-gray-300 font-bold">{maxRedeemablePoints} pts (${maxRedeemablePoints}.00 MXN)</span>
+                    </p>
+                  </motion.div>
+                )}
+              </div>
+            ) : (
+              <p className="text-[11px] font-mono text-gray-500 mt-1">
+                Aún no tienes puntos acumulados. Recibe puntos en compras presenciales y bonificaciones por Trade-In.
+              </p>
+            )}
+          </div>
+
+          <dl className="mt-6 space-y-3 text-xs font-mono uppercase tracking-wider text-gray-400 relative z-10">
             <div className="flex items-center justify-between">
               <dt>Subtotal</dt>
               <dd className="font-bold text-white">${subtotal.toFixed(2)}</dd>
             </div>
+            {effectivePointsToRedeem > 0 && (
+              <div className="flex items-center justify-between text-[#44c2cf] font-bold">
+                <dt className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Descuento Puntos Urbiko ({effectivePointsToRedeem} pts)</span>
+                </dt>
+                <dd>-${pointsDiscount.toFixed(2)}</dd>
+              </div>
+            )}
             <div className="flex items-center justify-between border-t border-[#262626] pt-3">
               <dt className="flex items-center">Impuestos (IVA Incluido)</dt>
               <dd className="font-bold text-white">$0.00</dd>
@@ -206,13 +305,25 @@ export default function CartClient({ initialItems, error }: { initialItems: Cart
 
           <div className="mt-8 relative z-10">
             <form action={createCheckoutSession}>
+              <input 
+                type="hidden" 
+                name="pointsToRedeem" 
+                value={effectivePointsToRedeem} 
+              />
               <motion.button
                 type="submit"
                 whileTap={{ scale: 0.98 }}
                 disabled={items.length === 0}
                 className="btn-primary w-full py-4 text-xs font-heading font-bold uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Proceder al Pago
+                {total === 0 && effectivePointsToRedeem > 0 ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Confirmar Compra (100% Puntos)</span>
+                  </>
+                ) : (
+                  <span>Proceder al Pago</span>
+                )}
               </motion.button>
             </form>
           </div>

@@ -15,6 +15,7 @@ namespace public {
     preferredSizeUs      Numeric(4, 1)?        @map("preferred_size_us")
     marketingOptIn       Boolean               @default(false) @map("marketing_opt_in")
     isActive             Boolean               @default(true) @map("is_active")
+    pointsBalance        Int                   @default(0) @map("points_balance")
     createdAt            Timestamptz           @default(now()) @map("created_at")
     updatedAt            Timestamptz           @default(now()) @map("updated_at")
     addresses            Addresses[]
@@ -24,6 +25,8 @@ namespace public {
     couponRedemptions    CouponRedemptions[]
     idempotencyKeys      IdempotencyKeys[]
     inventoryMovements   InventoryMovements[]
+    loyaltyPointsLedgerEntries LoyaltyPointsLedger[] @relation("loyalty_points_ledger_user_id_fkey")
+    loyaltyPointsAdminEntries  LoyaltyPointsLedger[] @relation("loyalty_points_ledger_admin_id_fkey")
     orderStatusHistories OrderStatusHistory[]
     orders               Orders[]
     purchaseOrders       PurchaseOrders[]
@@ -287,6 +290,8 @@ namespace public {
     currency              Char(3)                 @default("MXN")
     subtotalCents         Int                     @map("subtotal_cents")
     discountCents         Int                     @default(0) @map("discount_cents")
+    pointsRedeemed        Int                     @default(0) @map("points_redeemed")
+    pointsDiscountCents   Int                     @default(0) @map("points_discount_cents")
     shippingCents         Int                     @default(0) @map("shipping_cents")
     totalCents            Int                     @map("total_cents")
     expiresAt             Timestamptz             @default(dbgenerated("(now() + '00:15:00'::interval)")) @map("expires_at")
@@ -377,6 +382,8 @@ namespace public {
     currency             Char(3)              @default("MXN")
     subtotalCents        Int                  @map("subtotal_cents")
     discountCents        Int                  @default(0) @map("discount_cents")
+    pointsRedeemed       Int                  @default(0) @map("points_redeemed")
+    pointsDiscountCents  Int                  @default(0) @map("points_discount_cents")
     shippingCents        Int                  @default(0) @map("shipping_cents")
     taxCents             Int                  @default(0) @map("tax_cents")
     totalCents           Int                  @map("total_cents")
@@ -393,6 +400,7 @@ namespace public {
     updatedAt            Timestamptz          @default(now()) @map("updated_at")
     couponRedemptions    CouponRedemptions?
     inventoryMovements   InventoryMovements[]
+    loyaltyPointsLedger  LoyaltyPointsLedger[]
     orderItems           OrderItems[]
     orderStatusHistories OrderStatusHistory[]
     payments             Payments[]
@@ -1112,6 +1120,35 @@ namespace public {
     @@index([productId], map: "wishlist_items_product_id_idx")
     @@rls
     @@map("wishlist_items")
+  }
+
+  model LoyaltyPointsLedger {
+    id              Uuid        @id(map: "loyalty_points_ledger_pkey") @default(dbgenerated("gen_random_uuid()"))
+    userId          Uuid        @map("user_id")
+    amount          Int
+    balanceAfter    Int         @map("balance_after")
+    transactionType String      @map("transaction_type")
+    orderId         Uuid?       @map("order_id")
+    reason          String
+    adminId         Uuid?       @map("admin_id")
+    metadata        Jsonb?      @default(dbgenerated("'{}'::jsonb"))
+    createdAt       Timestamptz @default(now()) @map("created_at")
+    admin           Profiles?   @relation("loyalty_points_ledger_admin_id_fkey", fields: [adminId], references: [id], onDelete: SetNull, map: "loyalty_points_ledger_admin_id_fkey", index: false)
+    order           Orders?     @relation(fields: [orderId], references: [id], onDelete: SetNull, map: "loyalty_points_ledger_order_id_fkey", index: false)
+    user            Profiles    @relation("loyalty_points_ledger_user_id_fkey", fields: [userId], references: [id], onDelete: Cascade, map: "loyalty_points_ledger_user_id_fkey")
+
+    @@index([createdAt], map: "loyalty_points_ledger_created_at_idx")
+    @@index([orderId], map: "loyalty_points_ledger_order_id_idx")
+    @@index([userId, createdAt], map: "loyalty_points_ledger_user_id_idx")
+    @@rls
+    @@map("loyalty_points_ledger")
+  }
+
+  policy_select loyalty_points_ledger_select_own {
+    target = LoyaltyPointsLedger
+    roles = [authenticated]
+    using = "(user_id = ( SELECT auth.uid() AS uid))"
+    @@map("loyalty_points_ledger_select_own")
   }
 
   policy_all addresses_all_own {

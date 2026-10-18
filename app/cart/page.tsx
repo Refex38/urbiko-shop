@@ -32,6 +32,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     );
   }
 
+  const userProfile = await db.orm.public.Profiles.where({ id: user.id }).first();
+  const userPointsBalance = Math.max(0, userProfile?.pointsBalance ?? 0);
+
   let cart = await db.orm.public.Carts.where({ userId: user.id, status: 'active' })
     .include('cartItems', q => q.include('variant', v => v.include('product', p => p.include('category').include('productImages'))))
     .first();
@@ -77,5 +80,5 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     };
   });
 
-  return <CartClient initialItems={formattedItems} error={error} />;
+  return <CartClient initialItems={formattedItems} error={error} userPointsBalance={userPointsBalance} />;
 }

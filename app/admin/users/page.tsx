@@ -36,6 +36,7 @@ export default async function AdminUsersPage() {
       firstName: p.firstName,
       lastName: p.lastName,
       role: p.role,
+      pointsBalance: p.pointsBalance ?? 0,
       createdAt: p.createdAt,
       isBanned
     };

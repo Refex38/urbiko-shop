@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4f1e6838396d9a2389f8b00d8789b5ddb19810fd626856e163deb9d7b4d05051'>;
+  StorageHashBase<'3bd1c70e590e1f228c683d1ae9d1476ee0c51f7e96fc4a922eefaf6d4b5b4e0b'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -324,6 +324,8 @@ export type FieldOutputTypes = {
       readonly currency: Char<3>;
       readonly subtotalCents: CodecTypes['pg/int4@1']['output'];
       readonly discountCents: CodecTypes['pg/int4@1']['output'];
+      readonly pointsRedeemed: CodecTypes['pg/int4@1']['output'];
+      readonly pointsDiscountCents: CodecTypes['pg/int4@1']['output'];
       readonly shippingCents: CodecTypes['pg/int4@1']['output'];
       readonly totalCents: CodecTypes['pg/int4@1']['output'];
       readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -448,6 +450,18 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly LoyaltyPointsLedger: {
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly userId: CodecTypes['pg/uuid@1']['output'];
+      readonly amount: CodecTypes['pg/int4@1']['output'];
+      readonly balanceAfter: CodecTypes['pg/int4@1']['output'];
+      readonly transactionType: CodecTypes['pg/text@1']['output'];
+      readonly orderId: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly reason: CodecTypes['pg/text@1']['output'];
+      readonly adminId: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
     readonly OrderItems: {
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly orderId: CodecTypes['pg/uuid@1']['output'];
@@ -481,6 +495,8 @@ export type FieldOutputTypes = {
       readonly currency: Char<3>;
       readonly subtotalCents: CodecTypes['pg/int4@1']['output'];
       readonly discountCents: CodecTypes['pg/int4@1']['output'];
+      readonly pointsRedeemed: CodecTypes['pg/int4@1']['output'];
+      readonly pointsDiscountCents: CodecTypes['pg/int4@1']['output'];
       readonly shippingCents: CodecTypes['pg/int4@1']['output'];
       readonly taxCents: CodecTypes['pg/int4@1']['output'];
       readonly totalCents: CodecTypes['pg/int4@1']['output'];
@@ -615,6 +631,7 @@ export type FieldOutputTypes = {
       readonly preferredSizeUs: Numeric<4, 1> | null;
       readonly marketingOptIn: CodecTypes['pg/bool@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
+      readonly pointsBalance: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
@@ -902,6 +919,8 @@ export type FieldInputTypes = {
       readonly currency: CodecTypes['sql/char@1']['input'];
       readonly subtotalCents: CodecTypes['pg/int4@1']['input'];
       readonly discountCents: CodecTypes['pg/int4@1']['input'];
+      readonly pointsRedeemed: CodecTypes['pg/int4@1']['input'];
+      readonly pointsDiscountCents: CodecTypes['pg/int4@1']['input'];
       readonly shippingCents: CodecTypes['pg/int4@1']['input'];
       readonly totalCents: CodecTypes['pg/int4@1']['input'];
       readonly expiresAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1026,6 +1045,18 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly LoyaltyPointsLedger: {
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly userId: CodecTypes['pg/uuid@1']['input'];
+      readonly amount: CodecTypes['pg/int4@1']['input'];
+      readonly balanceAfter: CodecTypes['pg/int4@1']['input'];
+      readonly transactionType: CodecTypes['pg/text@1']['input'];
+      readonly orderId: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly reason: CodecTypes['pg/text@1']['input'];
+      readonly adminId: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
     readonly OrderItems: {
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly orderId: CodecTypes['pg/uuid@1']['input'];
@@ -1059,6 +1090,8 @@ export type FieldInputTypes = {
       readonly currency: CodecTypes['sql/char@1']['input'];
       readonly subtotalCents: CodecTypes['pg/int4@1']['input'];
       readonly discountCents: CodecTypes['pg/int4@1']['input'];
+      readonly pointsRedeemed: CodecTypes['pg/int4@1']['input'];
+      readonly pointsDiscountCents: CodecTypes['pg/int4@1']['input'];
       readonly shippingCents: CodecTypes['pg/int4@1']['input'];
       readonly taxCents: CodecTypes['pg/int4@1']['input'];
       readonly totalCents: CodecTypes['pg/int4@1']['input'];
@@ -1193,6 +1226,7 @@ export type FieldInputTypes = {
       readonly preferredSizeUs: CodecTypes['pg/numeric@1']['input'] | null;
       readonly marketingOptIn: CodecTypes['pg/bool@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
+      readonly pointsBalance: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
@@ -1479,6 +1513,8 @@ export type StorageColumnTypes = {
       readonly expires_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly idempotency_key: CodecTypes['pg/text@1']['output'];
+      readonly points_discount_cents: CodecTypes['pg/int4@1']['output'];
+      readonly points_redeemed: CodecTypes['pg/int4@1']['output'];
       readonly request_hash: CodecTypes['pg/text@1']['output'];
       readonly shipping_cents: CodecTypes['pg/int4@1']['output'];
       readonly status: CodecTypes['pg/text@1']['output'];
@@ -1604,6 +1640,18 @@ export type StorageColumnTypes = {
       readonly type: CodecTypes['pg/text@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly loyalty_points_ledger: {
+      readonly admin_id: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly amount: CodecTypes['pg/int4@1']['output'];
+      readonly balance_after: CodecTypes['pg/int4@1']['output'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly order_id: CodecTypes['pg/uuid@1']['output'] | null;
+      readonly reason: CodecTypes['pg/text@1']['output'];
+      readonly transaction_type: CodecTypes['pg/text@1']['output'];
+      readonly user_id: CodecTypes['pg/uuid@1']['output'];
+    };
     readonly order_item_units: {
       readonly assigned_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly order_item_id: CodecTypes['pg/uuid@1']['output'];
@@ -1651,6 +1699,8 @@ export type StorageColumnTypes = {
       readonly paid_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly payment_status: CodecTypes['pg/text@1']['output'];
       readonly placed_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly points_discount_cents: CodecTypes['pg/int4@1']['output'];
+      readonly points_redeemed: CodecTypes['pg/int4@1']['output'];
       readonly shipping_address: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly shipping_cents: CodecTypes['pg/int4@1']['output'];
       readonly shipping_method_id: CodecTypes['pg/uuid@1']['output'] | null;
@@ -1770,6 +1820,7 @@ export type StorageColumnTypes = {
       readonly last_name: CodecTypes['pg/text@1']['output'] | null;
       readonly marketing_opt_in: CodecTypes['pg/bool@1']['output'];
       readonly phone: CodecTypes['pg/text@1']['output'] | null;
+      readonly points_balance: CodecTypes['pg/int4@1']['output'];
       readonly preferred_size_us: Numeric<4, 1> | null;
       readonly role: CodecTypes['pg/text@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2057,6 +2108,8 @@ export type StorageColumnInputTypes = {
       readonly expires_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly idempotency_key: CodecTypes['pg/text@1']['input'];
+      readonly points_discount_cents: CodecTypes['pg/int4@1']['input'];
+      readonly points_redeemed: CodecTypes['pg/int4@1']['input'];
       readonly request_hash: CodecTypes['pg/text@1']['input'];
       readonly shipping_cents: CodecTypes['pg/int4@1']['input'];
       readonly status: CodecTypes['pg/text@1']['input'];
@@ -2182,6 +2235,18 @@ export type StorageColumnInputTypes = {
       readonly type: CodecTypes['pg/text@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly loyalty_points_ledger: {
+      readonly admin_id: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly amount: CodecTypes['pg/int4@1']['input'];
+      readonly balance_after: CodecTypes['pg/int4@1']['input'];
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly order_id: CodecTypes['pg/uuid@1']['input'] | null;
+      readonly reason: CodecTypes['pg/text@1']['input'];
+      readonly transaction_type: CodecTypes['pg/text@1']['input'];
+      readonly user_id: CodecTypes['pg/uuid@1']['input'];
+    };
     readonly order_item_units: {
       readonly assigned_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly order_item_id: CodecTypes['pg/uuid@1']['input'];
@@ -2229,6 +2294,8 @@ export type StorageColumnInputTypes = {
       readonly paid_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly payment_status: CodecTypes['pg/text@1']['input'];
       readonly placed_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly points_discount_cents: CodecTypes['pg/int4@1']['input'];
+      readonly points_redeemed: CodecTypes['pg/int4@1']['input'];
       readonly shipping_address: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly shipping_cents: CodecTypes['pg/int4@1']['input'];
       readonly shipping_method_id: CodecTypes['pg/uuid@1']['input'] | null;
@@ -2348,6 +2415,7 @@ export type StorageColumnInputTypes = {
       readonly last_name: CodecTypes['pg/text@1']['input'] | null;
       readonly marketing_opt_in: CodecTypes['pg/bool@1']['input'];
       readonly phone: CodecTypes['pg/text@1']['input'] | null;
+      readonly points_balance: CodecTypes['pg/int4@1']['input'];
       readonly preferred_size_us: CodecTypes['pg/numeric@1']['input'] | null;
       readonly role: CodecTypes['pg/text@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -3215,6 +3283,24 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly discount_cents: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly points_redeemed: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly points_discount_cents: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -4411,6 +4497,138 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly loyalty_points_ledger: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                };
+                readonly user_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly amount: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly balance_after: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                };
+                readonly transaction_type: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly order_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                };
+                readonly reason: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly admin_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                };
+                readonly metadata: {
+                  readonly nativeType: 'jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: "'{}'::jsonb";
+                  };
+                };
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'loyalty_points_ledger_pkey';
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'loyalty_points_ledger_created_at_idx';
+                  readonly columns: readonly ['created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'loyalty_points_ledger_order_id_idx';
+                  readonly columns: readonly ['order_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'loyalty_points_ledger_user_id_idx';
+                  readonly columns: readonly ['user_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'loyalty_points_ledger_user_id_idx_6c952402';
+                  readonly prefix: 'loyalty_points_ledger_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'loyalty_points_ledger';
+                    readonly columns: readonly ['admin_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'loyalty_points_ledger_admin_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'loyalty_points_ledger';
+                    readonly columns: readonly ['order_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'orders';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'loyalty_points_ledger_order_id_fkey';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'loyalty_points_ledger';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'loyalty_points_ledger_user_id_fkey';
+                },
+              ];
+            };
             readonly order_item_units: {
               columns: {
                 readonly order_item_id: {
@@ -4759,6 +4977,24 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly discount_cents: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly points_redeemed: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
+                readonly points_discount_cents: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -5785,6 +6021,15 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                };
+                readonly points_balance: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                 };
                 readonly created_at: {
@@ -7771,6 +8016,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'WishlistItems';
     };
+    readonly loyalty_points_ledger: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LoyaltyPointsLedger';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -8376,6 +8625,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly pointsRedeemed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pointsDiscountCents: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly shippingCents: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -8472,6 +8729,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly subtotalCents: { readonly column: 'subtotal_cents' };
                 readonly discountCents: { readonly column: 'discount_cents' };
+                readonly pointsRedeemed: { readonly column: 'points_redeemed' };
+                readonly pointsDiscountCents: { readonly column: 'points_discount_cents' };
                 readonly shippingCents: { readonly column: 'shipping_cents' };
                 readonly totalCents: { readonly column: 'total_cents' };
                 readonly expiresAt: { readonly column: 'expires_at' };
@@ -9594,6 +9853,104 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly LoyaltyPointsLedger: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly balanceAfter: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly transactionType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly orderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly adminId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly metadata: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly admin: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profiles';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['adminId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly order: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Orders';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['orderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profiles';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'loyalty_points_ledger';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'user_id' };
+                readonly amount: { readonly column: 'amount' };
+                readonly balanceAfter: { readonly column: 'balance_after' };
+                readonly transactionType: { readonly column: 'transaction_type' };
+                readonly orderId: { readonly column: 'order_id' };
+                readonly reason: { readonly column: 'reason' };
+                readonly adminId: { readonly column: 'admin_id' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly createdAt: { readonly column: 'created_at' };
+              };
+            };
+          };
           readonly OrderItems: {
             readonly fields: {
               readonly id: {
@@ -9850,6 +10207,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly pointsRedeemed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly pointsDiscountCents: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly shippingCents: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -9967,6 +10332,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['orderId'];
                 };
               };
+              readonly loyaltyPointsLedger: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LoyaltyPointsLedger';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['orderId'];
+                };
+              };
               readonly orderItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -10072,6 +10448,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly subtotalCents: { readonly column: 'subtotal_cents' };
                 readonly discountCents: { readonly column: 'discount_cents' };
+                readonly pointsRedeemed: { readonly column: 'points_redeemed' };
+                readonly pointsDiscountCents: { readonly column: 'points_discount_cents' };
                 readonly shippingCents: { readonly column: 'shipping_cents' };
                 readonly taxCents: { readonly column: 'tax_cents' };
                 readonly totalCents: { readonly column: 'total_cents' };
@@ -11022,6 +11400,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly pointsBalance: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -11113,6 +11495,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['createdBy'];
+                };
+              };
+              readonly loyaltyPointsAdminEntries: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LoyaltyPointsLedger';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['adminId'];
+                };
+              };
+              readonly loyaltyPointsLedgerEntries: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LoyaltyPointsLedger';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly orderStatusHistories: {
@@ -11230,6 +11634,7 @@ type ContractBase = Omit<
                 readonly preferredSizeUs: { readonly column: 'preferred_size_us' };
                 readonly marketingOptIn: { readonly column: 'marketing_opt_in' };
                 readonly isActive: { readonly column: 'is_active' };
+                readonly pointsBalance: { readonly column: 'points_balance' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };

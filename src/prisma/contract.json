@@ -72,6 +72,10 @@
       "model": "Locations",
       "namespace": "public"
     },
+    "loyalty_points_ledger": {
+      "model": "LoyaltyPointsLedger",
+      "namespace": "public"
+    },
     "order_item_units": {
       "model": "OrderItemUnits",
       "namespace": "public"
@@ -1128,6 +1132,20 @@
                   "kind": "scalar"
                 }
               },
+              "pointsDiscountCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pointsRedeemed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "requestHash": {
                 "nullable": false,
                 "type": {
@@ -1265,6 +1283,12 @@
                 },
                 "idempotencyKey": {
                   "column": "idempotency_key"
+                },
+                "pointsDiscountCents": {
+                  "column": "points_discount_cents"
+                },
+                "pointsRedeemed": {
+                  "column": "points_redeemed"
                 },
                 "requestHash": {
                   "column": "request_hash"
@@ -2970,6 +2994,163 @@
               "table": "locations"
             }
           },
+          "LoyaltyPointsLedger": {
+            "fields": {
+              "adminId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "balanceAfter": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "metadata": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "orderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "transactionType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "admin": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "adminId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profiles",
+                  "namespace": "public"
+                }
+              },
+              "order": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "orderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Orders",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profiles",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "adminId": {
+                  "column": "admin_id"
+                },
+                "amount": {
+                  "column": "amount"
+                },
+                "balanceAfter": {
+                  "column": "balance_after"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "metadata": {
+                  "column": "metadata"
+                },
+                "orderId": {
+                  "column": "order_id"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "transactionType": {
+                  "column": "transaction_type"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "loyalty_points_ledger"
+            }
+          },
           "OrderItemUnits": {
             "fields": {
               "assignedAt": {
@@ -3514,6 +3695,20 @@
                   "kind": "scalar"
                 }
               },
+              "pointsDiscountCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "pointsRedeemed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "shippingAddress": {
                 "nullable": true,
                 "type": {
@@ -3636,6 +3831,21 @@
                 },
                 "to": {
                   "model": "InventoryMovements",
+                  "namespace": "public"
+                }
+              },
+              "loyaltyPointsLedger": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "orderId"
+                  ]
+                },
+                "to": {
+                  "model": "LoyaltyPointsLedger",
                   "namespace": "public"
                 }
               },
@@ -3812,6 +4022,12 @@
                 },
                 "placedAt": {
                   "column": "placed_at"
+                },
+                "pointsDiscountCents": {
+                  "column": "points_discount_cents"
+                },
+                "pointsRedeemed": {
+                  "column": "points_redeemed"
                 },
                 "shippingAddress": {
                   "column": "shipping_address"
@@ -5203,6 +5419,13 @@
                   "kind": "scalar"
                 }
               },
+              "pointsBalance": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "preferredSizeUs": {
                 "nullable": true,
                 "type": {
@@ -5332,6 +5555,36 @@
                 },
                 "to": {
                   "model": "InventoryMovements",
+                  "namespace": "public"
+                }
+              },
+              "loyaltyPointsAdminEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "adminId"
+                  ]
+                },
+                "to": {
+                  "model": "LoyaltyPointsLedger",
+                  "namespace": "public"
+                }
+              },
+              "loyaltyPointsLedgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "LoyaltyPointsLedger",
                   "namespace": "public"
                 }
               },
@@ -5502,6 +5755,9 @@
                 },
                 "phone": {
                   "column": "phone"
+                },
+                "pointsBalance": {
+                  "column": "points_balance"
                 },
                 "preferredSizeUs": {
                   "column": "preferred_size_us"
@@ -8219,6 +8475,18 @@
               "tableName": "product_variants",
               "using": "(is_active AND (EXISTS ( SELECT 1\n   FROM products p\n  WHERE ((p.id = product_variants.product_id) AND (p.status = 'active'::text)))))"
             },
+            "loyalty_points_ledger_select_own": {
+              "kind": "policy",
+              "name": "loyalty_points_ledger_select_own",
+              "namespaceId": "public",
+              "operation": "select",
+              "permissive": true,
+              "roles": [
+                "authenticated"
+              ],
+              "tableName": "loyalty_points_ledger",
+              "using": "(user_id = ( SELECT auth.uid() AS uid))"
+            },
             "order_items_select_own": {
               "kind": "policy",
               "name": "order_items_select_own",
@@ -8462,6 +8730,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "locations"
+            },
+            "loyalty_points_ledger": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "loyalty_points_ledger"
             },
             "order_item_units": {
               "kind": "rls",
@@ -9461,6 +9734,24 @@
                 "idempotency_key": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
+                  "nullable": false
+                },
+                "points_discount_cents": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "points_redeemed": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "request_hash": {
@@ -11033,6 +11324,167 @@
                 }
               ]
             },
+            "loyalty_points_ledger": {
+              "columns": {
+                "admin_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
+                },
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "balance_after": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "metadata": {
+                  "codecId": "pg/jsonb@1",
+                  "default": {
+                    "expression": "'{}'::jsonb",
+                    "kind": "function"
+                  },
+                  "nativeType": "jsonb",
+                  "nullable": true
+                },
+                "order_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "transaction_type": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "loyalty_points_ledger_admin_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "admin_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "loyalty_points_ledger"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "name": "loyalty_points_ledger_order_id_fkey",
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "order_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "loyalty_points_ledger"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "orders"
+                  }
+                },
+                {
+                  "name": "loyalty_points_ledger_user_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "loyalty_points_ledger"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "created_at"
+                  ],
+                  "name": "loyalty_points_ledger_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "order_id"
+                  ],
+                  "name": "loyalty_points_ledger_order_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id",
+                    "created_at"
+                  ],
+                  "name": "loyalty_points_ledger_user_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "loyalty_points_ledger_user_id_idx_6c952402",
+                  "prefix": "loyalty_points_ledger_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "loyalty_points_ledger_pkey"
+              },
+              "uniques": []
+            },
             "order_item_units": {
               "columns": {
                 "assigned_at": {
@@ -11539,6 +11991,24 @@
                     "kind": "function"
                   },
                   "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "points_discount_cents": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "points_redeemed": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
                   "nullable": false
                 },
                 "shipping_address": {
@@ -12826,6 +13296,15 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
+                },
+                "points_balance": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
                 },
                 "preferred_size_us": {
                   "codecId": "pg/numeric@1",
@@ -15243,7 +15722,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4f1e6838396d9a2389f8b00d8789b5ddb19810fd626856e163deb9d7b4d05051"
+    "storageHash": "3bd1c70e590e1f228c683d1ae9d1476ee0c51f7e96fc4a922eefaf6d4b5b4e0b"
   },
   "capabilities": {
     "postgres": {

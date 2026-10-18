@@ -17,6 +17,12 @@ export default async function CheckoutSuccessPage({
       order = await db.orm.public.Orders.where({ checkoutSessionId: sessionId })
         .include('orderItems')
         .first();
+
+      if (!order) {
+        order = await db.orm.public.Orders.where({ id: sessionId })
+          .include('orderItems')
+          .first();
+      }
     } catch (error) {
       console.error("Error fetching order:", error);
     }
@@ -107,9 +113,21 @@ export default async function CheckoutSuccessPage({
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 pt-3 border-t border-[#262626] flex justify-between items-center font-mono">
-                <span className="text-gray-400 text-xs font-bold uppercase">Total Pagado</span>
-                <span className="text-[#44c2cf] text-xl font-bold">${(order.totalCents / 100).toFixed(2)}</span>
+              <div className="mt-4 pt-3 border-t border-[#262626] space-y-1.5 font-mono text-xs">
+                <div className="flex justify-between items-center text-gray-400">
+                  <span className="uppercase">Subtotal</span>
+                  <span>${(order.subtotalCents / 100).toFixed(2)}</span>
+                </div>
+                {(order as any).pointsRedeemed > 0 && (
+                  <div className="flex justify-between items-center text-[#44c2cf]">
+                    <span className="uppercase">Descuento Puntos Urbiko ({(order as any).pointsRedeemed} pts)</span>
+                    <span className="font-bold">-${(((order as any).pointsDiscountCents || 0) / 100).toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between items-center pt-2 border-t border-[#1f1f1f]">
+                  <span className="text-white text-xs font-bold uppercase">Total Pagado</span>
+                  <span className="text-[#44c2cf] text-xl font-bold">${(order.totalCents / 100).toFixed(2)}</span>
+                </div>
               </div>
             </div>
           </div>

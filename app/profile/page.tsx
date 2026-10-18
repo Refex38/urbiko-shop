@@ -2,7 +2,8 @@ import { createClient } from "@/utils/supabase/server";
 import { db } from "@/src/prisma/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Package, MapPin, ExternalLink } from "lucide-react";
+import { Package, MapPin, ExternalLink, Coins, Sparkles, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { getUserPointsSummary } from "@/app/actions/points";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -13,6 +14,7 @@ export default async function ProfilePage() {
   }
 
   const profile = await db.orm.public.Profiles.where({ id: user.id }).first();
+  const { balance: pointsBalance, history: pointsHistory } = await getUserPointsSummary();
 
   const orders = await db.orm.public.Orders
     .where({ userId: user.id })
@@ -39,6 +41,78 @@ export default async function ProfilePage() {
       </div>
 
       <div className="space-y-12">
+        {/* Mis Puntos Urbiko Card */}
+        <section className="card-urbiko rounded-sm p-6 sm:p-8 relative overflow-hidden border border-[#262626]">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#44c2cf]/10 via-transparent to-transparent pointer-events-none" />
+          
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10 pb-6 border-b border-[#222]">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Coins className="w-5 h-5 text-[#44c2cf]" />
+                <h2 className="text-base sm:text-lg font-bold text-white font-heading uppercase tracking-wider">
+                  Mis Puntos Urbiko
+                </h2>
+              </div>
+              <p className="text-xs font-mono text-gray-400 max-w-xl">
+                Canjea tus puntos en el carrito de compra para obtener descuentos directos en pares de tenis (1 pt = $1.00 MXN). Gana más puntos con el programa de Trade-In en tienda.
+              </p>
+            </div>
+
+            <div className="bg-[#0c0c0c] px-6 py-4 rounded-sm border border-[#262626] font-mono text-right shrink-0">
+              <span className="text-[10px] text-gray-500 uppercase tracking-wider block">Saldo Disponible</span>
+              <p className="text-3xl font-black text-[#44c2cf] mt-0.5">
+                {pointsBalance.toLocaleString()} <span className="text-sm font-bold text-gray-300">PTS</span>
+              </p>
+              <p className="text-[11px] text-gray-400 mt-0.5">
+                Equivalente a <strong className="text-white">${pointsBalance.toFixed(2)} MXN</strong>
+              </p>
+            </div>
+          </div>
+
+          {/* Points History Snippet */}
+          <div className="mt-6">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-gray-400 mb-3 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#44c2cf]" />
+              Movimientos Recientes de Puntos
+            </h3>
+
+            {pointsHistory.length === 0 ? (
+              <p className="text-xs font-mono text-gray-500 py-3">
+                No tienes movimientos de puntos registrados aún. Tus puntos aparecerán aquí cuando el personal de tienda te asigne bonificaciones de Trade-In o canjees puntos en compras.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {pointsHistory.slice(0, 5).map((h: any) => {
+                  const isPositive = h.amount > 0;
+                  return (
+                    <div 
+                      key={h.id} 
+                      className="p-3 bg-[#0c0c0c] border border-[#222] rounded-sm flex items-center justify-between gap-4 font-mono text-xs"
+                    >
+                      <div className="truncate">
+                        <p className="text-white font-medium truncate">{h.reason}</p>
+                        <p className="text-[10px] text-gray-500 mt-0.5">
+                          {new Date(h.createdAt).toLocaleDateString("es-MX", { day: 'numeric', month: 'short', year: 'numeric' })}
+                          {h.orderNumber ? ` • Pedido #${h.orderNumber}` : ''}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className={`inline-flex items-center gap-1 font-bold ${
+                          isPositive ? "text-emerald-400" : "text-[#44c2cf]"
+                        }`}>
+                          {isPositive ? <ArrowUpRight className="w-3.5 h-3.5" /> : <ArrowDownRight className="w-3.5 h-3.5" />}
+                          {isPositive ? `+${h.amount}` : h.amount} pts
+                        </span>
+                        <p className="text-[10px] text-gray-500">Saldo: {h.balanceAfter} pts</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
         <section>
           <h2 className="text-lg font-bold text-white mb-6 border-b border-[#262626] pb-3 flex items-center font-heading uppercase tracking-wider">
             <Package className="w-5 h-5 mr-2 text-[#44c2cf]" />
