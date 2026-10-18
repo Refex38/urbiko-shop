@@ -67,15 +67,32 @@ export default async function Home() {
     .limit(6)
     .all();
 
+  const isProductTradeIn = (p: any) =>
+    p?.metaTitle?.toUpperCase() === 'TRADE_IN' ||
+    (typeof p?.metaDescription === 'string' && p.metaDescription.includes('conditionGrade'));
+
   const mapProduct = (p: any) => {
     const img = p.productImages?.find((i: any) => i.isPrimary) || p.productImages?.[0];
     const imageUrl = img ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` : '/images/sneaker-1.webp';
+    const isTradeIn = isProductTradeIn(p);
+    let conditionGrade: string | null = null;
+    if (isTradeIn && p.metaDescription) {
+      try {
+        const parsed = JSON.parse(p.metaDescription);
+        conditionGrade = parsed.conditionGrade || null;
+      } catch {
+        conditionGrade = p.metaDescription;
+      }
+    }
     return {
       id: p.id,
       name: p.name,
       price: p.basePriceCents / 100,
+      compareAtPrice: p.compareAtPriceCents ? p.compareAtPriceCents / 100 : null,
       category: p.category?.name || 'Sneakers',
-      imageUrl
+      imageUrl,
+      isTradeIn,
+      conditionGrade
     };
   };
 
@@ -126,7 +143,18 @@ export default async function Home() {
           <CarouselClient>
             {featured.map((p, idx) => (
               <div key={p.id} className="w-[85vw] sm:w-72 shrink-0 snap-start">
-                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} initialIsWished={wishlistIds.includes(p.id)} />
+                <ProductCard
+                  id={p.id}
+                  name={p.name}
+                  price={p.price}
+                  compareAtPrice={p.compareAtPrice}
+                  category={p.category}
+                  imageUrl={p.imageUrl}
+                  index={idx}
+                  initialIsWished={wishlistIds.includes(p.id)}
+                  isTradeIn={p.isTradeIn}
+                  conditionGrade={p.conditionGrade}
+                />
               </div>
             ))}
           </CarouselClient>
@@ -165,7 +193,18 @@ export default async function Home() {
           <CarouselClient>
             {bestSellers.map((p, idx) => (
               <div key={p.id} className="w-[85vw] sm:w-72 shrink-0 snap-start">
-                <ProductCard id={p.id} name={p.name} price={p.price} category={p.category} imageUrl={p.imageUrl} index={idx} initialIsWished={wishlistIds.includes(p.id)} />
+                <ProductCard
+                  id={p.id}
+                  name={p.name}
+                  price={p.price}
+                  compareAtPrice={p.compareAtPrice}
+                  category={p.category}
+                  imageUrl={p.imageUrl}
+                  index={idx}
+                  initialIsWished={wishlistIds.includes(p.id)}
+                  isTradeIn={p.isTradeIn}
+                  conditionGrade={p.conditionGrade}
+                />
               </div>
             ))}
           </CarouselClient>

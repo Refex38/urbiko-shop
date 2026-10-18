@@ -61,7 +61,7 @@ export default function CatalogFilterClient({
           <div className="space-y-8">
             <div>
               <h3 className="text-white font-bold mb-4 flex items-center text-sm uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 bg-amber-400 mr-2" />
+                <span className="w-1.5 h-1.5 bg-[#44c2cf] mr-2" />
                 Modalidad
               </h3>
               <div className="flex flex-col space-y-2">
@@ -79,10 +79,9 @@ export default function CatalogFilterClient({
                 </button>
                 <button
                   onClick={() => applyFilter('type', 'tradein')}
-                  className={`text-left text-sm transition-colors py-1 flex items-center justify-between ${currentType === 'tradein' ? 'text-amber-400 font-bold' : 'text-gray-400 hover:text-white'}`}
+                  className={`text-left text-sm transition-colors py-1 ${currentType === 'tradein' ? 'text-[#44c2cf] font-bold' : 'text-gray-400 hover:text-white'}`}
                 >
-                  <span>Trade-In Certificado</span>
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                  Trade-In Certificado
                 </button>
               </div>
             </div>
@@ -182,7 +181,7 @@ export default function CatalogFilterClient({
               <div className="flex-1 overflow-y-auto p-6 space-y-8">
                 <div>
                   <h3 className="text-white font-bold mb-4 flex items-center text-sm font-heading uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 bg-amber-400 mr-2" />
+                    <span className="w-1.5 h-1.5 bg-[#44c2cf] mr-2" />
                     Modalidad
                   </h3>
                   <div className="space-y-2">
@@ -212,8 +211,8 @@ export default function CatalogFilterClient({
                       onClick={() => applyFilter('type', 'tradein')}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-sm text-left transition-all text-xs font-mono uppercase tracking-wider ${
                         currentType === 'tradein'
-                          ? 'bg-amber-500/15 border border-amber-500 text-amber-400 font-bold'
-                          : 'bg-[#121212] border border-[#262626] text-gray-400 hover:border-amber-500/40 hover:text-gray-200'
+                          ? 'bg-[#44c2cf]/10 border border-[#44c2cf] text-[#44c2cf] font-bold'
+                          : 'bg-[#121212] border border-[#262626] text-gray-400 hover:border-[#44c2cf]/40 hover:text-gray-200'
                       }`}
                     >
                       <span>Trade-In Certificado</span>

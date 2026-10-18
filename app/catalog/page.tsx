@@ -94,24 +94,6 @@ export default async function Catalog({
         <CatalogFilterClient categories={uiCategories} brands={uiBrands} />
 
         <div className="flex-1">
-          {type === 'tradein' && (
-            <div className="mb-6 p-4 rounded-sm bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-amber-400 font-bold uppercase tracking-wider">
-                  Filtro activo: Sneakers Trade-In Certificados
-                </span>
-                <span className="text-gray-400">({products.length} encontrados)</span>
-              </div>
-              <a
-                href="/catalog"
-                className="text-gray-400 hover:text-white underline uppercase tracking-wider text-[11px]"
-              >
-                Ver todos los productos
-              </a>
-            </div>
-          )}
-
           {products.length === 0 ? (
             <div className="text-center py-16 card-urbiko rounded-sm">
               <p className="text-gray-400 text-sm font-mono uppercase tracking-wider mb-2">Sin coincidencias</p>

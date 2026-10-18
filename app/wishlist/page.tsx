@@ -46,16 +46,36 @@ export default async function WishlistPage() {
             const img = product.productImages?.find((i: any) => i.isPrimary) || product.productImages?.[0];
             const imageUrl = img ? `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${img.storagePath}` : '/images/sneaker-1.webp';
 
+            const isTradeIn = product.metaTitle?.toUpperCase() === 'TRADE_IN' ||
+              (typeof product.metaDescription === 'string' && product.metaDescription.includes('conditionGrade'));
+
+            let conditionGrade: string | null = null;
+            if (isTradeIn && product.metaDescription) {
+              try {
+                const parsed = JSON.parse(product.metaDescription);
+                conditionGrade = parsed.conditionGrade || null;
+              } catch {
+                conditionGrade = product.metaDescription;
+              }
+            }
+
+            const compareAtPrice = product.compareAtPriceCents
+              ? product.compareAtPriceCents / 100
+              : null;
+
             return (
               <ProductCard
                 key={item.productId}
                 id={product.id}
                 name={product.name}
                 price={product.basePriceCents / 100}
+                compareAtPrice={compareAtPrice}
                 imageUrl={imageUrl}
                 category={product.category?.name || 'Categoría'}
                 index={index}
                 initialIsWished={true}
+                isTradeIn={isTradeIn}
+                conditionGrade={conditionGrade}
               />
             );
           })}
