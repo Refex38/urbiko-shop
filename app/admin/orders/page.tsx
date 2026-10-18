@@ -123,17 +123,7 @@ export default async function AdminOrdersPage() {
                       </span>
                     </td>
                     <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <AssignDateForm orderId={order.id} status={order.status} />
-                        {order.status !== 'cancelled' && (
-                          <Link
-                            href={`/admin/orders/deliver?folio=${orderNumStr}`}
-                            className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-[#44c2cf] hover:text-black hover:bg-[#44c2cf] border border-[#44c2cf]/40 rounded-sm transition-colors"
-                          >
-                            Despachar
-                          </Link>
-                        )}
-                      </div>
+                      <AssignDateForm orderId={order.id} orderNumber={orderNumStr} status={order.status} />
                     </td>
                   </tr>
                 );

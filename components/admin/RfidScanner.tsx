@@ -174,8 +174,8 @@ export default function RfidScanner({
               1. Seleccionar Sneaker a Vincular
             </label>
             {selectedVariant && (
-              <span className="text-[11px] font-mono text-[#44c2cf] flex items-center gap-1 uppercase tracking-wider shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5" /> [ LISTO ]
+              <span className="text-[11px] font-mono text-[#44c2cf] flex items-center gap-1 uppercase tracking-wider shrink-0 font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Listo
               </span>
             )}
           </div>
@@ -248,7 +248,7 @@ export default function RfidScanner({
               </span>
               <div className="font-mono text-xs sm:text-sm font-bold text-[#44c2cf] tracking-wider break-all select-all flex flex-col sm:flex-row sm:items-center justify-between gap-1 w-full max-w-full">
                 <span className="break-all">{detectedUid}</span>
-                <span className="text-[10px] text-gray-500 font-mono self-start sm:self-auto shrink-0">[ NFC ]</span>
+                <span className="text-[10px] text-[#44c2cf] font-mono self-start sm:self-auto shrink-0 px-1.5 py-0.5 rounded-sm bg-[#44c2cf]/10 border border-[#44c2cf]/20 font-bold">NFC</span>
               </div>
             </div>
 
@@ -310,7 +310,7 @@ export default function RfidScanner({
 
             <p className="text-gray-300 font-mono text-xs text-center max-w-xs mb-1 font-medium break-words">
               {feedback.type === 'error' ? (
-                <span className="text-red-400">[ERROR]: {feedback.message}</span>
+                <span className="text-red-400">{feedback.message}</span>
               ) : feedback.type === 'success' ? (
                 <span className="text-emerald-400 flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> {feedback.message}

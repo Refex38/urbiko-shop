@@ -71,7 +71,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
               order.status === 'ready_for_pickup' ? 'bg-[#44c2cf]/10 text-[#44c2cf] border-[#44c2cf]/30' :
               'bg-[#121212] text-gray-400 border-[#262626]'
             }`}>
-              {order.status === 'delivered' ? '[ ENTREGADO ]' : order.status === 'cancelled' ? '[ CANCELADO ]' : order.status === 'ready_for_pickup' ? '[ LISTO PARA RECOGER ]' : '[ PROCESANDO ]'}
+              {order.status === 'delivered' ? 'Entregado' : order.status === 'cancelled' ? 'Cancelado' : order.status === 'ready_for_pickup' ? 'Listo para Recoger' : 'Procesando'}
             </span>
           </div>
         </div>

@@ -140,7 +140,7 @@ export default async function DeliverOrderPage({
 
       {errorMsg && (
         <div className="bg-red-500/10 border-l-2 border-red-500 text-red-400 p-4 rounded-sm mb-6 sm:mb-8 font-mono text-xs">
-          [ERROR]: {errorMsg}
+          {errorMsg}
         </div>
       )}
 

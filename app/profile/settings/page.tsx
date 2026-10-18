@@ -48,13 +48,13 @@ export default async function ProfileSettingsPage({ searchParams }: { searchPara
 
           {hasError && (
             <div className="mb-6 bg-red-500/10 border-l-2 border-red-500 text-red-400 p-3 rounded-sm text-xs font-mono">
-              [ERROR]: {decodeURIComponent(params.error!)}
+              {decodeURIComponent(params.error!)}
             </div>
           )}
 
           {hasSuccess && (
             <div className="mb-6 bg-green-500/10 border-l-2 border-emerald-500 text-emerald-400 p-3 rounded-sm text-xs font-mono">
-              [OK]: Perfil actualizado correctamente.
+              Perfil actualizado correctamente.
             </div>
           )}
 
@@ -129,13 +129,13 @@ export default async function ProfileSettingsPage({ searchParams }: { searchPara
 
           {hasPwdError && (
             <div className="mb-6 bg-red-500/10 border-l-2 border-red-500 text-red-400 p-3 rounded-sm text-xs font-mono">
-              [ERROR]: {decodeURIComponent(params.pwd_error!)}
+              {decodeURIComponent(params.pwd_error!)}
             </div>
           )}
 
           {hasPwdSuccess && (
             <div className="mb-6 bg-green-500/10 border-l-2 border-emerald-500 text-emerald-400 p-3 rounded-sm text-xs font-mono">
-              [OK]: Contraseña actualizada exitosamente.
+              Contraseña actualizada exitosamente.
             </div>
           )}
 

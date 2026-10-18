@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <aside className="hidden md:flex w-64 bg-[#0a0a0a] border-r border-[#262626] flex-col sticky top-0 h-screen">
         <div className="p-6 border-b border-[#262626]">
           <h1 className="text-xl font-bold font-heading tracking-wider uppercase text-white">
-            URBIKO <span className="text-[#44c2cf] font-mono text-xs ml-1">[ADMIN]</span>
+            URBIKO <span className="text-[#44c2cf] font-mono text-[10px] ml-1.5 px-1.5 py-0.5 rounded-sm bg-[#44c2cf]/10 border border-[#44c2cf]/20 font-bold">ADMIN</span>
           </h1>
         </div>
 

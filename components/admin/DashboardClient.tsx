@@ -24,7 +24,7 @@ export default function DashboardClient({
           </div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-gray-400 font-mono uppercase tracking-wider text-xs">Ingresos Totales</h3>
-            <span className="font-mono text-[10px] text-[#44c2cf] tracking-widest">[ REV ]</span>
+            <span className="font-mono text-[10px] text-[#44c2cf] tracking-wider px-1.5 py-0.5 rounded-sm bg-[#44c2cf]/10 border border-[#44c2cf]/20 font-bold">REV</span>
           </div>
           <p className="text-2xl sm:text-3xl font-heading font-extrabold text-white font-mono mb-1">
             ${(stats.totalRevenueCents / 100).toFixed(2)}
@@ -40,7 +40,7 @@ export default function DashboardClient({
           </div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-gray-400 font-mono uppercase tracking-wider text-xs">Pendientes</h3>
-            <span className="font-mono text-[10px] text-amber-400 tracking-widest">[ QUEUE ]</span>
+            <span className="font-mono text-[10px] text-amber-400 tracking-wider px-1.5 py-0.5 rounded-sm bg-amber-400/10 border border-amber-400/20 font-bold">QUEUE</span>
           </div>
           <p className="text-2xl sm:text-3xl font-heading font-extrabold text-white mb-1">{stats.pendingOrders}</p>
           <p className="text-[11px] font-mono text-amber-400 flex items-center">
@@ -54,7 +54,7 @@ export default function DashboardClient({
           </div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-gray-400 font-mono uppercase tracking-wider text-xs">Total Pedidos</h3>
-            <span className="font-mono text-[10px] text-purple-400 tracking-widest">[ ORDS ]</span>
+            <span className="font-mono text-[10px] text-purple-400 tracking-wider px-1.5 py-0.5 rounded-sm bg-purple-400/10 border border-purple-400/20 font-bold">ORDS</span>
           </div>
           <p className="text-2xl sm:text-3xl font-heading font-extrabold text-white mb-1">{stats.totalOrders}</p>
           <p className="text-[11px] font-mono text-purple-400 flex items-center">
@@ -68,7 +68,7 @@ export default function DashboardClient({
           </div>
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-gray-400 font-mono uppercase tracking-wider text-xs">Usuarios</h3>
-            <span className="font-mono text-[10px] text-sky-400 tracking-widest">[ USRS ]</span>
+            <span className="font-mono text-[10px] text-sky-400 tracking-wider px-1.5 py-0.5 rounded-sm bg-sky-400/10 border border-sky-400/20 font-bold">USRS</span>
           </div>
           <p className="text-2xl sm:text-3xl font-heading font-extrabold text-white mb-1">{stats.totalUsers}</p>
           <p className="text-[11px] font-mono text-sky-400 flex items-center">

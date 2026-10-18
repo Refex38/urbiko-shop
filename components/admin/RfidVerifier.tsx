@@ -165,7 +165,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
 
             <p className="text-gray-300 font-mono text-xs sm:text-sm text-center max-w-xs font-medium mb-1">
               {verifying ? (
-                <span className="text-emerald-400 animate-pulse">[ VERIFICANDO REGISTRO DIGITAL... ]</span>
+                <span className="text-emerald-400 animate-pulse">Verificando registro digital...</span>
               ) : (
                 "Acerca el calzado al sensor NFC o ingresa su UID"
               )}
@@ -487,7 +487,7 @@ export default function RfidVerifier({ sampleTags = [] }: { sampleTags?: any[] }
       {result.status === 'error' && (
         <div className="p-4 bg-red-950/20 border-l-2 border-red-500 rounded-sm text-center space-y-3 font-mono">
           <XCircle className="w-6 h-6 text-red-400 mx-auto" />
-          <p className="text-xs text-red-300">[ERROR]: {result.message}</p>
+          <p className="text-xs text-red-300">{result.message}</p>
           <button
             type="button"
             onClick={resetVerification}

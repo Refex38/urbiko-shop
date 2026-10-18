@@ -230,7 +230,7 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
             <div className="p-5 sm:p-6">
               <p className="text-xs font-mono text-gray-400 mb-4">Actualiza el estado para habilitar el QR del cliente o certificar la recolección presencial.</p>
               <div className="max-w-md">
-                <AssignDateForm orderId={order.id} status={order.status} />
+                <AssignDateForm orderId={order.id} orderNumber={orderNumStr} status={order.status} />
               </div>
             </div>
           </div>
