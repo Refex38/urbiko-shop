@@ -169,7 +169,7 @@ export async function unassignUnitFromOrderItem(orderItemId: string, unitId: str
 
 export async function verifyAndDeliverOrderWithNfc(
   orderId: string,
-  itemScans: Array<{ orderItemId: string; scannedUid: string }>
+  itemScans: Array<{ orderItemId: string; scannedUid: string; pieceIndex?: number }>
 ) {
   const isAdmin = await verifyAdmin();
   if (!isAdmin) throw new Error("No autorizado");
@@ -193,88 +193,109 @@ export async function verifyAndDeliverOrderWithNfc(
 
     const orderItems = order.orderItems || [];
 
-    // Verify each item has a matching scanned UID
+    // Validar que no se haya escaneado la misma tarjeta NFC para más de un par
+    const cleanedScans = itemScans
+      .filter(s => Boolean(s.scannedUid?.trim()))
+      .map(s => ({
+        ...s,
+        cleanUid: s.scannedUid.trim().toUpperCase().replace(/[^0-9A-F]/g, ''),
+        paddedUid: s.scannedUid.trim().toUpperCase().replace(/[^0-9A-F]/g, '').padEnd(24, '0')
+      }));
+
+    const uniqueUids = new Set(cleanedScans.map(s => s.paddedUid));
+    if (uniqueUids.size < cleanedScans.length) {
+      throw new Error("Cada par físico requiere una tarjeta NFC distinta. No puedes usar la misma tarjeta para entregar varios pares.");
+    }
+
+    // Verify each item and all its pieces
     for (const item of orderItems) {
-      const scan = itemScans.find(s => s.orderItemId === item.id);
-      if (!scan || !scan.scannedUid) {
-        throw new Error(`Falta escanear la tarjeta física para el artículo: ${item.productName} (Talla: ${item.sizeUs})`);
+      const qty: number = Number((item as any).quantity || 1);
+      const scansForItem = cleanedScans.filter(s => s.orderItemId === item.id);
+
+      if (scansForItem.length < qty) {
+        throw new Error(`Faltan escanear ${qty - scansForItem.length} tarjeta(s) física(s) para el artículo: ${item.productName} (Talla: ${item.sizeUs}). Total requeridos: ${qty} pares.`);
       }
 
-      const cleanScanUid = scan.scannedUid.trim().toUpperCase().replace(/[^0-9A-F]/g, '');
-      const paddedScanUid = cleanScanUid.padEnd(24, '0');
+      // Check each piece
+      for (let i = 0; i < qty; i++) {
+        const scan = scansForItem[i];
+        const cleanScanUid = scan.cleanUid;
+        const paddedScanUid = scan.paddedUid;
 
-      let unit = item.orderItemUnits?.[0]?.unit;
+        // Check if there is an assigned unit for this index
+        let unit = item.orderItemUnits?.[i]?.unit;
 
-      if (!unit) {
-        // If not assigned yet in bodega, look up the unit by scanned UID!
-        let tag = await db.orm.public.RfidTags
-          .where({ epc: paddedScanUid })
-          .include('unit')
-          .first();
-
-        if (!tag && cleanScanUid !== paddedScanUid) {
-          tag = await db.orm.public.RfidTags
-            .where({ epc: cleanScanUid })
+        if (!unit) {
+          // If not assigned yet in bodega, look up the unit by scanned UID!
+          let tag = await db.orm.public.RfidTags
+            .where({ epc: paddedScanUid })
             .include('unit')
             .first();
+
+          if (!tag && cleanScanUid !== paddedScanUid) {
+            tag = await db.orm.public.RfidTags
+              .where({ epc: cleanScanUid })
+              .include('unit')
+              .first();
+          }
+
+          if (!tag || !tag.unit) {
+            throw new Error(`La tarjeta NFC escaneada con UID ${cleanScanUid} no está registrada en el sistema Urbiko`);
+          }
+          if (tag.status !== 'active') {
+            throw new Error(`ALERTA ANTIFRAUDE: La tarjeta con UID ${cleanScanUid} está en estatus '${tag.status}' y no puede entregarse`);
+          }
+          if (item.variantId && tag.unit.variantId !== item.variantId) {
+            throw new Error(`INCONSISTENCIA EN MOSTRADOR: La tarjeta escaneada corresponde a otro modelo o talla, no a ${item.productName} (Talla: ${item.sizeUs})`);
+          }
+
+          // Guard: Verificar si este par físico ya fue entregado o vendido previamente
+          if (tag.unit.status === 'delivered' || tag.unit.status === 'sold') {
+            throw new Error(`ALERTA DE SEGURIDAD: Este par físico (S/N: ${tag.unit.serialNumber}) ya fue entregado o vendido previamente a otro cliente.`);
+          }
+
+          // Guard: Verificar si este par físico está reservado para otro pedido diferente
+          const alreadyReserved = await db.orm.public.OrderItemUnits
+            .where({ unitId: String((tag.unit as any).id) })
+            .include('orderItem', q => q.include('order'))
+            .first();
+
+          if (alreadyReserved && alreadyReserved.orderItemId !== item.id) {
+            const otherFolio = (alreadyReserved.orderItem as any)?.order?.orderNumber;
+            throw new Error(`CONFLICTO DE CUSTODIA: Este par físico (S/N: ${tag.unit.serialNumber}) ya se encuentra reservado para el Pedido Folio #${otherFolio || 'otro'}. No puedes entregarlo para este cliente.`);
+          }
+
+          // Link this scanned unit to the order item
+          await (db.orm.public.OrderItemUnits as any).create({
+            orderItemId: String(item.id),
+            unitId: String((tag.unit as any).id),
+            assignedAt: Temporal.Now.instant()
+          });
+          unit = tag.unit as any;
+        } else {
+          // Unit was already prepared in bodega: verify the physical tag matches!
+          const activeTag = unit.rfidTags?.find((t: any) => t.status === 'active') || unit.rfidTags?.[0];
+          if (!activeTag) {
+            throw new Error(`El par asignado ${unit.serialNumber} no tiene un tag NFC registrado`);
+          }
+
+          const tagEpcClean = activeTag.epc.replace(/[^0-9A-F]/g, '').toUpperCase();
+          const matches = tagEpcClean === cleanScanUid ||
+                          tagEpcClean === paddedScanUid ||
+                          cleanScanUid === tagEpcClean.slice(0, cleanScanUid.length) ||
+                          tagEpcClean.startsWith(cleanScanUid);
+
+          if (!matches) {
+            throw new Error(`DISCREPANCIA EN MOSTRADOR: La tarjeta escaneada con UID ${cleanScanUid} no coincide con el par asignado en bodega (UID: ${tagEpcClean} • S/N: ${unit.serialNumber})`);
+          }
         }
 
-        if (!tag || !tag.unit) {
-          throw new Error(`La tarjeta NFC escaneada [${cleanScanUid}] no está registrada en el sistema Urbiko`);
-        }
-        if (tag.status !== 'active') {
-          throw new Error(`¡ALERTA ANTIFRAUDE! La tarjeta [${cleanScanUid}] está en estatus '${tag.status}' y no puede entregarse`);
-        }
-        if (item.variantId && tag.unit.variantId !== item.variantId) {
-          throw new Error(`INCONSISTENCIA EN MOSTRADOR: La tarjeta escaneada corresponde a otro modelo o talla, no a ${item.productName} (Talla: ${item.sizeUs})`);
-        }
-
-        // Guard: Verificar si este par físico ya fue entregado o vendido previamente
-        if (tag.unit.status === 'delivered' || tag.unit.status === 'sold') {
-          throw new Error(`¡ALERTA DE SEGURIDAD! Este par físico (S/N: ${tag.unit.serialNumber}) ya fue entregado o vendido previamente a otro cliente.`);
-        }
-
-        // Guard: Verificar si este par físico está reservado para otro pedido diferente
-        const alreadyReserved = await db.orm.public.OrderItemUnits
-          .where({ unitId: String((tag.unit as any).id) })
-          .include('orderItem', q => q.include('order'))
-          .first();
-
-        if (alreadyReserved && alreadyReserved.orderItemId !== item.id) {
-          const otherFolio = (alreadyReserved.orderItem as any)?.order?.orderNumber;
-          throw new Error(`¡CONFLICTO DE CUSTODIA! Este par físico (S/N: ${tag.unit.serialNumber}) ya se encuentra reservado para el Pedido Folio #${otherFolio || 'otro'}. No puedes entregarlo para este cliente.`);
-        }
-
-        // Link this scanned unit to the order item
-        await (db.orm.public.OrderItemUnits as any).create({
-          orderItemId: String(item.id),
-          unitId: String((tag.unit as any).id),
-          assignedAt: Temporal.Now.instant()
+        // Mark unit as delivered and sold
+        await db.orm.public.InventoryUnits.where({ id: unit.id }).update({
+          status: 'delivered',
+          soldAt: Temporal.Now.instant()
         });
-        unit = tag.unit as any;
-      } else {
-        // Unit was already prepared in bodega: verify the physical tag matches!
-        const activeTag = unit.rfidTags?.find((t: any) => t.status === 'active') || unit.rfidTags?.[0];
-        if (!activeTag) {
-          throw new Error(`El par asignado ${unit.serialNumber} no tiene un tag NFC registrado`);
-        }
-
-        const tagEpcClean = activeTag.epc.replace(/[^0-9A-F]/g, '').toUpperCase();
-        const matches = tagEpcClean === cleanScanUid ||
-                        tagEpcClean === paddedScanUid ||
-                        cleanScanUid === tagEpcClean.slice(0, cleanScanUid.length) ||
-                        tagEpcClean.startsWith(cleanScanUid);
-
-        if (!matches) {
-          throw new Error(`DISCREPANCIA EN MOSTRADOR: La tarjeta escaneada [${cleanScanUid}] no coincide con el par asignado en bodega [${tagEpcClean} - S/N: ${unit.serialNumber}]`);
-        }
       }
-
-      // Mark unit as delivered and sold
-      await db.orm.public.InventoryUnits.where({ id: unit.id }).update({
-        status: 'delivered',
-        soldAt: Temporal.Now.instant()
-      });
     }
 
     // Mark order as delivered and fulfilled
@@ -340,20 +361,24 @@ export async function markAsFulfilled(orderId: string) {
         .all();
 
       for (const item of orderItems) {
-        if (item.orderItemUnits.length === 0 && item.variantId) {
-          const availableUnit = await db.orm.public.InventoryUnits
+        const qty = item.quantity || 1;
+        const missing = qty - (item.orderItemUnits?.length || 0);
+
+        if (missing > 0 && item.variantId) {
+          const availableUnits = await (db.orm.public.InventoryUnits as any)
             .where({ variantId: item.variantId, status: 'in_stock' })
             .include('rfidTags')
-            .first();
+            .all();
 
-          if (availableUnit) {
-            await db.orm.public.OrderItemUnits.create({
+          const toLink = (availableUnits || []).slice(0, missing);
+          for (const availableUnit of toLink) {
+            await (db.orm.public.OrderItemUnits as any).create({
               orderItemId: item.id,
               unitId: availableUnit.id,
               assignedAt: Temporal.Now.instant()
             });
 
-            await db.orm.public.InventoryUnits
+            await (db.orm.public.InventoryUnits as any)
               .where({ id: availableUnit.id })
               .update({ status: 'delivered' });
           }

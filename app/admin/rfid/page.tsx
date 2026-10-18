@@ -29,14 +29,81 @@ function toIsoString(val: any): string | null {
 }
 
 export default async function AdminRfidPage() {
-  const rawVariants = await db.orm.public.ProductVariants.include('product').all();
+  const rawVariants = await db.orm.public.ProductVariants
+    .include('product', p => p.include('productImages'))
+    .all();
 
-  const variants = rawVariants.map((v: any) => ({
-    id: v.id,
-    colorName: v.colorName,
-    sizeUs: String(v.sizeUs),
-    product: { name: v.product?.name }
-  }));
+  const variants = rawVariants.map((v: any) => {
+    const primaryImg = v.product?.productImages?.find((img: any) => img.isPrimary) || v.product?.productImages?.[0];
+    const imgPath = primaryImg?.storagePath;
+    const imageUrl = imgPath
+      ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
+      : "/images/shoe-placeholder.png";
+
+    return {
+      id: v.id,
+      colorName: v.colorName,
+      sizeUs: String(v.sizeUs),
+      imageUrl,
+      product: { name: v.product?.name }
+    };
+  });
+
+  // Query pending orders needing RFID tags for physical dispatch
+  const rawOrders = await db.orm.public.Orders
+    .include('orderItems', q => q
+      .include('variant', v => v.include('product', p => p.include('productImages')))
+      .include('orderItemUnits', u => u.include('unit', un => un.include('rfidTags')))
+    )
+    .all();
+
+  const pendingOrderItems: any[] = [];
+  for (const order of rawOrders) {
+    if (order.status === 'cancelled' || order.status === 'delivered') continue;
+    for (const item of (order.orderItems || [])) {
+      const qty: number = Number((item as any).quantity || 1);
+      const assignedUnits = ((item as any).orderItemUnits || [])
+        .map((u: any) => {
+          const unit = u.unit;
+          const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+          return unit && activeTag ? {
+            id: unit.id,
+            serialNumber: unit.serialNumber,
+            tagEpc: activeTag.epc
+          } : null;
+        })
+        .filter(Boolean);
+
+      const assignedCount = assignedUnits.length;
+      const missingCount = Math.max(0, qty - assignedCount);
+
+      if (missingCount > 0 && item.variantId) {
+        const primaryImg = (item as any).variant?.product?.productImages?.find((img: any) => img.isPrimary) || (item as any).variant?.product?.productImages?.[0];
+        const rawImgPath = (item as any).imagePath || primaryImg?.storagePath;
+        const imgPath = typeof rawImgPath === 'string' ? rawImgPath : null;
+        const imageUrl = imgPath
+          ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
+          : "/images/shoe-placeholder.png";
+
+        pendingOrderItems.push({
+          orderItemId: item.id,
+          orderId: order.id,
+          orderFolio: String(order.orderNumber),
+          orderStatus: order.status,
+          customerEmail: order.customerEmail,
+          variantId: item.variantId,
+          productName: item.productName || item.variant?.product?.name || "Sneaker Urbiko",
+          sizeUs: String(item.sizeUs || item.variant?.sizeUs || "N/A"),
+          colorName: item.colorName || item.variant?.colorName || "Original",
+          quantity: qty,
+          assignedCount,
+          missingCount,
+          imageUrl,
+          assignedUnits
+        });
+      }
+    }
+  }
 
   const rawTags = await db.orm.public.RfidTags
     .include('unit', q => q
@@ -148,6 +215,7 @@ export default async function AdminRfidPage() {
         <div className="lg:col-span-5 w-full max-w-full min-w-0">
           <RfidTabsSection
             variants={variants}
+            pendingOrderItems={pendingOrderItems}
             sampleTags={tags}
           />
         </div>

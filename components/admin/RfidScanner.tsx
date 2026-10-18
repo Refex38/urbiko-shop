@@ -11,29 +11,61 @@ import {
   ShieldCheck, 
   Cpu, 
   ArrowRight,
-  Sparkles
+  ShoppingBag,
+  Layers,
+  Search,
+  Tag,
+  Package
 } from "lucide-react";
 
 interface Variant {
   id: string;
   colorName: string;
   sizeUs: string;
+  imageUrl?: string;
   product: {
     name: string;
   };
 }
 
+interface PendingOrderItem {
+  orderItemId: string;
+  orderId: string;
+  orderFolio: string;
+  orderStatus: string;
+  customerEmail: string;
+  variantId: string;
+  productName: string;
+  sizeUs: string;
+  colorName: string;
+  quantity: number;
+  assignedCount: number;
+  missingCount: number;
+  imageUrl: string;
+  assignedUnits: Array<{
+    id: string;
+    serialNumber: string;
+    tagEpc: string;
+  }>;
+}
+
 export default function RfidScanner({
-  variants,
+  variants = [],
+  pendingOrderItems = [],
   mode,
   oldTagId = "",
   onSuccess
 }: {
   variants?: Variant[];
+  pendingOrderItems?: PendingOrderItem[];
   mode: 'assign' | 'replace';
   oldTagId?: string;
   onSuccess?: () => void;
 }) {
+  const [searchSource, setSearchSource] = useState<'pending' | 'catalog'>(
+    pendingOrderItems.length > 0 ? 'pending' : 'catalog'
+  );
+  const [selectedOrderItemId, setSelectedOrderItemId] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [detectedUid, setDetectedUid] = useState<string | null>(null);
@@ -43,13 +75,37 @@ export default function RfidScanner({
     message: "Esperando aproximación de tag NFC..."
   });
 
-  const filteredVariants = variants?.filter(v => {
-    const search = searchTerm.toLowerCase();
-    return v.product.name.toLowerCase().includes(search) ||
-      v.colorName.toLowerCase().includes(search);
-  }) || [];
+  const filteredPendingItems = pendingOrderItems.filter(item => {
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      item.orderFolio.toLowerCase().includes(q) ||
+      item.customerEmail.toLowerCase().includes(q) ||
+      item.productName.toLowerCase().includes(q) ||
+      item.sizeUs.toLowerCase().includes(q) ||
+      item.colorName.toLowerCase().includes(q)
+    );
+  });
 
-  const selectedVariantObj = variants?.find(v => v.id === selectedVariant);
+  const filteredVariants = variants.filter(v => {
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      v.product.name.toLowerCase().includes(q) ||
+      v.colorName.toLowerCase().includes(q) ||
+      v.sizeUs.toLowerCase().includes(q)
+    );
+  });
+
+  const selectedOrderItemObj = pendingOrderItems.find(it => it.orderItemId === selectedOrderItemId);
+  const selectedVariantObj = variants.find(v => v.id === selectedVariant) || 
+    (selectedOrderItemObj ? {
+      id: selectedOrderItemObj.variantId,
+      colorName: selectedOrderItemObj.colorName,
+      sizeUs: selectedOrderItemObj.sizeUs,
+      imageUrl: selectedOrderItemObj.imageUrl,
+      product: { name: selectedOrderItemObj.productName }
+    } : null);
 
   // Normalization: clean up raw NFC serial number or barcode reader input
   const normalizeUid = (raw: string) => {
@@ -120,7 +176,7 @@ export default function RfidScanner({
     setLoading(true);
     let res;
     if (mode === 'assign') {
-      res = await assignNewRfidTag(selectedVariant, detectedUid);
+      res = await assignNewRfidTag(selectedVariant, detectedUid, selectedOrderItemId || undefined);
     } else {
       res = await replaceRfidTag(oldTagId, detectedUid);
     }
@@ -128,15 +184,20 @@ export default function RfidScanner({
     setLoading(false);
 
     if (res.success) {
+      const successMsg = mode === 'assign'
+        ? (selectedOrderItemObj
+            ? `Vinculación confirmada. Tarjeta asignada al Pedido Folio #${selectedOrderItemObj.orderFolio} (${selectedOrderItemObj.productName} - Talla ${selectedOrderItemObj.sizeUs} US).`
+            : "Vinculación confirmada con éxito. Pasaporte digital emitido y registrado en inventario de bodega.")
+        : "Tag reemplazado correctamente. La etiqueta anterior quedó invalidada.";
+
       setFeedback({
         type: 'success',
-        message: mode === 'assign' 
-          ? "¡Vinculación confirmada con éxito! Pasaporte digital emitido."
-          : "¡Tag reemplazado correctamente! La etiqueta anterior quedó invalidada."
+        message: successMsg
       });
       setDetectedUid(null);
       if (mode === 'assign') {
         setSelectedVariant("");
+        setSelectedOrderItemId(null);
       }
       if (onSuccess) onSuccess();
       setTimeout(() => {
@@ -144,7 +205,7 @@ export default function RfidScanner({
           type: 'idle',
           message: "Esperando aproximación de tag NFC..."
         });
-      }, 4500);
+      }, 5000);
     } else {
       setFeedback({
         type: 'error',
@@ -161,48 +222,252 @@ export default function RfidScanner({
     });
   };
 
+  const handleSelectPendingItem = (item: PendingOrderItem) => {
+    setSelectedOrderItemId(item.orderItemId);
+    setSelectedVariant(item.variantId);
+    setDetectedUid(null);
+  };
+
+  const handleSelectVariant = (variantId: string) => {
+    setSelectedOrderItemId(null);
+    setSelectedVariant(variantId);
+    setDetectedUid(null);
+  };
+
   return (
     <div className="card-urbiko p-3.5 sm:p-6 rounded-sm relative overflow-hidden w-full max-w-full min-w-0">
       {/* Decorative accent top bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#44c2cf] to-transparent opacity-60" />
 
       {/* Model Selection (Assign Mode) */}
-      {mode === 'assign' && variants && (
-        <div className="mb-5 space-y-2.5 w-full max-w-full min-w-0">
+      {mode === 'assign' && (
+        <div className="mb-5 space-y-3 w-full max-w-full min-w-0">
           <div className="flex items-center justify-between gap-2">
             <label className="text-xs font-mono uppercase tracking-wider text-gray-400 truncate">
               1. Seleccionar Sneaker a Vincular
             </label>
             {selectedVariant && (
               <span className="text-[11px] font-mono text-[#44c2cf] flex items-center gap-1 uppercase tracking-wider shrink-0 font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Listo
+                <CheckCircle2 className="w-3.5 h-3.5" /> Seleccionado
               </span>
             )}
           </div>
 
-          <input
-            type="text"
-            placeholder="Filtrar por modelo o color..."
-            className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm px-3 py-2 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors box-border"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          {/* Source Filter Switch */}
+          <div className="flex p-0.5 bg-[#0a0a0a] border border-[#262626] rounded-sm gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchSource('pending');
+                setSelectedVariant("");
+                setSelectedOrderItemId(null);
+              }}
+              className={`flex-1 py-1.5 px-2 text-[11px] font-mono uppercase tracking-wider rounded-sm transition-all flex items-center justify-center gap-1.5 ${
+                searchSource === 'pending'
+                  ? 'bg-[#44c2cf] text-black font-bold shadow-[0_0_10px_rgba(68,194,207,0.25)]'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Pedidos Pendientes</span>
+              {pendingOrderItems.length > 0 && (
+                <span className={`px-1.5 py-0.2 rounded-sm text-[10px] font-bold ${
+                  searchSource === 'pending' ? 'bg-black text-[#44c2cf]' : 'bg-[#44c2cf]/20 text-[#44c2cf]'
+                }`}>
+                  {pendingOrderItems.length}
+                </span>
+              )}
+            </button>
 
-          <select
-            className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm p-2.5 text-white text-xs font-mono focus:border-[#44c2cf] focus:outline-none transition-all cursor-pointer truncate box-border"
-            value={selectedVariant}
-            onChange={(e) => {
-              setSelectedVariant(e.target.value);
-              setDetectedUid(null);
-            }}
-          >
-            <option value="">-- {filteredVariants.length === 0 ? 'Sin resultados' : 'Elige un Sneaker'} --</option>
-            {filteredVariants.map(v => (
-              <option key={v.id} value={v.id} className="bg-[#111] py-1 text-xs">
-                {v.product.name} — Color: {v.colorName} — Talla: {v.sizeUs} US
-              </option>
-            ))}
-          </select>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchSource('catalog');
+                setSelectedVariant("");
+                setSelectedOrderItemId(null);
+              }}
+              className={`flex-1 py-1.5 px-2 text-[11px] font-mono uppercase tracking-wider rounded-sm transition-all flex items-center justify-center gap-1.5 ${
+                searchSource === 'catalog'
+                  ? 'bg-[#44c2cf] text-black font-bold shadow-[0_0_10px_rgba(68,194,207,0.25)]'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Inventario General</span>
+            </button>
+          </div>
+
+          {/* Live Search Input */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <input
+              type="text"
+              placeholder={searchSource === 'pending' 
+                ? "Buscar por folio (#100016), modelo, talla o cliente..." 
+                : "Buscar por modelo, talla o color..."}
+              className="w-full max-w-full min-w-0 bg-[#050505] border border-[#262626] rounded-sm pl-8 pr-3 py-2 text-white text-xs font-mono placeholder-gray-500 focus:border-[#44c2cf] focus:outline-none transition-colors box-border"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* List: Mode A (Pares en Pedidos Pendientes) */}
+          {searchSource === 'pending' && (
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              {filteredPendingItems.length === 0 ? (
+                <div className="p-4 text-center bg-[#070707] border border-[#262626] rounded-sm text-xs font-mono text-gray-400">
+                  {pendingOrderItems.length === 0 ? (
+                    <div className="py-2">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400 mx-auto mb-1.5" />
+                      <p className="text-gray-300 font-bold">Sin pares pendientes en pedidos</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">Todos los pedidos activos ya tienen sus tarjetas RFID asignadas.</p>
+                    </div>
+                  ) : (
+                    <span>No se encontraron artículos con ese filtro.</span>
+                  )}
+                </div>
+              ) : (
+                filteredPendingItems.map(item => {
+                  const isSelected = selectedOrderItemId === item.orderItemId;
+                  return (
+                    <button
+                      key={item.orderItemId}
+                      type="button"
+                      onClick={() => handleSelectPendingItem(item)}
+                      className={`w-full text-left p-2.5 rounded-sm border transition-all flex items-center justify-between gap-3 ${
+                        isSelected
+                          ? 'bg-[#101920] border-[#44c2cf] shadow-[0_0_12px_rgba(68,194,207,0.15)]'
+                          : 'bg-[#060606] border-[#222] hover:border-[#333] hover:bg-[#0c0c0c]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.productName}
+                          className="w-11 h-11 object-cover rounded-sm bg-[#111] border border-[#262626] shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-sm bg-[#181818] border border-[#333] text-gray-200">
+                              #{item.orderFolio}
+                            </span>
+                            <span className="text-[11px] font-mono text-gray-400 truncate max-w-[140px] sm:max-w-[200px]">
+                              {item.customerEmail}
+                            </span>
+                          </div>
+                          <p className="text-xs font-heading font-bold text-white uppercase tracking-wide truncate mt-0.5">
+                            {item.productName}
+                          </p>
+                          <p className="text-[11px] font-mono text-gray-400">
+                            Talla: <span className="text-white font-bold">{item.sizeUs} US</span> • {item.colorName}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        {item.quantity > 1 ? (
+                          <div className="space-y-0.5">
+                            <span className="inline-block text-[10px] font-mono uppercase font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-sm border border-amber-500/30">
+                              Falta {item.missingCount} de {item.quantity} pares
+                            </span>
+                            <p className="text-[10px] font-mono text-gray-500">
+                              Asignados: {item.assignedCount}/{item.quantity}
+                            </p>
+                          </div>
+                        ) : (
+                          <span className="inline-block text-[10px] font-mono uppercase font-bold text-[#44c2cf] bg-[#44c2cf]/10 px-2 py-0.5 rounded-sm border border-[#44c2cf]/30">
+                            Requiere Tarjeta
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* List: Mode B (Catálogo General / Bodega) */}
+          {searchSource === 'catalog' && (
+            <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+              {filteredVariants.length === 0 ? (
+                <div className="p-4 text-center bg-[#070707] border border-[#262626] rounded-sm text-xs font-mono text-gray-400">
+                  No se encontraron variantes en el catálogo con ese filtro.
+                </div>
+              ) : (
+                filteredVariants.map(v => {
+                  const isSelected = selectedVariant === v.id && !selectedOrderItemId;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => handleSelectVariant(v.id)}
+                      className={`w-full text-left p-2.5 rounded-sm border transition-all flex items-center justify-between gap-3 ${
+                        isSelected
+                          ? 'bg-[#101920] border-[#44c2cf] shadow-[0_0_12px_rgba(68,194,207,0.15)]'
+                          : 'bg-[#060606] border-[#222] hover:border-[#333] hover:bg-[#0c0c0c]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {v.imageUrl && (
+                          <img
+                            src={v.imageUrl}
+                            alt={v.product.name}
+                            className="w-10 h-10 object-cover rounded-sm bg-[#111] border border-[#262626] shrink-0"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs font-heading font-bold text-white uppercase tracking-wide truncate">
+                            {v.product.name}
+                          </p>
+                          <p className="text-[11px] font-mono text-gray-400">
+                            Color: {v.colorName} • Talla: <span className="text-white font-bold">{v.sizeUs} US</span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-[#121212] px-2 py-0.5 rounded-sm border border-[#222] shrink-0">
+                        Bodega
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* Selection Banner */}
+          {selectedVariantObj && (
+            <div className="p-3 bg-[#091417] border border-[#44c2cf]/40 rounded-sm flex items-center justify-between gap-3 text-xs font-mono">
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase font-bold text-[#44c2cf] tracking-wider block">
+                  {selectedOrderItemObj 
+                    ? `Destino: Pedido #${selectedOrderItemObj.orderFolio} (${selectedOrderItemObj.customerEmail})` 
+                    : "Destino: Stock General de Bodega"}
+                </span>
+                <p className="text-white font-bold uppercase truncate mt-0.5">
+                  {selectedVariantObj.product.name} • Talla {selectedVariantObj.sizeUs} US
+                </p>
+                {selectedOrderItemObj && selectedOrderItemObj.quantity > 1 && (
+                  <p className="text-amber-400 text-[11px] mt-0.5">
+                    Registrando Par {selectedOrderItemObj.assignedCount + 1} de {selectedOrderItemObj.quantity}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedVariant("");
+                  setSelectedOrderItemId(null);
+                  setDetectedUid(null);
+                }}
+                className="text-gray-400 hover:text-white text-[11px] underline shrink-0"
+              >
+                Cambiar
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -258,6 +523,12 @@ export default function RfidScanner({
                 <span className="text-gray-500 block text-[10px] uppercase tracking-wider mb-0.5">Asignar a:</span>
                 <p className="text-white font-heading font-bold uppercase tracking-wide break-words">{selectedVariantObj.product.name}</p>
                 <p className="text-gray-400 text-[11px] mt-0.5 break-words">Color: {selectedVariantObj.colorName} • Talla: {selectedVariantObj.sizeUs} US</p>
+                {selectedOrderItemObj && (
+                  <p className="text-[#44c2cf] text-[11px] mt-1 font-bold">
+                    Pedido Folio #{selectedOrderItemObj.orderFolio} ({selectedOrderItemObj.customerEmail})
+                    {selectedOrderItemObj.quantity > 1 && ` — Par ${selectedOrderItemObj.assignedCount + 1} de ${selectedOrderItemObj.quantity}`}
+                  </p>
+                )}
               </div>
             )}
 

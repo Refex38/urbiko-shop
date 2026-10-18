@@ -45,7 +45,7 @@ function toIsoString(val: any): string | null {
   return String(val);
 }
 
-export async function assignNewRfidTag(variantId: string, epcCode: string) {
+export async function assignNewRfidTag(variantId: string, epcCode: string, targetOrderItemId?: string) {
   const adminData = await getAdminProfile();
   if (!adminData) {
     // If auth session is missing in dev, fallback to verifyAdmin check
@@ -88,19 +88,37 @@ export async function assignNewRfidTag(variantId: string, epcCode: string) {
       assignedAt: Temporal.Now.instant()
     });
 
-    // Auto-link to any unfulfilled order waiting for this exact variant
+    // Auto-link to target order item or any unfulfilled order waiting for this exact variant
     try {
-      const waitingItem = await db.orm.public.OrderItems
-        .where({ variantId })
-        .include('order')
-        .include('orderItemUnits')
-        .all()
-        .then(items => items.find((it: any) => 
-          it.order && 
-          it.order.status !== 'cancelled' && 
-          it.order.status !== 'delivered' && 
-          (!it.orderItemUnits || it.orderItemUnits.length === 0)
-        ));
+      let waitingItem: any = null;
+
+      if (targetOrderItemId) {
+        waitingItem = await db.orm.public.OrderItems
+          .where({ id: targetOrderItemId })
+          .include('order')
+          .include('orderItemUnits')
+          .first();
+
+        const assigned = waitingItem?.orderItemUnits?.length || 0;
+        const total = waitingItem?.quantity || 1;
+        if (assigned >= total || waitingItem?.order?.status === 'cancelled' || waitingItem?.order?.status === 'delivered') {
+          waitingItem = null;
+        }
+      }
+
+      if (!waitingItem) {
+        waitingItem = await db.orm.public.OrderItems
+          .where({ variantId })
+          .include('order')
+          .include('orderItemUnits')
+          .all()
+          .then(items => items.find((it: any) => 
+            it.order && 
+            it.order.status !== 'cancelled' && 
+            it.order.status !== 'delivered' && 
+            ((it.orderItemUnits?.length || 0) < (it.quantity || 1))
+          ));
+      }
 
       if (waitingItem) {
         await (db.orm.public.OrderItemUnits as any).create({
@@ -117,6 +135,7 @@ export async function assignNewRfidTag(variantId: string, epcCode: string) {
           revalidatePath(`/admin/orders/${waitingItem.orderId}`);
           revalidatePath('/admin/orders/deliver');
           revalidatePath('/admin/orders');
+          revalidatePath('/admin/rfid');
           revalidatePath(`/profile/orders/${waitingItem.orderId}`);
         } catch {}
       }

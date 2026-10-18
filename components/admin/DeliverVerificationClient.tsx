@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Package, CheckCircle2, QrCode, Tag, Smartphone, AlertTriangle, ShieldCheck, XCircle, RotateCcw, Loader2 } from "lucide-react";
+import { Package, CheckCircle2, QrCode, Tag, Smartphone, AlertTriangle, ShieldCheck, XCircle, RotateCcw, Loader2, Layers } from "lucide-react";
 import { verifyAndDeliverOrderWithNfc, revertDelivery, cancelOrder } from "@/app/actions/admin";
 
 interface DeliverVerificationClientProps {
@@ -17,6 +17,11 @@ interface DeliverVerificationClientProps {
       colorName: string;
       quantity: number;
       imageUrl: string;
+      assignedUnits?: Array<{
+        id: string;
+        serialNumber: string;
+        tagEpc: string;
+      }>;
       assignedUnit: {
         id: string;
         serialNumber: string;
@@ -31,7 +36,7 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
   const [scannedUids, setScannedUids] = useState<Record<string, string>>({});
   const [manualInputs, setManualInputs] = useState<Record<string, string>>({});
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-  const [nfcScanningItemId, setNfcScanningItemId] = useState<string | null>(null);
+  const [nfcScanningPieceKey, setNfcScanningPieceKey] = useState<string | null>(null);
   const [nfcError, setNfcError] = useState<string | null>(null);
   const [deliverySuccess, setDeliverySuccess] = useState<boolean>(order.status === 'delivered');
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -42,14 +47,15 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
   // Check if Web NFC is supported in the browser (e.g. Chrome on Android)
   const isWebNfcSupported = typeof window !== "undefined" && "NDEFReader" in window;
 
-  const handleStartWebNfcScan = async (orderItemId: string) => {
-    setNfcScanningItemId(orderItemId);
+  const handleStartWebNfcScan = async (orderItemId: string, pieceIndex: number) => {
+    const pieceKey = `${orderItemId}_${pieceIndex}`;
+    setNfcScanningPieceKey(pieceKey);
     setNfcError(null);
-    setValidationErrors(prev => ({ ...prev, [orderItemId]: "" }));
+    setValidationErrors(prev => ({ ...prev, [pieceKey]: "" }));
 
     if (!isWebNfcSupported) {
       setNfcError("Tu navegador no soporta Web NFC. Puedes ingresar o escanear el UID con un lector USB o teclado.");
-      setNfcScanningItemId(null);
+      setNfcScanningPieceKey(null);
       return;
     }
 
@@ -63,34 +69,55 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
         const cleanUid = rawSerial.replace(/:/g, "").toUpperCase();
 
         if (cleanUid) {
-          validateAndSetUid(orderItemId, cleanUid);
+          validateAndSetUid(orderItemId, pieceIndex, cleanUid);
         }
-        setNfcScanningItemId(null);
+        setNfcScanningPieceKey(null);
       });
 
       ndef.addEventListener("readingerror", () => {
         setNfcError("Error al leer la tarjeta NFC. Intenta acercarla nuevamente a la antena del dispositivo.");
-        setNfcScanningItemId(null);
+        setNfcScanningPieceKey(null);
       });
     } catch (err: any) {
       console.error("Web NFC Error:", err);
       setNfcError(err.message || "Permiso de NFC denegado o no disponible.");
-      setNfcScanningItemId(null);
+      setNfcScanningPieceKey(null);
     }
   };
 
-  const validateAndSetUid = (orderItemId: string, inputUid: string) => {
+  const validateAndSetUid = (orderItemId: string, pieceIndex: number, inputUid: string) => {
+    const pieceKey = `${orderItemId}_${pieceIndex}`;
     const cleanUid = inputUid.trim().toUpperCase().replace(/[^0-9A-F]/g, "");
     if (!cleanUid) {
-      setValidationErrors(prev => ({ ...prev, [orderItemId]: "Ingresa un UID de hardware válido (Hexadecimal)." }));
+      setValidationErrors(prev => ({ ...prev, [pieceKey]: "Ingresa un UID de hardware válido (Hexadecimal)." }));
+      return;
+    }
+
+    // 1. Guard against duplicate UID: 1 physical card cannot be used for 2 different pairs
+    const isDuplicate = Object.entries(scannedUids).some(([key, val]) => {
+      if (key === pieceKey) return false;
+      const existingClean = val.replace(/[^0-9A-F]/g, "").toUpperCase();
+      const existingPadded = existingClean.padEnd(24, "0");
+      const incomingPadded = cleanUid.padEnd(24, "0");
+      return existingClean === cleanUid || existingPadded === incomingPadded;
+    });
+
+    if (isDuplicate) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [pieceKey]: `DUPLICADO: La tarjeta física (UID: ${cleanUid}) ya fue escaneada para otro par de este pedido. Cada par requiere una tarjeta RFID única.`
+      }));
       return;
     }
 
     const item = order.orderItems.find(i => i.id === orderItemId);
     if (!item) return;
 
-    if (item.assignedUnit && item.assignedUnit.tagEpc) {
-      const expectedClean = item.assignedUnit.tagEpc.replace(/[^0-9A-F]/g, "").toUpperCase();
+    // Expected assigned unit in warehouse for this piece
+    const assignedUnit = item.assignedUnits?.[pieceIndex] || (pieceIndex === 0 ? item.assignedUnit : null);
+
+    if (assignedUnit && assignedUnit.tagEpc) {
+      const expectedClean = assignedUnit.tagEpc.replace(/[^0-9A-F]/g, "").toUpperCase();
       const expectedPadded = expectedClean.padEnd(24, "0");
       const cleanPadded = cleanUid.padEnd(24, "0");
 
@@ -102,29 +129,49 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
       if (!isMatch) {
         setValidationErrors(prev => ({
           ...prev,
-          [orderItemId]: `DISCREPANCIA: La tarjeta [${cleanUid}] NO coincide con el par asignado en bodega [${expectedClean} - S/N: ${item.assignedUnit?.serialNumber}]. Verifica la caja física antes de entregar.`
+          [pieceKey]: `DISCREPANCIA: La tarjeta física (UID: ${cleanUid}) NO coincide con el par asignado en bodega (UID: ${expectedClean} • S/N: ${assignedUnit.serialNumber}). Verifica la caja física antes de entregar.`
         }));
         return;
       }
     }
 
     // Match or unassigned (will be validated on server)
-    setValidationErrors(prev => ({ ...prev, [orderItemId]: "" }));
-    setScannedUids(prev => ({ ...prev, [orderItemId]: cleanUid }));
-    setManualInputs(prev => ({ ...prev, [orderItemId]: cleanUid }));
+    setValidationErrors(prev => ({ ...prev, [pieceKey]: "" }));
+    setScannedUids(prev => ({ ...prev, [pieceKey]: cleanUid }));
+    setManualInputs(prev => ({ ...prev, [pieceKey]: cleanUid }));
   };
 
-  const allItemsVerified = order.orderItems.length > 0 && order.orderItems.every(item => {
-    const scan = scannedUids[item.id];
-    return scan && scan.length >= 8 && !validationErrors[item.id];
-  });
+  const totalPiecesCount = order.orderItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
+
+  const verifiedPiecesCount = order.orderItems.reduce((acc, item) => {
+    const qty = item.quantity || 1;
+    let count = 0;
+    for (let p = 0; p < qty; p++) {
+      const key = `${item.id}_${p}`;
+      if (scannedUids[key] && scannedUids[key].length >= 8 && !validationErrors[key]) {
+        count++;
+      }
+    }
+    return acc + count;
+  }, 0);
+
+  const allItemsVerified = totalPiecesCount > 0 && verifiedPiecesCount === totalPiecesCount;
 
   const handleConfirmDelivery = () => {
     setGeneralError(null);
-    const itemScans = order.orderItems.map(item => ({
-      orderItemId: item.id,
-      scannedUid: scannedUids[item.id] || ""
-    }));
+    const itemScans: Array<{ orderItemId: string; scannedUid: string; pieceIndex: number }> = [];
+
+    order.orderItems.forEach(item => {
+      const qty = item.quantity || 1;
+      for (let p = 0; p < qty; p++) {
+        const key = `${item.id}_${p}`;
+        itemScans.push({
+          orderItemId: item.id,
+          scannedUid: scannedUids[key] || "",
+          pieceIndex: p
+        });
+      }
+    });
 
     startTransition(async () => {
       const res = await verifyAndDeliverOrderWithNfc(order.id, itemScans);
@@ -201,8 +248,8 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
                 Protocolo Antifraude: Validación Física Frente al Cliente
               </span>
               <p className="text-gray-300">
-                Para completar la entrega, acerque la tarjeta física NFC o ingrese su UID de hardware.
-                El sistema certificará que la caja que sostiene en mostrador coincida exactamente con el pedido antes de transferir la custodia.
+                Para completar la entrega, acerque cada tarjeta física NFC o ingrese su UID de hardware.
+                Si el pedido incluye más de un par, cada par físico debe verificarse con su propia tarjeta única.
               </p>
             </div>
           </div>
@@ -227,29 +274,23 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
             <Package className="w-4 h-4 mr-2 text-[#44c2cf]" />
             Artículos del Pedido ({order.orderItems.length})
           </h3>
-          <span className="font-mono text-[11px] text-[#44c2cf] tracking-widest uppercase">
-            {order.orderItems.filter(i => scannedUids[i.id] && !validationErrors[i.id]).length} / {order.orderItems.length} VERIFICADOS
+          <span className="font-mono text-[11px] text-[#44c2cf] tracking-widest uppercase font-bold">
+            {verifiedPiecesCount} / {totalPiecesCount} PARES VERIFICADOS
           </span>
         </div>
 
         <div className="space-y-4 mb-6">
           {order.orderItems.map((item) => {
-            const isVerified = Boolean(scannedUids[item.id] && !validationErrors[item.id]);
-            const error = validationErrors[item.id];
-            const isScanningThis = nfcScanningItemId === item.id;
+            const qty = item.quantity || 1;
+            const pieces = Array.from({ length: qty }, (_, idx) => idx);
 
             return (
               <div
                 key={item.id}
-                className={`p-4 rounded-sm border transition-all ${isVerified
-                  ? 'bg-emerald-950/20 border-emerald-500/40'
-                  : error
-                    ? 'bg-red-950/20 border-red-500/40'
-                    : 'bg-[#050505] border-[#262626]'
-                  }`}
+                className="p-4 rounded-sm border bg-[#050505] border-[#262626] space-y-4"
               >
+                {/* Encabezado del Producto */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  {/* Foto y Datos del Calzado */}
                   <div className="flex items-center gap-4">
                     <img
                       src={item.imageUrl}
@@ -261,101 +302,139 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
                         {item.productName}
                       </h4>
                       <p className="text-xs font-mono text-gray-400 mt-0.5">
-                        Talla: <span className="text-white font-bold">{item.sizeUs} US</span> | Color: {item.colorName || 'Default'} | Cantidad: {item.quantity}
+                        Talla: <span className="text-white font-bold">{item.sizeUs} US</span> | Color: {item.colorName || 'Default'} | Cantidad: <span className="text-white font-bold">{qty} {qty === 1 ? 'par' : 'pares'}</span>
                       </p>
-
-                      {/* Info de Par Preparado en Bodega */}
-                      {item.assignedUnit ? (
-                        <div className="mt-1.5 inline-flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[#44c2cf] bg-[#0c0c0c] px-2 py-0.5 rounded-sm border border-[#262626]">
-                          <Tag className="w-3 h-3 shrink-0" />
-                          <span>Asignado: S/N {item.assignedUnit.serialNumber}</span>
-                          <span className="text-gray-600">•</span>
-                          <span>UID: {item.assignedUnit.tagEpc.slice(0, 16)}...</span>
-                        </div>
-                      ) : (
-                        <span className="mt-1.5 inline-block text-[10px] font-mono uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-sm border border-amber-500/30">
-                          Pendiente de asignación (Se validará al escanear)
-                        </span>
-                      )}
                     </div>
                   </div>
 
-                  {/* Estado de Verificación */}
-                  <div className="sm:text-right">
-                    {isDelivered ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold uppercase tracking-wider">
-                        <CheckCircle2 className="w-4 h-4" /> Entregado al Cliente
-                      </span>
-                    ) : isVerified ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold uppercase tracking-wider">
-                        <CheckCircle2 className="w-4 h-4" /> Tarjeta Verificada
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs uppercase tracking-wider">
-                        <AlertTriangle className="w-3.5 h-3.5" /> Requiere Escaneo
-                      </span>
-                    )}
-                  </div>
+                  {qty > 1 && (
+                    <span className="text-[10px] font-mono uppercase font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-sm border border-amber-500/30">
+                      Múltiples piezas ({qty} pares físicos requeridos)
+                    </span>
+                  )}
                 </div>
 
-                {/* Área de Escaneo / Ingreso de UID en Mostrador */}
-                {!isDelivered && !isCancelled && (
-                  <div className="mt-4 pt-3 border-t border-[#1e1e1e] flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                    <div className="flex-1 relative">
-                      <input
-                        type="text"
-                        value={manualInputs[item.id] || ""}
-                        onChange={(e) => setManualInputs(prev => ({ ...prev, [item.id]: e.target.value }))}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            validateAndSetUid(item.id, manualInputs[item.id] || "");
-                          }
-                        }}
-                        placeholder="UID de Hardware leído (ej: 793C1293...)"
-                        className="w-full bg-[#0a0a0a] border border-[#333] focus:border-[#44c2cf] text-white px-3 py-2 rounded-sm text-xs font-mono tracking-wider outline-none uppercase"
-                      />
-                    </div>
+                {/* Sub-tarjetas de cada pieza individual */}
+                <div className="space-y-3 pt-2">
+                  {pieces.map((pIndex) => {
+                    const pieceKey = `${item.id}_${pIndex}`;
+                    const isPieceVerified = Boolean(scannedUids[pieceKey] && !validationErrors[pieceKey]);
+                    const pieceError = validationErrors[pieceKey];
+                    const isScanningThis = nfcScanningPieceKey === pieceKey;
+                    const assignedUnit = item.assignedUnits?.[pIndex] || (pIndex === 0 ? item.assignedUnit : null);
 
-                    <button
-                      type="button"
-                      onClick={() => validateAndSetUid(item.id, manualInputs[item.id] || "")}
-                      className="px-4 py-2 bg-[#1a1a1a] hover:bg-[#252525] border border-[#333] hover:border-[#44c2cf] text-white text-xs font-mono uppercase tracking-wider rounded-sm transition-colors"
-                    >
-                      Validar UID
-                    </button>
-
-                    {isWebNfcSupported && (
-                      <button
-                        type="button"
-                        onClick={() => handleStartWebNfcScan(item.id)}
-                        disabled={isScanningThis}
-                        className={`px-4 py-2 text-xs font-mono uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${isScanningThis
-                          ? 'bg-[#44c2cf]/20 text-[#44c2cf] border border-[#44c2cf] animate-pulse'
-                          : 'bg-[#121212] hover:bg-[#1a1a1a] border border-[#333] text-[#44c2cf]'
-                          }`}
+                    return (
+                      <div
+                        key={pieceKey}
+                        className={`p-3.5 rounded-sm border transition-all ${
+                          isDelivered
+                            ? 'bg-emerald-950/20 border-emerald-500/40'
+                            : isPieceVerified
+                              ? 'bg-emerald-950/20 border-emerald-500/40'
+                              : pieceError
+                                ? 'bg-red-950/20 border-red-500/40'
+                                : 'bg-[#090909] border-[#202020]'
+                        }`}
                       >
-                        <Smartphone className="w-3.5 h-3.5" />
-                        {isScanningThis ? 'Acerca la Tarjeta...' : 'Escanear NFC'}
-                      </button>
-                    )}
-                  </div>
-                )}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                              {qty > 1 ? `Par ${pIndex + 1} de ${qty}` : 'Par Físico'}
+                            </span>
 
-                {/* Aviso de Error si UID no coincide */}
-                {error && (
-                  <p className="mt-2 text-[11px] font-mono text-red-400 bg-red-950/40 p-2 rounded-sm border border-red-900/40">
-                    {error}
-                  </p>
-                )}
+                            {assignedUnit ? (
+                              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#44c2cf] bg-[#0c0c0c] px-2 py-0.5 rounded-sm border border-[#262626]">
+                                <Tag className="w-3 h-3 shrink-0" />
+                                <span>S/N: {assignedUnit.serialNumber}</span>
+                                <span className="text-gray-600">•</span>
+                                <span>UID: {assignedUnit.tagEpc.slice(0, 16)}...</span>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded-sm border border-amber-500/30">
+                                Sin apartar en bodega
+                              </span>
+                            )}
+                          </div>
 
-                {/* Aviso de Éxito al verificar */}
-                {isVerified && !isDelivered && (
-                  <p className="mt-2 text-[11px] font-mono text-emerald-400 bg-emerald-950/30 p-2 rounded-sm border border-emerald-900/40 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    Tarjeta física validada en mostrador: <span className="font-bold">{scannedUids[item.id]}</span>
-                  </p>
-                )}
+                          <div>
+                            {isDelivered ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold uppercase">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Entregado
+                              </span>
+                            ) : isPieceVerified ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold uppercase">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Tarjeta Verificada
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-[11px] uppercase">
+                                <AlertTriangle className="w-3 h-3" /> Falta Escaneo
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Controles de Escaneo / Ingreso de UID */}
+                        {!isDelivered && !isCancelled && (
+                          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                            <div className="flex-1 relative">
+                              <input
+                                type="text"
+                                value={manualInputs[pieceKey] || ""}
+                                onChange={(e) => setManualInputs(prev => ({ ...prev, [pieceKey]: e.target.value }))}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    validateAndSetUid(item.id, pIndex, manualInputs[pieceKey] || "");
+                                  }
+                                }}
+                                placeholder={qty > 1 ? `UID de Tarjeta para Par ${pIndex + 1}...` : "UID de Tarjeta (ej: 793C1293...)"}
+                                className="w-full bg-[#050505] border border-[#333] focus:border-[#44c2cf] text-white px-3 py-1.5 rounded-sm text-xs font-mono tracking-wider outline-none uppercase"
+                              />
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => validateAndSetUid(item.id, pIndex, manualInputs[pieceKey] || "")}
+                              className="px-3 py-1.5 bg-[#1a1a1a] hover:bg-[#252525] border border-[#333] hover:border-[#44c2cf] text-white text-xs font-mono uppercase tracking-wider rounded-sm transition-colors"
+                            >
+                              Validar UID
+                            </button>
+
+                            {isWebNfcSupported && (
+                              <button
+                                type="button"
+                                onClick={() => handleStartWebNfcScan(item.id, pIndex)}
+                                disabled={isScanningThis}
+                                className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider rounded-sm flex items-center justify-center gap-1.5 transition-colors ${isScanningThis
+                                  ? 'bg-[#44c2cf]/20 text-[#44c2cf] border border-[#44c2cf] animate-pulse'
+                                  : 'bg-[#121212] hover:bg-[#1a1a1a] border border-[#333] text-[#44c2cf]'
+                                  }`}
+                              >
+                                <Smartphone className="w-3.5 h-3.5" />
+                                {isScanningThis ? 'Acerca Tarjeta...' : 'Escanear NFC'}
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Error de la Pieza */}
+                        {pieceError && (
+                          <p className="mt-2 text-[11px] font-mono text-red-400 bg-red-950/40 p-2 rounded-sm border border-red-900/40">
+                            {pieceError}
+                          </p>
+                        )}
+
+                        {/* Éxito de la Pieza */}
+                        {isPieceVerified && !isDelivered && (
+                          <p className="mt-2 text-[11px] font-mono text-emerald-400 bg-emerald-950/30 p-2 rounded-sm border border-emerald-900/40 flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                            Tarjeta física confirmada: <span className="font-bold">{scannedUids[pieceKey]}</span>
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
@@ -406,7 +485,7 @@ export default function DeliverVerificationClient({ order }: DeliverVerification
               ) : (
                 <>
                   <AlertTriangle className="w-4 h-4 mr-2 text-amber-500" />
-                  ESCANEE/VALIDE TODAS LAS TARJETAS NFC FRENTE AL CLIENTE PARA DESBLOQUEAR
+                  ESCANEE/VALIDE TODAS LAS TARJETAS NFC FRENTE AL CLIENTE PARA DESBLOQUEAR ({verifiedPiecesCount}/{totalPiecesCount})
                 </>
               )}
             </button>

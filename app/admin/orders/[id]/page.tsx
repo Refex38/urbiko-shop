@@ -199,12 +199,21 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
                             <span>Color: <strong className="text-white">{item.colorName || 'Default'}</strong></span>
                             <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                           </div>
-                          {item.orderItemUnits?.[0]?.unit?.rfidTags?.[0] && (
-                            <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-sm bg-[#0a0a0a] border border-[#262626] text-xs font-mono text-[#44c2cf] max-w-fit">
-                              <Tag className="w-3.5 h-3.5" />
-                              <span>UID: {item.orderItemUnits[0].unit.rfidTags[0].epc}</span>
-                              <span className="text-gray-600">•</span>
-                              <span className="text-gray-400">S/N: {item.orderItemUnits[0].unit.serialNumber}</span>
+                          {item.orderItemUnits && item.orderItemUnits.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap gap-2">
+                              {item.orderItemUnits.map((u: any, idx: number) => {
+                                const activeTag = u.unit?.rfidTags?.find((t: any) => t.status === 'active') || u.unit?.rfidTags?.[0];
+                                if (!u.unit || !activeTag) return null;
+                                return (
+                                  <div key={u.unit.id || idx} className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-sm bg-[#0a0a0a] border border-[#262626] text-xs font-mono text-[#44c2cf] max-w-fit">
+                                    <Tag className="w-3.5 h-3.5" />
+                                    {item.quantity > 1 && <span className="text-gray-300 font-bold">Par {idx + 1}:</span>}
+                                    <span>UID: {activeTag.epc}</span>
+                                    <span className="text-gray-600">•</span>
+                                    <span className="text-gray-400">S/N: {u.unit.serialNumber}</span>
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
                         </div>

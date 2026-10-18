@@ -7,9 +7,11 @@ import { PlusCircle, ShieldCheck, Cpu, Tag } from "lucide-react";
 
 export default function RfidTabsSection({
   variants,
+  pendingOrderItems = [],
   sampleTags = []
 }: {
   variants: any[];
+  pendingOrderItems?: any[];
   sampleTags?: any[];
 }) {
   const [activeTab, setActiveTab] = useState<'register' | 'verify'>('register');
@@ -52,7 +54,7 @@ export default function RfidTabsSection({
               Escanea el UID inmutable de fábrica mediante tu smartphone o lector USB para asociarlo al inventario físico.
             </p>
           </div>
-          <RfidScanner variants={variants} mode="assign" />
+          <RfidScanner variants={variants} pendingOrderItems={pendingOrderItems} mode="assign" />
         </div>
       ) : (
         <div className="space-y-4">

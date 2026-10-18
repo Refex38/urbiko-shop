@@ -33,18 +33,23 @@ export default async function DeliverOrderPage({
       } else if (order.status !== 'cancelled' && order.status !== 'delivered') {
         // Auto-link any unassigned items to available in-stock units that already have an active RFID tag
         for (const item of ((order as any).orderItems || [])) {
-          if ((!item.orderItemUnits || item.orderItemUnits.length === 0) && item.variantId) {
-            const availableUnit = await (db.orm.public.InventoryUnits as any)
+          const qty = item.quantity || 1;
+          const assignedCount = item.orderItemUnits?.length || 0;
+          const missingCount = qty - assignedCount;
+
+          if (missingCount > 0 && item.variantId) {
+            const availableUnits = await (db.orm.public.InventoryUnits as any)
               .where({ variantId: item.variantId, status: 'in_stock' })
               .include('rfidTags')
               .include('orderItemUnits')
               .all()
-              .then((units: any[]) => units.find((u: any) => 
+              .then((units: any[]) => (units || []).filter((u: any) => 
                 (!u.orderItemUnits || u.orderItemUnits.length === 0) && 
                 u.rfidTags?.some((t: any) => t.status === 'active')
               ));
 
-            if (availableUnit) {
+            const toAssign = availableUnits.slice(0, missingCount);
+            for (const availableUnit of toAssign) {
               try {
                 await (db.orm.public.OrderItemUnits as any).create({
                   orderItemId: String(item.id),
@@ -56,12 +61,13 @@ export default async function DeliverOrderPage({
                   .where({ id: availableUnit.id })
                   .update({ status: 'reserved' });
 
-                item.orderItemUnits = [{
+                if (!item.orderItemUnits) item.orderItemUnits = [];
+                item.orderItemUnits.push({
                   unitId: String(availableUnit.id),
                   orderItemId: String(item.id),
                   assignedAt: Temporal.Now.instant(),
                   unit: availableUnit
-                }];
+                });
               } catch (reserveErr) {
                 console.warn("Could not auto-link unit on deliver page:", reserveErr);
               }
@@ -86,21 +92,27 @@ export default async function DeliverOrderPage({
         ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
         : "/images/shoe-placeholder.png";
 
-      const unit = item.orderItemUnits?.[0]?.unit;
-      const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+      const assignedUnits = (item.orderItemUnits || [])
+        .map((u: any) => {
+          const unit = u.unit;
+          const activeTag = unit?.rfidTags?.find((t: any) => t.status === 'active') || unit?.rfidTags?.[0];
+          return unit && activeTag ? {
+            id: unit.id,
+            serialNumber: unit.serialNumber,
+            tagEpc: activeTag.epc
+          } : null;
+        })
+        .filter(Boolean);
 
       return {
         id: item.id,
         productName: item.productName,
         sizeUs: String(item.sizeUs || 'N/A'),
         colorName: item.colorName || '',
-        quantity: item.quantity,
+        quantity: item.quantity || 1,
         imageUrl,
-        assignedUnit: unit && activeTag ? {
-          id: unit.id,
-          serialNumber: unit.serialNumber,
-          tagEpc: activeTag.epc
-        } : null
+        assignedUnits,
+        assignedUnit: assignedUnits[0] || null
       };
     })
   } : null;

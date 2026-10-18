@@ -179,19 +179,27 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                           <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                         </div>
 
-                        {activeTag && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#101920] border border-[#44c2cf]/40 text-xs font-mono text-[#44c2cf]">
-                              <Tag className="w-3.5 h-3.5 shrink-0" />
-                              <span>Chip NFC Oficial: {activeTag.epc.slice(0, 16)}...</span>
-                            </div>
-                            <Link
-                              href={`/passport/${activeTag.epc}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#44c2cf]/10 hover:bg-[#44c2cf] text-[#44c2cf] hover:text-black border border-[#44c2cf]/40 font-mono text-xs uppercase tracking-wider font-semibold transition-colors"
-                            >
-                              <span>Ver Pasaporte Digital</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
+                        {item.orderItemUnits && item.orderItemUnits.length > 0 && (
+                          <div className="mt-3 space-y-2">
+                            {item.orderItemUnits.map((u: any, idx: number) => {
+                              const activeTag = u.unit?.rfidTags?.find((t: any) => t.status === 'active') || u.unit?.rfidTags?.[0];
+                              if (!activeTag) return null;
+                              return (
+                                <div key={u.unit?.id || idx} className="flex flex-wrap items-center gap-2">
+                                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#101920] border border-[#44c2cf]/40 text-xs font-mono text-[#44c2cf]">
+                                    <Tag className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Chip NFC {item.quantity > 1 ? `(Par ${idx + 1}):` : 'Oficial:'} {activeTag.epc.slice(0, 16)}...</span>
+                                  </div>
+                                  <Link
+                                    href={`/passport/${activeTag.epc}`}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#44c2cf]/10 hover:bg-[#44c2cf] text-[#44c2cf] hover:text-black border border-[#44c2cf]/40 font-mono text-xs uppercase tracking-wider font-semibold transition-colors"
+                                  >
+                                    <span>Ver Pasaporte {item.quantity > 1 ? `Par ${idx + 1}` : 'Digital'}</span>
+                                    <ArrowRight className="w-3 h-3" />
+                                  </Link>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
