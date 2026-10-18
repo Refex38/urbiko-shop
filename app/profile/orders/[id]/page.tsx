@@ -2,7 +2,7 @@ import { createClient } from "@/utils/supabase/server";
 import { db } from "@/src/prisma/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Package, Calendar, Tag, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Package, Calendar, Tag, MapPin, ShieldCheck } from "lucide-react";
 
 export const dynamic = 'force-dynamic';
 
@@ -179,24 +179,36 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
                           <span>Cant: <strong className="text-white">{item.quantity}</strong></span>
                         </div>
 
-                        {item.orderItemUnits && item.orderItemUnits.length > 0 && (
+                        {item.orderItemUnits && item.orderItemUnits.length > 0 && order.status !== 'cancelled' && (
                           <div className="mt-3 space-y-2">
                             {item.orderItemUnits.map((u: any, idx: number) => {
                               const activeTag = u.unit?.rfidTags?.find((t: any) => t.status === 'active') || u.unit?.rfidTags?.[0];
                               if (!activeTag) return null;
-                              return (
-                                <div key={u.unit?.id || idx} className="flex flex-wrap items-center gap-2">
-                                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#101920] border border-[#44c2cf]/40 text-xs font-mono text-[#44c2cf]">
-                                    <Tag className="w-3.5 h-3.5 shrink-0" />
-                                    <span>Chip NFC {item.quantity > 1 ? `(Par ${idx + 1}):` : 'Oficial:'} {activeTag.epc.slice(0, 16)}...</span>
+
+                              // Only allow viewing the digital passport if the order has been delivered
+                              if (order.status === 'delivered') {
+                                return (
+                                  <div key={u.unit?.id || idx} className="flex flex-wrap items-center gap-2">
+                                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#101920] border border-[#44c2cf]/40 text-xs font-mono text-[#44c2cf]">
+                                      <Tag className="w-3.5 h-3.5 shrink-0" />
+                                      <span>Chip NFC {item.quantity > 1 ? `(Par ${idx + 1}):` : 'Oficial:'} {activeTag.epc.slice(0, 16)}...</span>
+                                    </div>
+                                    <Link
+                                      href={`/passport/${activeTag.epc}`}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#44c2cf]/10 hover:bg-[#44c2cf] text-[#44c2cf] hover:text-black border border-[#44c2cf]/40 font-mono text-xs uppercase tracking-wider font-semibold transition-colors"
+                                    >
+                                      <span>Ver Pasaporte {item.quantity > 1 ? `Par ${idx + 1}` : 'Digital'}</span>
+                                      <ArrowRight className="w-3 h-3" />
+                                    </Link>
                                   </div>
-                                  <Link
-                                    href={`/passport/${activeTag.epc}`}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#44c2cf]/10 hover:bg-[#44c2cf] text-[#44c2cf] hover:text-black border border-[#44c2cf]/40 font-mono text-xs uppercase tracking-wider font-semibold transition-colors"
-                                  >
-                                    <span>Ver Pasaporte {item.quantity > 1 ? `Par ${idx + 1}` : 'Digital'}</span>
-                                    <ArrowRight className="w-3 h-3" />
-                                  </Link>
+                                );
+                              }
+
+                              // Order is active (ready_for_pickup / processing / pending): show informative locked status
+                              return (
+                                <div key={u.unit?.id || idx} className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-sm bg-[#0c0c0c] border border-[#262626] text-[11px] font-mono text-gray-400">
+                                  <ShieldCheck className="w-3.5 h-3.5 text-[#44c2cf] shrink-0" />
+                                  <span>Pasaporte Digital NFC {item.quantity > 1 ? `(Par ${idx + 1})` : ''} • Disponible una vez que el pedido sea entregado</span>
                                 </div>
                               );
                             })}

@@ -203,10 +203,13 @@ export async function getPassportData(rawUid: string): Promise<PassportResult> {
       return da.localeCompare(db);
     });
 
-    const transferCount = orderLinks.length;
+    // Only completed, delivered orders count towards official ownership & traceability transfers
+    const deliveredOrderLinks = orderLinks.filter(link => link.orderItem?.order?.status === 'delivered');
+
+    const transferCount = deliveredOrderLinks.length;
     const isTradeIn = transferCount > 1;
-    const latestOrder = orderLinks.length > 0 ? orderLinks[orderLinks.length - 1].orderItem?.order : null;
-    const purchaseDate = latestOrder ? toIsoString(latestOrder.createdAt) : assignedIso;
+    const latestOrder = deliveredOrderLinks.length > 0 ? deliveredOrderLinks[deliveredOrderLinks.length - 1].orderItem?.order : null;
+    const purchaseDate = latestOrder ? toIsoString(latestOrder.createdAt) : null;
     const currentOrderFolio = latestOrder ? `ORD-${String(latestOrder.orderNumber)}` : null;
 
     // Build timeline history (privacy-safe: NO personal names or addresses)
@@ -222,8 +225,8 @@ export async function getPassportData(rawUid: string): Promise<PassportResult> {
       badge: 'Criptográficamente Sellado'
     });
 
-    // Step 2..N: Order Purchases / Transfers
-    orderLinks.forEach((link, idx) => {
+    // Step 2..N: Completed Order Purchases / Transfers
+    deliveredOrderLinks.forEach((link, idx) => {
       const ord = link.orderItem?.order;
       if (!ord) return;
       const orderDate = toIsoString(ord.createdAt);
@@ -234,7 +237,7 @@ export async function getPassportData(rawUid: string): Promise<PassportResult> {
         id: `ord-${ord.id || idx}`,
         title: isInitialSale ? 'Compra Original en Tienda' : `Transferencia Certificada (Reventa #${idx})`,
         subtitle: isInitialSale 
-          ? `Adquirido oficialmente mediante pedido verificado ${folio}. Garantía de autenticidad transferida al primer comprador.`
+          ? `Adquirido y entregado oficialmente mediante pedido verificado ${folio}. Garantía de autenticidad transferida al primer comprador.`
           : `Recompra / Trade-In inspeccionado y transferido bajo protocolo Urbiko mediante pedido ${folio}.`,
         date: orderDate,
         type: isInitialSale ? 'PURCHASE' : 'TRANSFER',
