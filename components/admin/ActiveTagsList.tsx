@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { 
   Search, 
   MoreVertical, 
@@ -15,10 +15,13 @@ import {
   ChevronDown, 
   Hash,
   Clock,
-  Package
+  Package,
+  Filter,
+  ArrowUpDown
 } from "lucide-react";
 import RfidScanner from "./RfidScanner";
 import { revokeRfidTag } from "@/app/actions/rfid";
+import TablePagination from "./TablePagination";
 
 export interface ActiveTag {
   id: string;
@@ -48,6 +51,11 @@ export interface ActiveTag {
 
 export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[] }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCustody, setSelectedCustody] = useState("all");
+  const [selectedSize, setSelectedSize] = useState("all");
+  const [sortOrder, setSortOrder] = useState("assigned-desc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   
   // Revocation Modal state
@@ -58,15 +66,65 @@ export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[]
   // Replacement Modal state
   const [replacingTag, setReplacingTag] = useState<ActiveTag | null>(null);
 
-  const filteredTags = activeTags.filter((tag) => {
-    const search = searchTerm.toLowerCase();
-    const productName = tag.unit?.variant?.product?.name?.toLowerCase() || "";
-    const color = tag.unit?.variant?.colorName?.toLowerCase() || "";
-    const epc = tag.epc?.toLowerCase() || "";
-    const serial = tag.unit?.serialNumber?.toLowerCase() || "";
-    const admin = tag.adminName?.toLowerCase() || "";
-    return productName.includes(search) || color.includes(search) || epc.includes(search) || serial.includes(search) || admin.includes(search);
-  });
+  // Extract unique sizes
+  const uniqueSizes = useMemo(() => {
+    const set = new Set<string>();
+    activeTags.forEach(t => {
+      const sz = t.unit?.variant?.sizeUs;
+      if (sz) set.add(String(sz));
+    });
+    return Array.from(set).sort((a, b) => Number(a) - Number(b));
+  }, [activeTags]);
+
+  const filteredTags = useMemo(() => {
+    let result = activeTags.filter((tag) => {
+      const search = searchTerm.toLowerCase().trim();
+      const productName = tag.unit?.variant?.product?.name?.toLowerCase() || "";
+      const color = tag.unit?.variant?.colorName?.toLowerCase() || "";
+      const epc = tag.epc?.toLowerCase() || "";
+      const serial = tag.unit?.serialNumber?.toLowerCase() || "";
+      const admin = tag.adminName?.toLowerCase() || "";
+      const orderNum = tag.orderInfo?.orderNumber?.toLowerCase() || "";
+
+      const matchSearch =
+        !search ||
+        productName.includes(search) ||
+        color.includes(search) ||
+        epc.includes(search) ||
+        serial.includes(search) ||
+        admin.includes(search) ||
+        orderNum.includes(search);
+
+      let matchCustody = true;
+      if (selectedCustody === "warehouse") matchCustody = !tag.orderInfo;
+      else if (selectedCustody === "ordered") matchCustody = !!tag.orderInfo && tag.orderInfo.status !== "delivered";
+      else if (selectedCustody === "delivered") matchCustody = tag.orderInfo?.status === "delivered";
+
+      const matchSize = selectedSize === "all" || String(tag.unit?.variant?.sizeUs) === selectedSize;
+
+      return matchSearch && matchCustody && matchSize;
+    });
+
+    result.sort((a, b) => {
+      const timeA = new Date(String(a.assignedAt || 0)).getTime();
+      const timeB = new Date(String(b.assignedAt || 0)).getTime();
+      if (sortOrder === "assigned-desc") return timeB - timeA;
+      if (sortOrder === "assigned-asc") return timeA - timeB;
+      if (sortOrder === "name-asc") {
+        const nameA = a.unit?.variant?.product?.name || "";
+        const nameB = b.unit?.variant?.product?.name || "";
+        return nameA.localeCompare(nameB);
+      }
+      return 0;
+    });
+
+    return result;
+  }, [activeTags, searchTerm, selectedCustody, selectedSize, sortOrder]);
+
+  const paginatedTags = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredTags.slice(start, start + pageSize);
+  }, [filteredTags, currentPage, pageSize]);
 
   const formatDate = (dateVal?: any) => {
     if (!dateVal) return "Fecha no registrada";
@@ -107,34 +165,108 @@ export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[]
   };
 
   return (
-    <div className="card-urbiko rounded-sm overflow-hidden">
-      {/* Header bar with title and search */}
-      <div className="bg-[#0c0c0c] px-4 sm:px-6 py-3.5 border-b border-[#262626] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <h2 className="text-xs sm:text-sm font-heading font-extrabold text-white uppercase tracking-wider whitespace-nowrap">
-            Etiquetas Activas en Inventario ({activeTags.length})
-          </h2>
-        </div>
-        
-        {/* Search input with updated nomenclature */}
-        <div className="relative w-full sm:max-w-sm">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-3.5 w-3.5 text-gray-500" />
+    <div className="card-urbiko rounded-sm overflow-hidden space-y-0">
+      {/* Header and Filter Toolbar */}
+      <div className="bg-[#0c0c0c] px-4 sm:px-6 py-3.5 border-b border-[#262626] space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <h2 className="text-xs sm:text-sm font-heading font-extrabold text-white uppercase tracking-wider whitespace-nowrap">
+              Etiquetas Activas en Inventario ({activeTags.length})
+            </h2>
           </div>
-          <input
-            type="text"
-            className="block w-full pl-9 pr-3 py-2 border border-[#262626] rounded-sm leading-5 bg-[#050505] text-white placeholder-gray-500 text-xs font-mono focus:outline-none focus:border-[#44c2cf] transition-colors"
-            placeholder="Buscar por modelo, color o UID..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
         </div>
+
+        {/* Filters Toolbar */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+          {/* Search Input */}
+          <div className="sm:col-span-2 lg:col-span-4 relative">
+            <Search className="h-3.5 w-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              className="block w-full pl-9 pr-3 py-2 border border-[#262626] rounded-sm leading-5 bg-[#050505] text-white placeholder-gray-500 text-xs font-mono focus:outline-none focus:border-[#44c2cf] transition-colors"
+              placeholder="Buscar por modelo, UID o pedido..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+
+          {/* Custody Filter */}
+          <div className="lg:col-span-3">
+            <select
+              value={selectedCustody}
+              onChange={(e) => {
+                setSelectedCustody(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] text-white text-xs font-mono rounded-sm px-2.5 py-2 outline-none"
+            >
+              <option value="all">Custodia: Todas</option>
+              <option value="warehouse">En Almacén</option>
+              <option value="ordered">Asignado a Pedido Activo</option>
+              <option value="delivered">Entregado al Cliente</option>
+            </select>
+          </div>
+
+          {/* Size Filter */}
+          <div className="lg:col-span-2">
+            <select
+              value={selectedSize}
+              onChange={(e) => {
+                setSelectedSize(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] text-white text-xs font-mono rounded-sm px-2.5 py-2 outline-none"
+            >
+              <option value="all">Talla: Todas</option>
+              {uniqueSizes.map((sz) => (
+                <option key={sz} value={sz}>{sz} US</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort Filter */}
+          <div className="lg:col-span-3">
+            <select
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value)}
+              className="w-full bg-[#121212] border border-[#262626] focus:border-[#44c2cf] text-white text-xs font-mono rounded-sm px-2.5 py-2 outline-none"
+            >
+              <option value="assigned-desc">Vinculado: Más reciente</option>
+              <option value="assigned-asc">Vinculado: Más antiguo</option>
+              <option value="name-asc">Modelo: A - Z</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Filter Badges & Reset */}
+        {(searchTerm || selectedCustody !== "all" || selectedSize !== "all") && (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1a1a1a] text-[11px] font-mono">
+            <span className="text-gray-400">
+              Coincidencias encontradas: <strong className="text-[#44c2cf]">{filteredTags.length}</strong> de {activeTags.length} tags
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedCustody("all");
+                setSelectedSize("all");
+                setCurrentPage(1);
+              }}
+              className="text-amber-400 hover:text-amber-300 underline"
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        )}
       </div>
       
       {/* Active Tags Cards List */}
-      <div className="p-0 overflow-y-auto max-h-[65vh] divide-y divide-[#1f1f1f]">
-        {filteredTags.map((tag) => (
+      <div className="p-0 overflow-y-auto divide-y divide-[#1f1f1f]">
+        {paginatedTags.map((tag) => (
           <div 
             key={tag.id} 
             className="p-4 sm:p-5 hover:bg-[#141414] transition-colors relative"
@@ -284,6 +416,16 @@ export default function ActiveTagsList({ activeTags }: { activeTags: ActiveTag[]
           </div>
         )}
       </div>
+
+      {/* Pagination Footer */}
+      <TablePagination
+        currentPage={currentPage}
+        totalItems={filteredTags.length}
+        pageSize={pageSize}
+        onPageChange={setCurrentPage}
+        onPageSizeChange={setPageSize}
+        itemLabel="etiquetas"
+      />
 
       {/* MODAL 1: Revocation Confirmation (Blacklist) */}
       {revokingTag && (
