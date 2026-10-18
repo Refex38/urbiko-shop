@@ -55,7 +55,8 @@ export default async function AdminOrderDetailsPage({ params }: { params: Promis
   // Fetch available units in stock with active tags for preparation
   const preparationItems: any[] = [];
   for (const item of (order as any).orderItems || []) {
-    const imgPath = item.variant?.product?.productImages?.[0]?.storagePath || item.imagePath;
+    const primaryImg = item.variant?.product?.productImages?.find((img: any) => img.isPrimary) || item.variant?.product?.productImages?.[0];
+    const imgPath = primaryImg?.storagePath || item.imagePath;
     const imageUrl = imgPath
       ? (imgPath.startsWith('/') ? imgPath : `https://jdteyrwoauxyixnmyeet.supabase.co/storage/v1/object/public/product-images/${imgPath}`)
       : "/images/shoe-placeholder.png";
